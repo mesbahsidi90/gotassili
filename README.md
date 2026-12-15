@@ -1,56 +1,67 @@
-# Welcome to your Expo app 👋
+# روح التاسيلي — Rouh Tassili
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+تطبيق مجاني للتعريف بتاسيلي ناجر، فيه جولات 360° ومعلومات عن المواقع والثقافة.
+مبني بـ Expo (SDK 58) وExpo Router وTypeScript.
 
-## Get started
+## التشغيل
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+- **على الهاتف:** ثبّت تطبيق **Expo Go** من المتجر، ثم امسح رمز QR الذي يظهر في الطرفية. يجب أن يكون الهاتف والحاسوب على شبكة Wi-Fi نفسها.
+- **في المتصفح:** اضغط `w` في الطرفية أو شغّل `npm run web`.
 
-### Other setup steps
+## ما يوجد في هذه النسخة
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| الشاشة | الملف |
+|---|---|
+| الرئيسية: المواقع، التصفية، نصائح قبل الرحلة | `src/app/(tabs)/index.tsx` |
+| الخريطة التوضيحية | `src/app/(tabs)/map.tsx` |
+| قائمة جولات 360° | `src/app/(tabs)/tours.tsx` |
+| الثقافة وجواز التاسيلي | `src/app/(tabs)/culture.tsx` |
+| صفحة الموقع | `src/app/site/[id].tsx` |
+| عارض 360° | `src/app/tour/[id].tsx` و `src/viewer/` |
 
-## Learn more
+- **عارض 360°:** يعتمد على [Pannellum](https://pannellum.org) (رخصة MIT)، ويعمل دون إنترنت لأن الكود والصورة مضمّنان في التطبيق.
+- **جواز التاسيلي:** يُحفظ على الهاتف فقط، دون حسابات ودون إرسال بيانات.
 
-To learn more about developing your project with Expo, look at the following resources:
+## تعديل المحتوى
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+كل نصوص المواقع والنقاط التفاعلية والنصائح وبطاقات الثقافة موجودة في **`src/data/sites.ts`**.
 
-## Join the community
+- الحقول المكتوب فيها `[للإضافة]` تنتظر معلومات مؤكَّدة، مثل المدة من جانت والصعوبة.
+- موضع كل نقطة تفاعلية في الجولة يحدّده رقمان:
+  - `yaw`: درجات يمينًا أو يسارًا من منتصف الصورة (من −180 إلى 180).
+  - `pitch`: درجات أعلى أو أسفل (من −90 إلى 90).
 
-Join our community of developers creating universal apps.
+### استبدال صور 360 المؤقتة بصور حقيقية
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+الصور الحالية في `assets/panos/` رسوم مؤقتة صنعها السكربت `npm run panos:placeholder`. لاستبدالها:
+
+1. صدّر صورتك من تطبيق الكاميرا بصيغة **equirectangular**، أي أن عرضها ضعف ارتفاعها. يُنصح بحجم 4096×2048 وبصيغة JPG بجودة 80٪، فيكون حجم الصورة 2 إلى 4 ميغابايت.
+2. ضع الصورة في `assets/panos/` باسم الموقع.
+   - إن غيّرت الامتداد من `.png` إلى `.jpg`، فعدّل السطر `pano: require(...)` في `src/data/sites.ts`.
+3. افتح الجولة في التطبيق وعدّل قيم `yaw` و`pitch` للنقاط حتى تقع على العناصر الصحيحة.
+
+## ملاحظات تقنية
+
+- **اتجاه الكتابة من اليمين:** التطبيق عربي أولًا.
+  - في النسخ المبنية للمتجر يُفرض اتجاه اليمين إلى اليسار عبر إعداد `expo-localization` في `app.json`.
+  - في Expo Go والمتصفح يبقى الاتجاه حسب لغة الجهاز، لذلك تُرتَّب الصفوف والنصوص يدويًا لتبقى من اليمين. الأدوات المساعدة في `src/theme.ts`.
+- **الملف `src/viewer/pannellum-assets.ts`:** يُولَّد تلقائيًا عند `npm install` بواسطة `scripts/bundle-viewer.mjs`، فلا تعدّله يدويًا.
+- **قبل أي نشر:** شغّل الأوامر التالية:
+  ```powershell
+  npx tsc --noEmit
+  npx expo lint
+  npx expo-doctor
+  ```
+
+## الخطوات التالية المقترحة
+
+- الدليل الصوتي (expo-audio) بعد تسجيل الرواة.
+- الواجهة بالفرنسية.
+- خريطة حقيقية تعمل دون إنترنت (MapLibre). تحتاج نسخة تطوير (development build)، لأنها لا تعمل داخل Expo Go.
+- تحميل حِزم المواقع عند الطلب بدل تضمينها في التطبيق.
+- أيقونة التطبيق وشاشة البداية بهوية "روح التاسيلي".
