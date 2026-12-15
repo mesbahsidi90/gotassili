@@ -11,7 +11,8 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'culture', title: 'الثقافة', icon: 'culture' },
 ];
 
-export const unstable_settings = { initialRouteName: 'index' };
+// Home is the tab the app opens on and the one "back" returns to, whatever the tab order.
+export const unstable_settings = { anchor: 'index' };
 
 export default function TabsLayout() {
   // In a left-to-right layout (Expo Go / web), list the tabs reversed so "Home" sits on the right.
@@ -19,6 +20,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   return (
     <Tabs
+      backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.clay,
