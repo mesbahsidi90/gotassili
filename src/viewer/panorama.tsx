@@ -50,7 +50,7 @@ export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ im
   if (!html) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.viewerBg }}>
-        <ActivityIndicator color={colors.cream} />
+        <ActivityIndicator color={colors.text} />
       </View>
     );
   }

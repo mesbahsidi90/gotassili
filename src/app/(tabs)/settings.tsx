@@ -1,0 +1,78 @@
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { card, Icon, PageHeader, Row, Txt, type IconName } from '@/components/kit';
+import { S } from '@/data/strings';
+import { useI18n } from '@/i18n';
+import { usePassport } from '@/passport';
+import { colors } from '@/theme';
+
+export default function Settings() {
+  const { t, start } = useI18n();
+  const { stamps, reset } = usePassport();
+  // Wiping the stamps takes two taps, so it can't happen by accident.
+  const [resetState, setResetState] = useState<'idle' | 'confirm' | 'done'>('idle');
+  const hasStamps = Object.keys(stamps).length > 0;
+
+  const onReset = () => {
+    if (resetState === 'confirm') {
+      reset();
+      setResetState('done');
+    } else setResetState('confirm');
+  };
+
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 18, paddingBottom: 32 }}>
+        <PageHeader eyebrow={t(S.settings.eyebrow)} title={t(S.settings.title)} />
+
+        <View style={{ gap: 10, marginTop: 8 }}>
+          <SettingRow icon="replay" title={t(S.settings.howto)} hint={t(S.settings.howtoHint)} onPress={() => router.push({ pathname: '/welcome', params: { start: 'howto' } })} />
+          <SettingRow
+            icon="passport"
+            title={t(S.settings.resetStamps)}
+            hint={resetState === 'confirm' ? t(S.settings.resetConfirm) : resetState === 'done' || !hasStamps ? t(S.settings.resetDone) : `${Object.keys(stamps).length} ✓`}
+            tone={resetState === 'confirm' ? colors.ochre : undefined}
+            disabled={!hasStamps && resetState !== 'confirm'}
+            onPress={onReset}
+          />
+        </View>
+
+        <View style={[card, { gap: 8 }]}>
+          <Row style={{ gap: 10, alignItems: 'center' }}>
+            <Icon name="info" size={22} color={colors.ochre} />
+            <Txt variant="heading">{t(S.settings.about)}</Txt>
+          </Row>
+          <Txt variant="small" color={colors.textSoft} style={{ lineHeight: 22 }}>
+            {t(S.settings.aboutText)}
+          </Txt>
+          <View style={start}>
+            <Txt variant="tiny">
+              {t(S.settings.version)} {Constants.expoConfig?.version ?? '1.0.0'}
+            </Txt>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function SettingRow({ icon, title, hint, onPress, tone, disabled }: { icon: IconName; title: string; hint: string; onPress: () => void; tone?: string; disabled?: boolean }) {
+  const { start } = useI18n();
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => ({ opacity: disabled ? 0.5 : pressed ? 0.85 : 1 })}>
+      <Row style={[card, { gap: 14, alignItems: 'center' }]}>
+        <Icon name={icon} size={26} color={tone ?? colors.text} strokeWidth={1.5} />
+        <View style={[{ flex: 1 }, start]}>
+          <Txt variant="heading">{title}</Txt>
+          <Txt variant="small" color={tone}>
+            {hint}
+          </Txt>
+        </View>
+      </Row>
+    </Pressable>
+  );
+}

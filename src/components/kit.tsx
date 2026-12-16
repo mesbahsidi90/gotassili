@@ -1,38 +1,60 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { colors, fonts, row, rtlText } from '@/theme';
+import { useI18n } from '@/i18n';
+import { colors, fonts } from '@/theme';
 
 type TxtProps = TextProps & { variant?: keyof typeof textStyles; color?: string; style?: StyleProp<TextStyle> };
 
-/** Arabic text: right-to-left, app fonts. */
+/** Text aligned to the reading side of the current language. */
 export function Txt({ variant = 'body', color, style, ...rest }: TxtProps) {
-  return <Text {...rest} style={[rtlText, textStyles[variant], color ? { color } : null, style]} />;
+  const { text } = useI18n();
+  return <Text {...rest} style={[text, textStyles[variant], color ? { color } : null, style]} />;
 }
 
 const textStyles = StyleSheet.create({
-  display: { fontFamily: fonts.display, fontSize: 28, lineHeight: 38, color: colors.ink },
-  title: { fontFamily: fonts.displayMedium, fontSize: 20, lineHeight: 30, color: colors.ink },
-  heading: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 24, color: colors.ink },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 26, color: colors.inkSoft },
+  eyebrow: { fontFamily: fonts.displayLight, fontSize: 26, lineHeight: 38, color: colors.text },
+  hero: { fontFamily: fonts.display, fontSize: 40, lineHeight: 56, color: colors.text },
+  display: { fontFamily: fonts.display, fontSize: 28, lineHeight: 40, color: colors.text },
+  title: { fontFamily: fonts.displayMedium, fontSize: 20, lineHeight: 30, color: colors.text },
+  heading: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 25, color: colors.text },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 28, color: colors.textSoft },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 21, color: colors.muted },
   tiny: { fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 17, color: colors.muted },
-  button: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 22, color: colors.cream },
+  button: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: colors.ink, letterSpacing: 0.5 },
 });
 
+/** A row that starts on the reading side. */
 export function Row({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { row } = useI18n();
   return <View style={[row, style]}>{children}</View>;
 }
 
-export function Pill({ label, tone = 'clay' }: { label: string; tone?: 'clay' | 'night' | 'green' }) {
-  const t = {
-    clay: [colors.clayTint, colors.clay],
-    night: [colors.nightTint, colors.night],
-    green: [colors.greenTint, colors.green],
-  }[tone];
+/** Page title: a light line, a bold line and a short underline, like a chapter heading. */
+export function PageHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
+  const { start } = useI18n();
   return (
-    <View style={{ backgroundColor: t[0], borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
+    <View style={[{ gap: 2 }, start]}>
+      <Txt variant="eyebrow">{eyebrow}</Txt>
+      <Txt variant="hero">{title}</Txt>
+      <View style={{ width: 72, height: 4, backgroundColor: colors.text, marginTop: 10 }} />
+    </View>
+  );
+}
+
+export function SectionTitle({ children }: { children: string }) {
+  return (
+    <Txt variant="title" style={{ marginTop: 8 }}>
+      {children}
+    </Txt>
+  );
+}
+
+export function Pill({ label, tone = 'ochre' }: { label: string; tone?: 'ochre' | 'green' | 'plain' }) {
+  const t = { ochre: ['rgba(224,138,87,.16)', colors.ochre], green: ['rgba(156,203,156,.14)', colors.green], plain: [colors.surfaceHi, colors.textSoft] }[tone];
+  return (
+    <View style={{ backgroundColor: t[0], borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2 }}>
       <Txt variant="tiny" color={t[1]}>
         {label}
       </Txt>
@@ -40,29 +62,60 @@ export function Pill({ label, tone = 'clay' }: { label: string; tone?: 'clay' | 
   );
 }
 
-/** Stroke icons drawn in-app (no icon font needed, works offline). */
-const ICONS = {
-  home: 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z',
-  map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
-  globe: 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
-  culture: 'M4 19V8l8-4 8 4v11M4 19h16M8 19v-7M12 19v-7M16 19v-7',
-  back: 'M9 6l6 6-6 6',
-  chevron: 'M15 6l-6 6 6 6',
-  close: 'M6 6l12 12M18 6L6 18',
-  pin: 'M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z',
-  headphones: 'M4 15v-3a8 8 0 0116 0v3M4 15h3v5H5a1 1 0 01-1-1zM20 15h-3v5h2a1 1 0 001-1z',
-  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
-} as const;
+/** Square sand button, the app's main call to action. */
+export function Button({ label, onPress, icon, kind = 'sand', style }: { label: string; onPress: () => void; icon?: IconName; kind?: 'sand' | 'outline'; style?: StyleProp<ViewStyle> }) {
+  const { row } = useI18n();
+  const sand = kind === 'sand';
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }, style]}>
+      <View style={[row, { minHeight: 54, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: sand ? colors.sandBtn : 'transparent', borderWidth: sand ? 0 : 1.5, borderColor: colors.sandBtn }]}>
+        {icon ? <Icon name={icon} size={20} color={sand ? colors.ink : colors.sandBtn} /> : null}
+        <Txt variant="button" color={sand ? colors.ink : colors.sandBtn} style={{ textAlign: 'center' }}>
+          {label}
+        </Txt>
+      </View>
+    </Pressable>
+  );
+}
+
+/**
+ * Line icons drawn for the app (no icon font, works offline).
+ * Tab icons echo the Tassili: a rock-art giraffe, the plateau, sliders, a speech bubble.
+ */
+const ICONS: Record<string, { d: string; circles?: [number, number, number][] }> = {
+  giraffe: { d: 'M3 15.5l1.6-2.4c.5-.7 1.2-1.1 2-1.1h6.6l3.6-7.6M16.8 4.4l2.2-.9 1.8 1.4-2.6.9-3.6 8.1M17.2 4l-.6-1.8M5 14v7M8.4 13.5V21M12.2 13.5V21M15.4 13V21' },
+  plateau: { d: 'M2 20h20M3.5 20l2.2-6.5h3l1.6-4.5h4.8l1.6 4.5h2.6L21 20', circles: [[18.5, 5, 1.8]] },
+  sliders: { d: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1', circles: [[15, 6, 2], [9, 12, 2], [17, 18, 2]] },
+  speech: { d: 'M4 5h16v11h-9l-4.5 4v-4H4zM8 9.5h8M8 12.5h5' },
+  globe: { d: 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', circles: [[12, 12, 9]] },
+  hotspot: { d: 'M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2', circles: [[12, 12, 3], [12, 12, 7]] },
+  map: { d: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14' },
+  back: { d: 'M9 6l6 6-6 6' },
+  forward: { d: 'M15 6l-6 6 6 6' },
+  close: { d: 'M6 6l12 12M18 6L6 18' },
+  headphones: { d: 'M4 15v-3a8 8 0 0116 0v3M4 15h3v5H5a1 1 0 01-1-1zM20 15h-3v5h2a1 1 0 001-1z' },
+  shield: { d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
+  plane: { d: 'M10.5 13.5L21 3M21 3l-6.5 18-4-7.5L3 9.5z' },
+  sun: { d: 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', circles: [[12, 12, 4]] },
+  guide: { d: 'M5 21c0-4 3-7 7-7s7 3 7 7', circles: [[12, 7, 3.5]] },
+  bag: { d: 'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2' },
+  offline: { d: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14' },
+  replay: { d: 'M4 12a8 8 0 0114-5.3M20 4v4h-4M20 12a8 8 0 01-14 5.3M4 20v-4h4' },
+  passport: { d: 'M6 3h11a1 1 0 011 1v16a1 1 0 01-1 1H6zM9 16.5h6', circles: [[12, 10, 2.6]] },
+  info: { d: 'M12 11v6M12 7.5v.5', circles: [[12, 12, 9]] },
+  check: { d: 'M5 12.5l4.5 4.5L19 7.5' },
+};
 
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name, size = 22, color = colors.ink, strokeWidth = 2 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
+export function Icon({ name, size = 22, color = colors.text, strokeWidth = 1.7 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
+  const icon = ICONS[name];
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-      {name === 'globe' ? <Circle cx={12} cy={12} r={9} /> : null}
-      <Path d={ICONS[name]} />
+      {icon.circles?.map(([cx, cy, r]) => <Circle key={`${cx}-${cy}-${r}`} cx={cx} cy={cy} r={r} />)}
+      <Path d={icon.d} />
     </Svg>
   );
 }
 
-export const card: ViewStyle = { backgroundColor: colors.card, borderRadius: 18, padding: 14 };
+export const card: ViewStyle = { backgroundColor: colors.surface, borderRadius: 6, padding: 16 };

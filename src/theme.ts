@@ -1,26 +1,26 @@
-import { I18nManager, type TextStyle, type ViewStyle } from 'react-native';
-
+/**
+ * Rouh Tassili look: a dark "desert night on basalt" background, cream text,
+ * red-ochre accents taken from the rock paintings, and pale sand buttons.
+ */
 export const colors = {
-  sand: '#F4ECE0',
-  sandDeep: '#EADDC9',
-  card: '#FFFAF2',
-  line: '#E5D6C0',
-  lineStrong: '#D9C7AE',
-  ink: '#2A1E17',
-  inkSoft: '#4F4036',
-  muted: '#6B5A4C',
-  clay: '#9A4320', // 5.6:1 on sand — safe for text
-  clayTint: '#F6E2D3',
-  night: '#1E2A44',
-  nightTint: '#DFE4EE',
-  cream: '#FFF4DF',
-  green: '#2F5A3A',
-  greenTint: '#DCEADF',
-  viewerBg: '#14110F',
-  viewerCard: '#2E2622',
+  bg: '#16100D',
+  surface: '#221915',
+  surfaceHi: '#2E231D',
+  line: '#3A2D26',
+  text: '#F5EBDD',
+  textSoft: '#DCCFBE',
+  muted: '#A8978A',
+  ochre: '#E08A57',
+  ochreDeep: '#B5562C',
+  sandBtn: '#E9CDAB',
+  ink: '#1B120E',
+  green: '#9CCB9C',
+  viewerBg: '#110C0A',
+  viewerCard: '#2A211C',
 } as const;
 
 export const fonts = {
+  displayLight: 'ReemKufi_400Regular',
   display: 'ReemKufi_700Bold',
   displayMedium: 'ReemKufi_500Medium',
   body: 'IBMPlexSansArabic_400Regular',
@@ -28,13 +28,3 @@ export const fonts = {
   bodySemi: 'IBMPlexSansArabic_600SemiBold',
   bodyBold: 'IBMPlexSansArabic_700Bold',
 } as const;
-
-/**
- * The app is Arabic-first. In release builds the expo-localization plugin forces RTL
- * (see app.json). Expo Go and the web preview may still run left-to-right, so rows and
- * text alignment are set explicitly to read right-to-left either way.
- */
-export const isRTL = I18nManager.isRTL;
-export const row: ViewStyle = { flexDirection: isRTL ? 'row' : 'row-reverse' };
-export const rtlText: TextStyle = isRTL ? { writingDirection: 'rtl' } : { textAlign: 'right', writingDirection: 'rtl' };
-export const alignStart: ViewStyle = { alignItems: isRTL ? 'flex-start' : 'flex-end' };
