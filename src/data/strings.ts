@@ -34,6 +34,8 @@ export const S = {
   },
   experiences: {
     sites: { ar: 'المواقع', fr: 'Les sites' },
+    about: { ar: 'عن تاسيلي ناجر', fr: 'Le Tassili n’Ajjer' },
+    places: { ar: 'أماكن يجب زيارتها', fr: 'À ne pas manquer' },
     culture: { ar: 'ثقافة حيّة', fr: 'Une culture vivante' },
     unesco: { ar: 'تراث اليونسكو', fr: 'Patrimoine UNESCO' },
     passport: { ar: 'جواز التاسيلي', fr: 'Passeport du Tassili' },
@@ -139,6 +141,19 @@ export const S = {
     downloading: { ar: 'جارٍ التحميل', fr: 'Téléchargement' },
     offlineReady: { ar: 'كل الجولات جاهزة دون إنترنت ✓', fr: 'Toutes les visites sont disponibles hors ligne ✓' },
     downloadFailed: { ar: 'تعذّر تحميل بعض الجولات. أعد المحاولة عند توفر الإنترنت.', fr: 'Certaines visites n’ont pas pu être téléchargées. Réessayez une fois connecté.' },
+  },
+  stays: {
+    title: { ar: 'الإقامة والفنادق', fr: 'Où dormir' },
+    check: { ar: 'تأكد من الأسعار والأماكن الشاغرة مع المكان مباشرة قبل الحجز.', fr: 'Vérifiez prix et disponibilités directement auprès de l’établissement.' },
+    hotel: { ar: 'فندق', fr: 'Hôtel' },
+    lodge: { ar: 'نُزُل', fr: 'Lodge' },
+    camp: { ar: 'مخيم', fr: 'Camping' },
+    hostel: { ar: 'نُزُل شباب', fr: 'Auberge' },
+    website: { ar: 'الموقع', fr: 'Site web' },
+  },
+  agencies: {
+    title: { ar: 'الوكالات السياحية', fr: 'Agences de voyage' },
+    trips: { ar: 'رحلاتها', fr: 'Ses circuits' },
   },
   offers: {
     eyebrow: { ar: 'مع وكالة معتمدة', fr: 'Avec une agence agréée' },

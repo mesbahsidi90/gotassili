@@ -2,7 +2,9 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { card, Icon, PageHeader, Row, Txt, type IconName } from '@/components/kit';
+import { card, Icon, PageHeader, Row, SectionTitle, Txt, type IconName } from '@/components/kit';
+import { Slider } from '@/components/slider';
+import { AgencySlide, StaySlide } from '@/components/slides';
 import { useContent } from '@/content';
 import { VISIT } from '@/data/sites';
 import { S } from '@/data/strings';
@@ -12,7 +14,7 @@ import { colors } from '@/theme';
 /** Visit: how to get there, when to go, what to bring, and how to protect the sites. */
 export default function Visit() {
   const { t, rtl, start } = useI18n();
-  const { offers } = useContent();
+  const { offers, agencies, stays } = useContent();
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 18, paddingBottom: 32 }}>
@@ -61,6 +63,21 @@ export default function Visit() {
             <Icon name={rtl ? 'forward' : 'back'} size={20} color={colors.sandBtn} />
           </Row>
         </Pressable>
+
+        <SectionTitle>{t(S.stays.title)}</SectionTitle>
+        <Slider items={stays} keyOf={(h) => h.id} render={(h) => <StaySlide stay={h} />} />
+        <Txt variant="tiny">{t(S.stays.check)}</Txt>
+
+        {agencies.length > 0 ? (
+          <>
+            <SectionTitle>{t(S.agencies.title)}</SectionTitle>
+            <Slider
+              items={agencies}
+              keyOf={(a) => a.id}
+              render={(a) => <AgencySlide agency={a} trips={offers.filter((o) => o.agencyId === a.id).length} />}
+            />
+          </>
+        ) : null}
 
         {offers.length > 0 && (
           <Pressable accessibilityRole="button" onPress={() => router.push('/offers')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>

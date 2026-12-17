@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { auth, db, google } from './firebase';
 import { AdminsPage } from './pages/Admins';
 import { AgenciesPage } from './pages/Agencies';
+import { HotelsPage } from './pages/Hotels';
 import { NewsPage } from './pages/News';
 import { OffersPage } from './pages/Offers';
 import { OverviewPage } from './pages/Overview';
@@ -17,6 +18,7 @@ const PAGES = [
   { id: 'agencies', label: 'الوكالات السياحية', icon: '⌂', Page: AgenciesPage },
   { id: 'offers', label: 'باقات الرحلات', icon: '✦', Page: OffersPage },
   { id: 'news', label: 'الأخبار والمواعيد', icon: '✉', Page: NewsPage },
+  { id: 'hotels', label: 'الإقامة والفنادق', icon: '⌂', Page: HotelsPage },
   { id: 'admins', label: 'المشرفون', icon: '☺', Page: AdminsPage },
 ] as const;
 type PageId = (typeof PAGES)[number]['id'];

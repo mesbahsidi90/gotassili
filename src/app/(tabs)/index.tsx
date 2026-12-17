@@ -5,7 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { card, Icon, PageHeader, Pill, Row, SectionTitle, Txt } from '@/components/kit';
 import { NewsCard } from '@/components/news-card';
 import { SiteCard } from '@/components/site-card';
+import { Slider } from '@/components/slider';
+import { FactSlide, PlaceSlide } from '@/components/slides';
 import { useContent } from '@/content';
+import { ABOUT_TASSILI, PLACES } from '@/data/places';
 import { CULTURE, INTRO } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
@@ -65,12 +68,18 @@ export default function Experiences() {
           </Pressable>
         ) : null}
 
+        <SectionTitle>{t(S.experiences.about)}</SectionTitle>
+        <Slider items={ABOUT_TASSILI} keyOf={(f) => f.id} render={(f) => <FactSlide fact={f} />} width={0.7} />
+
         <SectionTitle>{t(S.experiences.sites)}</SectionTitle>
         <View style={{ gap: 12 }}>
           {SITES.map((s) => (
             <SiteCard key={s.id} site={s} />
           ))}
         </View>
+
+        <SectionTitle>{t(S.experiences.places)}</SectionTitle>
+        <Slider items={PLACES} keyOf={(p) => p.id} render={(p) => <PlaceSlide place={p} />} />
 
         <SectionTitle>{t(S.experiences.culture)}</SectionTitle>
         {CULTURE.map((c) => (

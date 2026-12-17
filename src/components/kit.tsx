@@ -116,6 +116,14 @@ const ICONS: Record<string, { d: string; circles?: [number, number, number][] }>
   vr: { d: 'M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-4l-2-2.5h-2L9 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z', circles: [[8, 12, 1.6], [16, 12, 1.6]] },
   group: { d: 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.2c2.9.3 5.5 2.6 5.5 5.8', circles: [[9, 8, 3.2], [16.5, 9, 2.5]] },
   phone: { d: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2' },
+  ksar: { d: 'M3 21V10l3-2 3 2V7l3-3 3 3v3l3-2 3 2v11zM10 21v-4h4v4M6.5 13h1M16.5 13h1' },
+  museum: { d: 'M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 21h18' },
+  palm: { d: 'M12 21v-9M12 12c-2-3-5-4-8-3M12 12c2-3 5-4 8-3M12 12c-1-3-1-6 1-8M12 12c-3-1-6 0-7 3M12 12c3-1 6 0 7 3M9 21h6' },
+  water: { d: 'M12 3c-3 4-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-3-7-6-11z' },
+  tree: { d: 'M12 21v-3M12 3c-2.5 3-4 7-4 10a4 4 0 0 0 8 0c0-3-1.5-7-4-10z' },
+  dune: { d: 'M2 18c3-5 6-7 9-7s5 3 11 7M2 21h20M6 13c2-3 4-4 6-4' },
+  bed: { d: 'M3 19V6M3 13h18v6M3 16h18M21 13a3 3 0 0 0-3-3h-7v3', circles: [[7, 10, 1.8]] },
+  building: { d: 'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3' },
 };
 
 export type IconName = keyof typeof ICONS;

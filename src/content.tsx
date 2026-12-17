@@ -3,6 +3,7 @@ import { createContext, use, useEffect, useMemo, useState, type ReactNode } from
 
 import { listWhereTrue } from '@/data/firestore';
 import { SITES, type Hotspot, type Site } from '@/data/sites';
+import { STAYS, type Stay } from '@/data/stays';
 import type { L } from '@/i18n';
 
 /**
@@ -60,18 +61,19 @@ export type News = {
   pinned: boolean;
 };
 
-type Remote = { sites: RemoteSite[]; agencies: Agency[]; offers: Offer[]; news?: News[] };
+type Remote = { sites: RemoteSite[]; agencies: Agency[]; offers: Offer[]; news?: News[]; hotels?: Stay[] };
 
 const KEY = 'rouh-tassili/content/v1';
 
 async function fetchRemote(): Promise<Remote> {
-  const [sites, agencies, offers, news] = await Promise.all([
+  const [sites, agencies, offers, news, hotels] = await Promise.all([
     listWhereTrue<RemoteSite>('sites', 'published'),
     listWhereTrue<Agency>('agencies', 'active'),
     listWhereTrue<Offer>('offers', 'active'),
     listWhereTrue<News>('news', 'published'),
+    listWhereTrue<Stay>('hotels', 'active').catch(() => [] as Stay[]),
   ]);
-  return { sites, agencies, offers, news };
+  return { sites, agencies, offers, news, hotels };
 }
 
 /** Bundled sites with the dashboard's text. Once the dashboard holds sites, it decides which are shown. */
@@ -109,9 +111,9 @@ function currentNews(all: News[]): { events: News[]; posts: News[] } {
   };
 }
 
-type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[]; events: News[]; posts: News[]; highlight: News | null };
+type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[]; events: News[]; posts: News[]; highlight: News | null; stays: Stay[] };
 
-const EMPTY: Content = { sites: SITES, agencies: [], offers: [], events: [], posts: [], highlight: null };
+const EMPTY: Content = { sites: SITES, agencies: [], offers: [], events: [], posts: [], highlight: null, stays: STAYS };
 const Ctx = createContext<Content>(EMPTY);
 
 export function ContentProvider({ children }: { children: ReactNode }) {
@@ -148,6 +150,8 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       posts,
       // shown on the home screen: an alert first, then anything pinned
       highlight: posts.find((n) => n.kind === 'alert') ?? [...events, ...posts].find((n) => n.pinned) ?? null,
+      // the dashboard's list once it has one, else the guidebook list bundled in the app
+      stays: remote.hotels?.length ? [...remote.hotels].sort((a, b) => a.order - b.order) : STAYS,
     };
   }, [remote]);
 
