@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "live": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z2-9]{5}$/)",
+        ".write": "auth != null && $code.matches(/^[A-Z2-9]{5}$/) && (data.exists() ? data.child('owner').val() === auth.uid && (!newData.exists() || newData.child('owner').val() === auth.uid) : newData.child('owner').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['owner', 'site', 'spot', 'at'])",
+        "owner": { ".validate": "newData.isString()" },
+        "site": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "spot": { ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 50" },
+        "at": { ".validate": "newData.val() === now" },
+        "viewers": {
+          "$viewer": {
+            ".write": "$viewer.matches(/^[a-z0-9]{10}$/) && data.parent().parent().child('owner').exists()",
+            ".validate": "newData.val() === now"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

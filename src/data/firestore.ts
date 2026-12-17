@@ -4,7 +4,7 @@
  * allowed is decided by firestore.rules at the project root.
  */
 const PROJECT = 'rouh-tassili';
-const API_KEY = 'AIzaSyCH6TjuTW5XWIFiIuzxWgrN2P83HKqypnM'; // public web key, safe to ship
+export const API_KEY = 'AIzaSyCH6TjuTW5XWIFiIuzxWgrN2P83HKqypnM'; // public web key, safe to ship
 const ROOT = `projects/${PROJECT}/databases/(default)/documents`;
 const BASE = `https://firestore.googleapis.com/v1/${ROOT}`;
 

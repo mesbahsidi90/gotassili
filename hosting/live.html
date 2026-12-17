@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>روح التاسيلي · جولة مع مرشد</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#16100D;color:#FFF4DF;font-family:system-ui,sans-serif;text-align:center}
+main{padding:28px;max-width:420px}
+h1{font-size:20px;margin:0 0 6px;color:#E08A57}
+.code{font:700 46px/1.2 system-ui,sans-serif;letter-spacing:10px;direction:ltr;margin:14px 0}
+p{color:#E9DCC8;line-height:1.7;margin:8px 0}
+a{display:inline-block;margin-top:14px;background:#E0B98A;color:#14110F;text-decoration:none;font-weight:700;border-radius:999px;padding:12px 26px}
+small{display:block;margin-top:18px;color:#A99581}
+</style>
+</head>
+<body>
+<main>
+<h1>جولة مع مرشد · Visite guidée</h1>
+<div class="code" id="code"></div>
+<p>افتح تطبيق «روح التاسيلي»، ثم: الزيارة ← جولة مع مرشد، وأدخل هذا الرمز.</p>
+<p>Ouvrez l’application « Rouh Tassili » : Visite → Visite avec un guide, puis saisissez ce code.</p>
+<a id="open" href="#">افتح في التطبيق · Ouvrir l’app</a>
+<small>روح التاسيلي · Rouh Tassili</small>
+</main>
+<script>
+var c=(location.pathname.split('/')[2]||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+document.getElementById('code').textContent=c||'—';
+document.getElementById('open').href='rouhtassili://live/'+c;
+</script>
+</body>
+</html>

@@ -49,6 +49,19 @@ export default function Visit() {
           </Row>
         </Pressable>
 
+        <Pressable accessibilityRole="button" onPress={() => router.push('/live')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+          <Row style={{ borderWidth: 1.5, borderColor: colors.sandBtn, borderRadius: 6, padding: 16, gap: 14, alignItems: 'center' }}>
+            <Icon name="vr" size={30} color={colors.sandBtn} strokeWidth={1.5} />
+            <View style={[{ flex: 1 }, start]}>
+              <Txt variant="heading">{t(S.visit.live)}</Txt>
+              <Txt variant="small" color={colors.muted}>
+                {t(S.visit.liveHint)}
+              </Txt>
+            </View>
+            <Icon name={rtl ? 'forward' : 'back'} size={20} color={colors.sandBtn} />
+          </Row>
+        </Pressable>
+
         {offers.length > 0 && (
           <Pressable accessibilityRole="button" onPress={() => router.push('/offers')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
             <Row style={{ borderWidth: 1.5, borderColor: colors.sandBtn, borderRadius: 6, padding: 16, gap: 14, alignItems: 'center' }}>

@@ -54,7 +54,7 @@ service cloud.firestore {
     }
 
     function counterKey(k) {
-      return k.matches('^(open|device|new|platform_(android|ios|web)|lang_(ar|fr)|site_[a-z0-9]{1,24}|tour_[a-z0-9]{1,24}|offers|timeline|news|planner|download|offer_[A-Za-z0-9]{1,32})$');
+      return k.matches('^(open|device|new|platform_(android|ios|web)|lang_(ar|fr)|site_[a-z0-9]{1,24}|tour_[a-z0-9]{1,24}|offers|timeline|news|planner|download|vr|guide|live|offer_[A-Za-z0-9]{1,32})$');
     }
 
     // Each write names its counter in `last` and adds 1 to it, nothing else.

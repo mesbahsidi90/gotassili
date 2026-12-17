@@ -103,6 +103,19 @@ function TourView({ site }: { site: Site }) {
             </Row>
           </Pressable>
         ) : null}
+        {!placing ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/vr/[id]', params: { id: site.id } })}
+            style={{ position: 'absolute', top: 10, right: 10, borderRadius: 999, paddingHorizontal: 12, height: 36, justifyContent: 'center', backgroundColor: 'rgba(17,12,10,.72)' }}>
+            <Row style={{ alignItems: 'center', gap: 6 }}>
+              <Icon name="vr" size={18} color={colors.text} />
+              <Txt variant="tiny" color={colors.text} style={{ fontSize: 12 }}>
+                {t(S.vr.open)}
+              </Txt>
+            </Row>
+          </Pressable>
+        ) : null}
         {failed ? (
           <View style={{ position: 'absolute', top: 12, left: 12, right: 12, backgroundColor: colors.viewerCard, borderRadius: 6, padding: 10 }}>
             <Txt variant="small" color={colors.text} style={{ textAlign: 'center' }}>

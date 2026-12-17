@@ -93,6 +93,9 @@ export function OverviewPage(_: { me: string }) {
               <tr><td>فتح الخط الزمني ({range} يومًا)</td><td className="num">{days ? fmt.format(sum(days, 'timeline')) : '…'}</td></tr>
               <tr><td>فتح «ما الجديد» ({range} يومًا)</td><td className="num">{days ? fmt.format(sum(days, 'news')) : '…'}</td></tr>
               <tr><td>استعمال مخطِّط الرحلة ({range} يومًا)</td><td className="num">{days ? fmt.format(sum(days, 'planner')) : '…'}</td></tr>
+              <tr><td>جولات بنظارة VR ({range} يومًا)</td><td className="num">{days ? fmt.format(sum(days, 'vr')) : '…'}</td></tr>
+              <tr><td>جولات مرشدة فُتحت ({range} يومًا)</td><td className="num">{days ? fmt.format(sum(days, 'guide')) : '…'}</td></tr>
+              <tr><td>انضمام زوار إلى جولة مرشدة ({range} يومًا)</td><td className="num">{days ? fmt.format(sum(days, 'live')) : '…'}</td></tr>
               <tr><td>تحميل الجولات للعمل دون إنترنت ({range} يومًا)</td><td className="num">{days ? fmt.format(sum(days, 'download')) : '…'}</td></tr>
             </tbody>
           </table>

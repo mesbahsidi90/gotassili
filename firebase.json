@@ -62,9 +62,16 @@
     ],
     "rewrites": [
       {
+        "source": "/live/**",
+        "destination": "/live.html"
+      },
+      {
         "source": "/admin/**",
         "destination": "/admin/index.html"
       }
     ]
+  },
+  "database": {
+    "rules": "database.rules.json"
   }
 }

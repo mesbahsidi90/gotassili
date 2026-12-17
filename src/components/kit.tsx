@@ -113,6 +113,9 @@ const ICONS: Record<string, { d: string; circles?: [number, number, number][] }>
   calendar: { d: 'M4 6h16v15H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4' },
   bell: { d: 'M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4' },
   route: { d: 'M6 19c4-1 3-6 6-7s5-5 5-8', circles: [[6, 19, 2], [17, 4, 2]] },
+  vr: { d: 'M5 7h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-4l-2-2.5h-2L9 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z', circles: [[8, 12, 1.6], [16, 12, 1.6]] },
+  group: { d: 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.2c2.9.3 5.5 2.6 5.5 5.8', circles: [[9, 8, 3.2], [16.5, 9, 2.5]] },
+  phone: { d: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2' },
 };
 
 export type IconName = keyof typeof ICONS;
