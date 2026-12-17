@@ -1,9 +1,11 @@
-import { ScrollView, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { card, PageHeader, Pill, Row, SectionTitle, Txt } from '@/components/kit';
+import { card, Icon, PageHeader, Pill, Row, SectionTitle, Txt } from '@/components/kit';
+import { NewsCard } from '@/components/news-card';
 import { SiteCard } from '@/components/site-card';
-import { useSites } from '@/content';
+import { useContent } from '@/content';
 import { CULTURE, INTRO } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
@@ -12,14 +14,20 @@ import { colors, fonts } from '@/theme';
 
 /** Experiences: the story of the Tassili, its sites, its living culture and the passport. */
 export default function Experiences() {
-  const { t } = useI18n();
+  const { t, rtl, start } = useI18n();
   const { stamps } = usePassport();
-  const SITES = useSites();
+  const { sites: SITES, highlight, events, posts } = useContent();
+  const newsCount = events.length + posts.length;
   const count = SITES.filter((s) => stamps[s.id]).length;
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 18, paddingBottom: 32 }}>
+        {highlight ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/news')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+            <NewsCard item={highlight} compact />
+          </Pressable>
+        ) : null}
         <PageHeader eyebrow={t(INTRO.eyebrow)} title={t(INTRO.title)} />
         <View style={{ gap: 14, marginTop: 6 }}>
           {INTRO.paragraphs.map((p) => (
@@ -28,6 +36,34 @@ export default function Experiences() {
             </Txt>
           ))}
         </View>
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/timeline')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+          <Row style={{ backgroundColor: colors.sandBtn, borderRadius: 6, padding: 16, gap: 14, alignItems: 'center' }}>
+            <Icon name="roundhead" size={32} color={colors.ink} strokeWidth={1.5} />
+            <View style={[{ flex: 1 }, start]}>
+              <Txt variant="heading" color={colors.ink}>
+                {t(S.timeline.open)}
+              </Txt>
+              <Txt variant="small" color="#5A4535">
+                {t(S.timeline.openHint)}
+              </Txt>
+            </View>
+            <Icon name={rtl ? 'forward' : 'back'} size={20} color={colors.ink} />
+          </Row>
+        </Pressable>
+
+        {newsCount > 0 ? (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/news')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+            <Row style={[card, { gap: 12, alignItems: 'center' }]}>
+              <Icon name="calendar" size={24} color={colors.ochre} />
+              <Txt variant="heading" style={{ flex: 1 }}>
+                {t(S.news.title)}
+              </Txt>
+              <Pill label={String(newsCount)} />
+              <Icon name={rtl ? 'forward' : 'back'} size={18} color={colors.muted} />
+            </Row>
+          </Pressable>
+        ) : null}
 
         <SectionTitle>{t(S.experiences.sites)}</SectionTitle>
         <View style={{ gap: 12 }}>

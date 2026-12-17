@@ -39,6 +39,9 @@ export default function RootLayout() {
               <Stack.Screen name="site/[id]" />
               <Stack.Screen name="map" />
               <Stack.Screen name="offers" />
+              <Stack.Screen name="timeline" />
+              <Stack.Screen name="news" />
+              <Stack.Screen name="planner" />
               <Stack.Screen name="tour/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
             </Stack>
           </WhenReady>

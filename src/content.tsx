@@ -48,17 +48,30 @@ export type Offer = {
   order: number;
 };
 
-type Remote = { sites: RemoteSite[]; agencies: Agency[]; offers: Offer[] };
+/** news/{id}: announcements and events written in the dashboard. Dates are YYYY-MM-DD. */
+export type News = {
+  id: string;
+  kind: 'news' | 'event' | 'alert';
+  title: L;
+  body: L;
+  place: L;
+  date: string;
+  endDate: string;
+  pinned: boolean;
+};
+
+type Remote = { sites: RemoteSite[]; agencies: Agency[]; offers: Offer[]; news?: News[] };
 
 const KEY = 'rouh-tassili/content/v1';
 
 async function fetchRemote(): Promise<Remote> {
-  const [sites, agencies, offers] = await Promise.all([
+  const [sites, agencies, offers, news] = await Promise.all([
     listWhereTrue<RemoteSite>('sites', 'published'),
     listWhereTrue<Agency>('agencies', 'active'),
     listWhereTrue<Offer>('offers', 'active'),
+    listWhereTrue<News>('news', 'published'),
   ]);
-  return { sites, agencies, offers };
+  return { sites, agencies, offers, news };
 }
 
 /** Bundled sites with the dashboard's text. Once the dashboard holds sites, it decides which are shown. */
@@ -84,9 +97,22 @@ function mergeSites(remote: RemoteSite[]): Site[] {
   return out.sort((a, b) => a.order - b.order);
 }
 
-type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[] };
+const today = () => new Date().toISOString().slice(0, 10);
 
-const Ctx = createContext<Content>({ sites: SITES, agencies: [], offers: [] });
+/** Drops finished events and alerts; news stays. Events soonest first, the rest newest first. */
+function currentNews(all: News[]): { events: News[]; posts: News[] } {
+  const now = today();
+  const live = all.filter((n) => n.kind === 'news' || (n.endDate || n.date) >= now);
+  return {
+    events: live.filter((n) => n.kind === 'event').sort((a, b) => a.date.localeCompare(b.date)),
+    posts: live.filter((n) => n.kind !== 'event').sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.date.localeCompare(a.date)),
+  };
+}
+
+type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[]; events: News[]; posts: News[]; highlight: News | null };
+
+const EMPTY: Content = { sites: SITES, agencies: [], offers: [], events: [], posts: [], highlight: null };
+const Ctx = createContext<Content>(EMPTY);
 
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [remote, setRemote] = useState<Remote | null>(null);
@@ -111,12 +137,17 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Content>(() => {
-    if (!remote) return { sites: SITES, agencies: [], offers: [] };
+    if (!remote) return EMPTY;
     const agencyIds = new Set(remote.agencies.map((a) => a.id));
+    const { events, posts } = currentNews(remote.news ?? []);
     return {
       sites: mergeSites(remote.sites),
       agencies: remote.agencies,
       offers: remote.offers.filter((o) => agencyIds.has(o.agencyId)).sort((a, b) => a.order - b.order),
+      events,
+      posts,
+      // shown on the home screen: an alert first, then anything pinned
+      highlight: posts.find((n) => n.kind === 'alert') ?? [...events, ...posts].find((n) => n.pinned) ?? null,
     };
   }, [remote]);
 

@@ -104,6 +104,15 @@ const ICONS: Record<string, { d: string; circles?: [number, number, number][] }>
   passport: { d: 'M6 3h11a1 1 0 011 1v16a1 1 0 01-1 1H6zM9 16.5h6', circles: [[12, 10, 2.6]] },
   info: { d: 'M12 11v6M12 7.5v.5', circles: [[12, 12, 9]] },
   check: { d: 'M5 12.5l4.5 4.5L19 7.5' },
+  // rock art periods (timeline)
+  buffalo: { d: 'M3 6c1.5 3 4 3.5 6 3M21 6c-1.5 3-4 3.5-6 3M9 9h6l-.8 6L12 18l-2.2-3z' },
+  roundhead: { d: 'M12 9.5v7M7.5 12.5L12 11l4.5 1.5M12 16.5L9 21.5M12 16.5l3 5', circles: [[12, 5.5, 3.5]] },
+  cow: { d: 'M4 10h13M17 10l2.5-2.5M19.5 7.5l1.5-1.5M19.5 7.5l1.5 1M4 10v4.5h13V10M6 14.5V20M9 14.5V20M14 14.5V20M16.5 14.5V20M4 11l-2 3' },
+  horse: { d: 'M4 11.5h11l3.5-5 2.5 1.5-1.5 3V14M4 11.5v3h11v-3M5 14.5L3.5 20M8 14.5L8.5 20M13 14.5L12 20M15 14.5L17 20M18.5 6.5L18 4' },
+  camel: { d: 'M3 13.5c1-4 2.5-6 4.5-6s2.5 3 4 3 2-3 4-3 3 2.5 3 5l1.5-5.5 2 .8M3 13.5h15.5M5 13.5V21M8 13.5V21M14 13.5V21M17 13.5V21' },
+  calendar: { d: 'M4 6h16v15H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4' },
+  bell: { d: 'M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4' },
+  route: { d: 'M6 19c4-1 3-6 6-7s5-5 5-8', circles: [[6, 19, 2], [17, 4, 2]] },
 };
 
 export type IconName = keyof typeof ICONS;

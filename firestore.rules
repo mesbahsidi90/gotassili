@@ -3,7 +3,7 @@ rules_version = '2';
 // Rouh Tassili. Deploy with: firebase deploy --only firestore:rules
 //
 // - admins/{email}: who may use the dashboard (Google sign-in, verified email).
-// - sites, agencies, offers: the app reads published/active documents without signing in;
+// - sites, agencies, offers, news: the app reads published/active documents without signing in;
 //   only admins write.
 // - stats/{yyyy-mm-dd}: anonymous usage counters. Anyone may add exactly 1 to one known
 //   counter per write (no personal data); only admins read them.
@@ -47,8 +47,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /news/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin() && stamped();
+      allow delete: if isAdmin();
+    }
+
     function counterKey(k) {
-      return k.matches('^(open|device|new|platform_(android|ios|web)|lang_(ar|fr)|site_[a-z0-9]{1,24}|tour_[a-z0-9]{1,24}|offers|offer_[A-Za-z0-9]{1,32})$');
+      return k.matches('^(open|device|new|platform_(android|ios|web)|lang_(ar|fr)|site_[a-z0-9]{1,24}|tour_[a-z0-9]{1,24}|offers|timeline|news|planner|download|offer_[A-Za-z0-9]{1,32})$');
     }
 
     // Each write names its counter in `last` and adds 1 to it, nothing else.
