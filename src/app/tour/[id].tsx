@@ -27,6 +27,8 @@ function TourView({ site }: { site: Site }) {
   const [hot, setHot] = useState(-1);
   const [yaw, setYaw] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [placing, setPlacing] = useState(false);
+  const [picked, setPicked] = useState<{ yaw: number; pitch: number } | null>(null);
 
   useEffect(() => {
     addStamp(site.id);
@@ -35,8 +37,20 @@ function TourView({ site }: { site: Site }) {
   const onMessage = useCallback((m: ViewerMessage) => {
     if (m.type === 'hotspot') setHot(m.index);
     else if (m.type === 'yaw') setYaw(m.yaw);
-    else if (m.type === 'error') setFailed(true);
-  }, []);
+    else if (m.type === 'pick') {
+      setPicked({ yaw: m.yaw, pitch: m.pitch });
+      // Printed in the Expo terminal on the computer too, ready to paste into sites.ts.
+      console.log(`[${site.id}] { yaw: ${m.yaw}, pitch: ${m.pitch}, title: { ar: '', fr: '' }, text: { ar: '', fr: '' } },`);
+    } else if (m.type === 'error') setFailed(true);
+  }, [site.id]);
+
+  const togglePlacing = () => {
+    const on = !placing;
+    setPlacing(on);
+    setPicked(null);
+    setHot(-1);
+    pano.current?.pick(on);
+  };
 
   const idx = SITES.indexOf(site);
   const next = SITES[(idx + 1) % SITES.length];
@@ -71,6 +85,20 @@ function TourView({ site }: { site: Site }) {
 
       <View style={{ flex: 1 }}>
         <Panorama key={site.id} ref={pano} image={site.pano} hotspots={site.hotspots} onMessage={onMessage} />
+        {__DEV__ ? (
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: placing }}
+            onPress={togglePlacing}
+            style={{ position: 'absolute', top: 10, left: 10, borderRadius: 999, paddingHorizontal: 12, height: 36, justifyContent: 'center', backgroundColor: placing ? colors.ochre : 'rgba(17,12,10,.72)' }}>
+            <Row style={{ alignItems: 'center', gap: 6 }}>
+              <Icon name="hotspot" size={16} color={placing ? colors.ink : colors.text} />
+              <Txt variant="tiny" color={placing ? colors.ink : colors.text} style={{ fontSize: 12 }}>
+                {t(S.tour.place)}
+              </Txt>
+            </Row>
+          </Pressable>
+        ) : null}
         {failed ? (
           <View style={{ position: 'absolute', top: 12, left: 12, right: 12, backgroundColor: colors.viewerCard, borderRadius: 6, padding: 10 }}>
             <Txt variant="small" color={colors.text} style={{ textAlign: 'center' }}>
@@ -90,7 +118,23 @@ function TourView({ site }: { site: Site }) {
       </View>
 
       <View style={{ padding: 16, gap: 10, minHeight: 96 }}>
-        {spot ? (
+        {placing ? (
+          <View style={{ backgroundColor: colors.viewerCard, borderRadius: 6, padding: 14, gap: 6, borderWidth: 1, borderColor: colors.ochre }}>
+            {picked ? (
+              <>
+                {/* selectable: long-press to copy on the phone */}
+                <Txt selectable variant="heading" color={colors.ochre} style={{ fontSize: 15, textAlign: 'left', writingDirection: 'ltr' }}>
+                  {`{ yaw: ${picked.yaw}, pitch: ${picked.pitch} }`}
+                </Txt>
+                <Txt variant="small">{t(S.tour.placeCopy)}</Txt>
+              </>
+            ) : (
+              <Txt variant="small" color={colors.textSoft}>
+                {t(S.tour.placeHint)}
+              </Txt>
+            )}
+          </View>
+        ) : spot ? (
           <Row style={{ backgroundColor: colors.viewerCard, borderRadius: 6, padding: 14, gap: 8, alignItems: 'flex-start' }}>
             <View style={{ flex: 1 }}>
               <Txt variant="heading" style={{ fontSize: 15 }}>

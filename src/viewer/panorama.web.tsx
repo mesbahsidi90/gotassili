@@ -7,7 +7,7 @@ import { colors } from '@/theme';
 
 import { buildViewerHtml, type ViewerMessage } from './viewer-html';
 
-export type PanoramaHandle = { turn: (degrees: number) => void; mark: (index: number) => void };
+export type PanoramaHandle = { turn: (degrees: number) => void; mark: (index: number) => void; pick: (on: boolean) => void };
 
 type Props = { image: number; hotspots: Hotspot[]; onMessage: (m: ViewerMessage) => void };
 
@@ -32,6 +32,7 @@ export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ im
   useImperativeHandle(ref, () => ({
     turn: (d) => (frame.current?.contentWindow as any)?.rtTurn?.(d),
     mark: (i) => (frame.current?.contentWindow as any)?.rtMark?.(i),
+    pick: (on) => (frame.current?.contentWindow as any)?.rtPick?.(on),
   }));
 
   return (

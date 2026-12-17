@@ -11,7 +11,7 @@ import { buildViewerHtml, type ViewerMessage } from './viewer-html';
 // react-native-webview's class typings don't line up with React 19.3's JSX types yet.
 const WebViewView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
 
-export type PanoramaHandle = { turn: (degrees: number) => void; mark: (index: number) => void };
+export type PanoramaHandle = { turn: (degrees: number) => void; mark: (index: number) => void; pick: (on: boolean) => void };
 
 type Props = { image: number; hotspots: Hotspot[]; onMessage: (m: ViewerMessage) => void };
 
@@ -45,6 +45,7 @@ export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ im
   useImperativeHandle(ref, () => ({
     turn: (d) => web.current?.injectJavaScript(`window.rtTurn&&window.rtTurn(${Number(d)});true;`),
     mark: (i) => web.current?.injectJavaScript(`window.rtMark&&window.rtMark(${Number(i)});true;`),
+    pick: (on) => web.current?.injectJavaScript(`window.rtPick&&window.rtPick(${on ? 1 : 0});true;`),
   }));
 
   if (!html) {

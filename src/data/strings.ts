@@ -98,6 +98,13 @@ export const S = {
     turnLeft: { ar: 'دوران لليسار', fr: 'Tourner à gauche' },
     turnRight: { ar: 'دوران لليمين', fr: 'Tourner à droite' },
     heading: { ar: 'الاتجاه', fr: 'Direction' },
+    // Placement mode (development builds only): find yaw/pitch for new hotspots.
+    place: { ar: 'تحديد المواضع', fr: 'Placer les points' },
+    placeHint: { ar: 'اضغط على مكان في الصورة لتعرف موضعه.', fr: 'Touchez un endroit de l’image pour voir sa position.' },
+    placeCopy: {
+      ar: 'انسخ السطر إلى الملف ⁦sites.ts⁩، وستجده أيضًا في طرفية ⁦Expo⁩ على الحاسوب.',
+      fr: 'Copiez la ligne dans sites.ts. Elle s’affiche aussi dans le terminal Expo de l’ordinateur.',
+    },
   },
 } satisfies Record<string, unknown>;
 
