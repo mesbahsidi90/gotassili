@@ -1,22 +1,28 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
 import { Button, card, Icon, Pill, Row, Txt } from '@/components/kit';
-import { getSite } from '@/data/sites';
+import { useSite } from '@/content';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { usePassport } from '@/passport';
+import { track } from '@/stats';
 import { colors } from '@/theme';
 
 export default function SiteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const site = getSite(id);
+  const site = useSite(id);
   const insets = useSafeAreaInsets();
   const { t, start } = useI18n();
   const { stamps } = usePassport();
+
+  useEffect(() => {
+    if (site) track(`site_${site.id}`);
+  }, [site?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!site) {
     return (

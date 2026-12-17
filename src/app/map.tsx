@@ -6,7 +6,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { BackButton } from '@/components/back-button';
 import { Button, card, PageHeader, Txt } from '@/components/kit';
-import { SITES } from '@/data/sites';
+import { useSites } from '@/content';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { colors, fonts } from '@/theme';
@@ -17,6 +17,7 @@ import { colors, fonts } from '@/theme';
  */
 export default function MapScreen() {
   const { t, start } = useI18n();
+  const SITES = useSites();
   const [selId, setSelId] = useState(SITES[0].id);
   const sel = SITES.find((s) => s.id === selId) ?? SITES[0];
 

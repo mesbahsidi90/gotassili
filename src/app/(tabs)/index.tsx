@@ -3,7 +3,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { card, PageHeader, Pill, Row, SectionTitle, Txt } from '@/components/kit';
 import { SiteCard } from '@/components/site-card';
-import { CULTURE, INTRO, SITES } from '@/data/sites';
+import { useSites } from '@/content';
+import { CULTURE, INTRO } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { usePassport } from '@/passport';
@@ -13,6 +14,7 @@ import { colors, fonts } from '@/theme';
 export default function Experiences() {
   const { t } = useI18n();
   const { stamps } = usePassport();
+  const SITES = useSites();
   const count = SITES.filter((s) => stamps[s.id]).length;
 
   return (

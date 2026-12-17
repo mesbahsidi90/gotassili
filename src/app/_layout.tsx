@@ -6,8 +6,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 
+import { ContentProvider } from '@/content';
 import { I18nProvider, useI18n } from '@/i18n';
 import { PassportProvider } from '@/passport';
+import { trackAppStart } from '@/stats';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -27,27 +29,34 @@ export default function RootLayout() {
 
   return (
     <I18nProvider>
-      <PassportProvider>
-        <WhenReady>
-          <StatusBar style="light" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
-            <Stack.Screen name="site/[id]" />
-            <Stack.Screen name="map" />
-            <Stack.Screen name="tour/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
-          </Stack>
-        </WhenReady>
-      </PassportProvider>
+      <ContentProvider>
+        <PassportProvider>
+          <WhenReady>
+            <StatusBar style="light" />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+              <Stack.Screen name="site/[id]" />
+              <Stack.Screen name="map" />
+              <Stack.Screen name="offers" />
+              <Stack.Screen name="tour/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+            </Stack>
+          </WhenReady>
+        </PassportProvider>
+      </ContentProvider>
     </I18nProvider>
   );
 }
 
 /** Keeps the splash screen up until the saved language and onboarding state are read. */
 function WhenReady({ children }: { children: ReactNode }) {
-  const { ready } = useI18n();
+  const { ready, lang } = useI18n();
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
+    if (!ready) return;
+    SplashScreen.hideAsync();
+    trackAppStart(lang);
+    // once per app start, with the saved language
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
   return ready ? children : null;
 }

@@ -5,17 +5,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { Icon, Row, Txt } from '@/components/kit';
-import { getSite, SITES, type Site } from '@/data/sites';
+import { useSite, useSites } from '@/content';
+import { SITES, type Site } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { usePassport } from '@/passport';
+import { track } from '@/stats';
 import { colors } from '@/theme';
 import { Panorama, type PanoramaHandle } from '@/viewer/panorama';
 import type { ViewerMessage } from '@/viewer/viewer-html';
 
 export default function Tour() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const site = getSite(id) ?? SITES[0];
+  const site = useSite(id) ?? SITES[0];
   // keyed by site, so moving to the next site starts with fresh state
   return <TourView key={site.id} site={site} />;
 }
@@ -32,6 +34,7 @@ function TourView({ site }: { site: Site }) {
 
   useEffect(() => {
     addStamp(site.id);
+    track(`tour_${site.id}`);
   }, [site.id, addStamp]);
 
   const onMessage = useCallback((m: ViewerMessage) => {
@@ -52,8 +55,9 @@ function TourView({ site }: { site: Site }) {
     pano.current?.pick(on);
   };
 
-  const idx = SITES.indexOf(site);
-  const next = SITES[(idx + 1) % SITES.length];
+  const sites = useSites();
+  const idx = sites.findIndex((s) => s.id === site.id);
+  const next = sites[(idx + 1) % sites.length] ?? site;
   const spot = site.hotspots[hot];
   const heading = ((yaw % 360) + 360) % 360;
 

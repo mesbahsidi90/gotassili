@@ -3,6 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { card, Icon, PageHeader, Row, Txt, type IconName } from '@/components/kit';
+import { useContent } from '@/content';
 import { VISIT } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
@@ -11,6 +12,7 @@ import { colors } from '@/theme';
 /** Visit: how to get there, when to go, what to bring, and how to protect the sites. */
 export default function Visit() {
   const { t, rtl, start } = useI18n();
+  const { offers } = useContent();
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 18, paddingBottom: 32 }}>
@@ -33,6 +35,21 @@ export default function Visit() {
             <Icon name={rtl ? 'forward' : 'back'} size={20} color={colors.ink} />
           </Row>
         </Pressable>
+
+        {offers.length > 0 && (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/offers')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+            <Row style={{ borderWidth: 1.5, borderColor: colors.sandBtn, borderRadius: 6, padding: 16, gap: 14, alignItems: 'center' }}>
+              <Icon name="guide" size={30} color={colors.sandBtn} strokeWidth={1.5} />
+              <View style={[{ flex: 1 }, start]}>
+                <Txt variant="heading">{t(S.visit.offers)}</Txt>
+                <Txt variant="small" color={colors.muted}>
+                  {t(S.visit.offersHint)} · {offers.length}
+                </Txt>
+              </View>
+              <Icon name={rtl ? 'forward' : 'back'} size={20} color={colors.sandBtn} />
+            </Row>
+          </Pressable>
+        )}
 
         <View style={{ gap: 10 }}>
           {VISIT.items.map((item) => (

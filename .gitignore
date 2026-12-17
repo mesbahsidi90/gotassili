@@ -49,3 +49,7 @@ src/viewer/pannellum-assets.ts
 hosting/panos/*
 !hosting/panos/README.md
 .firebase/
+
+# admin dashboard build output (npm run admin:deploy)
+hosting/admin/
+admin/node_modules/

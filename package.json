@@ -49,6 +49,8 @@
     "postinstall": "node ./scripts/bundle-viewer.mjs",
     "panos:placeholder": "node ./scripts/make-placeholder-panos.mjs",
     "panos:publish": "node ./scripts/publish-panos.mjs",
+    "admin:dev": "npm --prefix admin run dev",
+    "admin:deploy": "npm --prefix admin run build && firebase deploy --only hosting,firestore:rules --project rouh-tassili",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
