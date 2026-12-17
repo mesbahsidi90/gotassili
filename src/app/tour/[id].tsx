@@ -84,7 +84,7 @@ function TourView({ site }: { site: Site }) {
       </Row>
 
       <View style={{ flex: 1 }}>
-        <Panorama key={site.id} ref={pano} image={site.pano} hotspots={site.hotspots} onMessage={onMessage} />
+        <Panorama key={site.id} ref={pano} siteId={site.id} image={site.pano} hotspots={site.hotspots} onMessage={onMessage} />
         {__DEV__ ? (
           <Pressable
             accessibilityRole="switch"
