@@ -1,13 +1,15 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { card, Icon, PageHeader, Pill, Row, SectionTitle, Txt } from '@/components/kit';
 import { NewsCard } from '@/components/news-card';
-import { SiteCard } from '@/components/site-card';
+import { PhotoPill, PhotoSlide } from '@/components/photo-slide';
 import { Slider } from '@/components/slider';
 import { FactSlide, PlaceSlide } from '@/components/slides';
 import { useContent } from '@/content';
+import { PHOTOS, type PhotoKey } from '@/data/photos';
 import { ABOUT_TASSILI, PLACES } from '@/data/places';
 import { CULTURE, INTRO } from '@/data/sites';
 import { S } from '@/data/strings';
@@ -26,6 +28,15 @@ export default function Experiences() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 18, paddingBottom: 32 }}>
+        <View style={{ marginHorizontal: -22, marginTop: -28, height: 260 }}>
+          <Image source={PHOTOS.hero.src} contentFit="cover" transition={300} style={StyleSheet.absoluteFill} />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }}>
+            {[0, 0.2, 0.45, 0.7, 0.9, 1].map((o) => (
+              <View key={o} style={{ flex: 1, backgroundColor: colors.bg, opacity: o }} />
+            ))}
+          </View>
+          <Txt style={{ position: 'absolute', bottom: 6, end: 22, fontSize: 9, lineHeight: 12, color: colors.muted, writingDirection: 'ltr' }}>© {PHOTOS.hero.author}</Txt>
+        </View>
         {highlight ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/news')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
             <NewsCard item={highlight} compact />
@@ -72,27 +83,46 @@ export default function Experiences() {
         <Slider items={ABOUT_TASSILI} keyOf={(f) => f.id} render={(f) => <FactSlide fact={f} />} width={0.7} />
 
         <SectionTitle>{t(S.experiences.sites)}</SectionTitle>
-        <View style={{ gap: 12 }}>
-          {SITES.map((s) => (
-            <SiteCard key={s.id} site={s} />
-          ))}
-        </View>
+        <Slider
+          items={SITES}
+          keyOf={(s) => s.id}
+          width={0.82}
+          render={(s) => {
+            const photo = PHOTOS[s.id as PhotoKey];
+            return (
+              <PhotoSlide
+                photo={photo ?? { src: s.pano, author: '', file: '', license: '', page: '', caption: s.name }}
+                title={t(s.name)}
+                subtitle={t(s.place)}
+                height={240}
+                onPress={() => router.push({ pathname: '/site/[id]', params: { id: s.id } })}
+                tags={
+                  <>
+                    <PhotoPill label={t(s.tag)} tone="ochre" />
+                    <PhotoPill label={'⁦360°⁩'} />
+                    {stamps[s.id] ? <PhotoPill label={t(S.experiences.visited)} tone="green" /> : null}
+                  </>
+                }
+              />
+            );
+          }}
+        />
 
         <SectionTitle>{t(S.experiences.places)}</SectionTitle>
         <Slider items={PLACES} keyOf={(p) => p.id} render={(p) => <PlaceSlide place={p} />} />
 
         <SectionTitle>{t(S.experiences.culture)}</SectionTitle>
-        {CULTURE.map((c) => (
-          <View key={c.title.ar} style={[card, { gap: 6 }]}>
-            <Row style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <Txt variant="heading">{t(c.title)}</Txt>
-              {c.unesco ? <Pill label={t(S.experiences.unesco)} /> : null}
-            </Row>
-            <Txt variant="small" color={colors.textSoft} style={{ lineHeight: 23 }}>
-              {t(c.text)}
-            </Txt>
-          </View>
-        ))}
+        <Slider
+          items={CULTURE}
+          keyOf={(c) => c.title.fr}
+          render={(c) => (
+            <PhotoSlide photo={PHOTOS[c.photo]} title={t(c.title)} height={190} tags={c.unesco ? <PhotoPill label={t(S.experiences.unesco)} tone="ochre" /> : undefined}>
+              <Txt variant="small" color={colors.textSoft} style={{ lineHeight: 23 }}>
+                {t(c.text)}
+              </Txt>
+            </PhotoSlide>
+          )}
+        />
 
         <View style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 6, padding: 18, gap: 12, marginTop: 8 }}>
           <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>

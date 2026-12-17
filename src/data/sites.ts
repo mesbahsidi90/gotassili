@@ -1,4 +1,5 @@
 import type { L } from '@/i18n';
+import type { PhotoKey } from '@/data/photos';
 
 /**
  * Content for version 1, in Arabic and French. Edit the text here; replace the images in
@@ -229,9 +230,10 @@ export const INTRO = {
   ] as L[],
 };
 
-export const CULTURE: { title: L; unesco: boolean; text: L }[] = [
+export const CULTURE: { title: L; unesco: boolean; text: L; photo: PhotoKey }[] = [
   {
     title: { ar: 'السبيبة', fr: 'La Sebeïba' },
+    photo: 'sebiba',
     unesco: true,
     text: {
       ar: 'احتفال سنوي في جانت بالرقص والطبول والأزياء التقليدية، تتنافس فيه أحياء الواحة ويُحيي ذاكرة قديمة.',
@@ -240,6 +242,7 @@ export const CULTURE: { title: L; unesco: boolean; text: L }[] = [
   },
   {
     title: { ar: 'الإمزاد', fr: 'L’imzad' },
+    photo: 'imzad',
     unesco: true,
     text: {
       ar: 'آلة وترية واحدة تعزف عليها نساء الطوارق، ترافق الشعر والحكايات في المجالس.',
@@ -248,6 +251,7 @@ export const CULTURE: { title: L; unesco: boolean; text: L }[] = [
   },
   {
     title: { ar: 'الشاي في الصحراء', fr: 'Le thé du désert' },
+    photo: 'tea',
     unesco: false,
     text: {
       ar: 'طقس الضيافة: ثلاث كؤوس تُقدَّم ببطء حول النار، وهو جزء من كل رحلة.',

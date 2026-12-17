@@ -2,7 +2,9 @@ import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 
 import { Button, card, Icon, Pill, Row, Txt } from '@/components/kit';
+import { PhotoSlide } from '@/components/photo-slide';
 import type { Agency } from '@/content';
+import { PHOTOS } from '@/data/photos';
 import type { Fact, Place } from '@/data/places';
 import type { Stay } from '@/data/stays';
 import { S } from '@/data/strings';
@@ -35,6 +37,14 @@ export function FactSlide({ fact }: { fact: Fact }) {
 
 export function PlaceSlide({ place }: { place: Place }) {
   const { t, start } = useI18n();
+  if (place.photo)
+    return (
+      <PhotoSlide photo={PHOTOS[place.photo]} title={t(place.name)} subtitle={t(place.where)} height={170}>
+        <Txt variant="small" color={colors.textSoft} style={{ lineHeight: 22 }}>
+          {t(place.text)}
+        </Txt>
+      </PhotoSlide>
+    );
   return (
     <View style={[...slide, start]}>
       <Row style={{ gap: 12, alignItems: 'center' }}>

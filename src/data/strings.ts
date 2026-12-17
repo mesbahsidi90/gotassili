@@ -177,10 +177,20 @@ export const S = {
     djanet: { ar: 'جانت', fr: 'Djanet' },
     open: { ar: 'عرض الموقع', fr: 'Voir le site' },
   },
+  credits: {
+    eyebrow: { ar: 'الصور', fr: 'Les photos' },
+    title: { ar: 'حقوق الصور', fr: 'Crédits photo' },
+    intro: {
+      ar: 'صور حقيقية من ويكيميديا كومنز بتراخيص حرّة. شكرًا لأصحابها. اضغط على أي صورة لترى صفحتها وترخيصها.',
+      fr: 'Des photos réelles de Wikimedia Commons sous licences libres. Merci à leurs auteurs. Touchez une photo pour voir sa page et sa licence.',
+    },
+  },
   settings: {
     eyebrow: { ar: 'التطبيق', fr: 'L’application' },
     title: { ar: 'الإعدادات', fr: 'Réglages' },
     howto: { ar: 'شرح الاستخدام', fr: 'Mode d’emploi' },
+    credits: { ar: 'حقوق الصور', fr: 'Crédits photo' },
+    creditsHint: { ar: 'المصوّرون والتراخيص', fr: 'Photographes et licences' },
     howtoHint: { ar: 'أعد عرض الشاشات التعريفية', fr: 'Revoir les écrans d’accueil' },
     resetStamps: { ar: 'مسح أختام الجواز', fr: 'Effacer les tampons' },
     resetConfirm: { ar: 'اضغط مرة أخرى للتأكيد', fr: 'Touchez encore pour confirmer' },

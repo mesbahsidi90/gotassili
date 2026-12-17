@@ -1,15 +1,17 @@
 import type { IconName } from '@/components/kit';
+import type { PhotoKey } from '@/data/photos';
 import type { L } from '@/i18n';
 
 /**
  * Places worth a visit around Djanet besides the 360 tours (shown as slides on Experiences).
  * Facts checked against guidebooks and botanical sources; keep claims cautious.
  */
-export type Place = { id: string; icon: IconName; name: L; where: L; text: L };
+export type Place = { id: string; icon: IconName; name: L; where: L; text: L; photo?: PhotoKey };
 
 export const PLACES: Place[] = [
   {
     id: 'ksour',
+    photo: 'ksour',
     icon: 'ksar',
     name: { ar: 'القصور الثلاثة', fr: 'Les trois ksour' },
     where: { ar: 'في واحة جانت', fr: 'Dans l’oasis de Djanet' },
@@ -30,6 +32,7 @@ export const PLACES: Place[] = [
   },
   {
     id: 'oasis',
+    photo: 'oasis',
     icon: 'palm',
     name: { ar: 'واحة جانت', fr: 'La palmeraie de Djanet' },
     where: { ar: 'وادي إدجريو', fr: 'Oued Idjeriou' },
@@ -50,6 +53,7 @@ export const PLACES: Place[] = [
   },
   {
     id: 'tamrit',
+    photo: 'tamrit',
     icon: 'tree',
     name: { ar: 'سرو التاسيلي «تاروت»', fr: 'Les cyprès « tarout »' },
     where: { ar: 'وادي تامريت، على الهضبة', fr: 'Oued Tamrit, sur le plateau' },
@@ -60,6 +64,7 @@ export const PLACES: Place[] = [
   },
   {
     id: 'tadrart',
+    photo: 'tadrart',
     icon: 'dune',
     name: { ar: 'التادرارت الحمراء', fr: 'La Tadrart rouge' },
     where: { ar: 'رحلة بسيارة رباعية الدفع', fr: 'En 4x4 depuis Djanet' },

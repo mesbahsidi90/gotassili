@@ -31,6 +31,7 @@ export default function Settings() {
 
         <View style={{ gap: 10, marginTop: 8 }}>
           <SettingRow icon="replay" title={t(S.settings.howto)} hint={t(S.settings.howtoHint)} onPress={() => router.push({ pathname: '/welcome', params: { start: 'howto' } })} />
+          <SettingRow icon="info" title={t(S.settings.credits)} hint={t(S.settings.creditsHint)} onPress={() => router.push('/credits')} />
           <SettingRow
             icon="passport"
             title={t(S.settings.resetStamps)}
