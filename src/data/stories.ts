@@ -1,16 +1,26 @@
-import type { Href } from 'expo-router';
-
-import type { PhotoKey } from '@/data/photos';
+import { PHOTOS, type Photo, type PhotoKey } from '@/data/photos';
 import type { L } from '@/i18n';
 
-/** One full-screen story: a photo, a short line, and an optional button. */
-export type StorySlide = { photo: PhotoKey; title: L; text: L; link?: { label: L; href: Href } };
+/**
+ * Where a story button goes: `site:<id>`, `offers`, `planner`, `map`, `news`, `timeline`,
+ * or a web address (https://…). Kept as plain text so the dashboard can store it.
+ */
+export type StoryLink = { label: L; to: string };
+/** One full-screen story: a photo (an app photo key or an https:// image), a short line, an optional button. */
+export type StorySlide = { photo: string; title: L; text: L; link?: StoryLink; credit?: string };
 /** A bubble in the stories row at the top of the home screen. */
-export type StoryGroup = { id: string; label: L; cover: PhotoKey; slides: StorySlide[] };
+export type StoryGroup = { id: string; label: L; cover: string; slides: StorySlide[] };
 
-const site = (id: string): StorySlide['link'] => ({
+/** The picture behind a story photo value, with its credit line. Unknown values fall back to the hero photo. */
+export function storyImage(photo: string): { source: number | { uri: string }; credit: string } {
+  if (/^https:\/\//.test(photo)) return { source: { uri: photo }, credit: '' };
+  const p: Photo = PHOTOS[photo as PhotoKey] ?? PHOTOS.hero;
+  return { source: p.src, credit: `© ${p.author} · ${p.license}` };
+}
+
+const site = (id: string): StoryLink => ({
   label: { ar: 'اكتشف الموقع', fr: 'Découvrir le site', en: 'Explore the site' },
-  href: { pathname: '/site/[id]', params: { id } },
+  to: `site:${id}`,
 });
 
 export const STORIES: StoryGroup[] = [
@@ -187,7 +197,7 @@ export const STORIES: StoryGroup[] = [
           fr: 'D’octobre à avril : journées douces et nuits fraîches. L’été est très chaud sur le plateau.',
           en: 'October to April: mild days and cool nights. Summer is very hot on the plateau.',
         },
-        link: { label: { ar: 'خطط رحلتك', fr: 'Préparer le voyage', en: 'Plan your trip' }, href: '/planner' },
+        link: { label: { ar: 'خطط رحلتك', fr: 'Préparer le voyage', en: 'Plan your trip' }, to: 'planner' },
       },
       {
         photo: 'jabbaren',
@@ -197,7 +207,7 @@ export const STORIES: StoryGroup[] = [
           fr: 'Le plateau est un parc national : on le visite avec une agence agréée et un guide local.',
           en: 'The plateau is a national park: visit it with a licensed agency and a local guide.',
         },
-        link: { label: { ar: 'رحلات الوكالات', fr: 'Les circuits', en: 'Agency trips' }, href: '/offers' },
+        link: { label: { ar: 'رحلات الوكالات', fr: 'Les circuits', en: 'Agency trips' }, to: 'offers' },
       },
       {
         photo: 'sefar',

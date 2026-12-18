@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, Easing, FadeIn, FadeInDown, interpolate, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,8 +10,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Fade } from '@/components/fade';
 import { Icon, Txt } from '@/components/kit';
 import { markStorySeen } from '@/components/stories-row';
-import { PHOTOS } from '@/data/photos';
-import { STORIES } from '@/data/stories';
+import { useContent } from '@/content';
+import { storyImage, type StoryGroup } from '@/data/stories';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { colors, fonts } from '@/theme';
@@ -20,9 +20,20 @@ const DURATION = 6500;
 
 type Pos = { g: number; s: number; closed: boolean };
 /** The slide after p: the next one in the group, then the next group, then close. */
-const forward = (p: Pos): Pos =>
-  p.s < STORIES[p.g].slides.length - 1 ? { ...p, s: p.s + 1 } : p.g < STORIES.length - 1 ? { g: p.g + 1, s: 0, closed: false } : { ...p, closed: true };
+const forwardIn = (list: StoryGroup[]) => (p: Pos): Pos =>
+  p.s < (list[p.g]?.slides.length ?? 0) - 1 ? { ...p, s: p.s + 1 } : p.g < list.length - 1 ? { g: p.g + 1, s: 0, closed: false } : { ...p, closed: true };
 const backward = (p: Pos): Pos => (p.s > 0 ? { ...p, s: p.s - 1 } : p.g > 0 ? { g: p.g - 1, s: 0, closed: false } : p);
+
+const PAGES = ['offers', 'planner', 'map', 'news', 'timeline'] as const;
+/** Follows a story button: an app page, a site, or a web address. */
+function follow(to: string) {
+  if (/^https:\/\//.test(to)) {
+    Linking.openURL(to).catch(() => {});
+    return;
+  }
+  if (to.startsWith('site:')) router.replace({ pathname: '/site/[id]', params: { id: to.slice(5) } });
+  else if ((PAGES as readonly string[]).includes(to)) router.replace(`/${to as (typeof PAGES)[number]}`);
+}
 
 /**
  * Full-screen stories: each slide plays for a few seconds with a slow zoom on the photo.
@@ -32,12 +43,14 @@ export default function StoryViewer() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, rtl, row } = useI18n();
   const insets = useSafeAreaInsets();
+  const { stories: STORIES } = useContent();
+  const forward = forwardIn(STORIES);
   const [pos, setPos] = useState<Pos>(() => ({ g: Math.max(0, STORIES.findIndex((x) => x.id === id)), s: 0, closed: false }));
   const gi = pos.g;
   const si = pos.s;
-  const group = STORIES[gi];
-  const slide = group.slides[si];
-  const photo = PHOTOS[slide.photo];
+  const group = STORIES[gi] ?? STORIES[0];
+  const slide = group.slides[si] ?? group.slides[0];
+  const photo = storyImage(slide.photo);
 
   const progress = useSharedValue(0);
   const zoom = useSharedValue(0);
@@ -118,7 +131,7 @@ export default function StoryViewer() {
         <Animated.View style={[{ flex: 1, overflow: 'hidden', backgroundColor: colors.viewerBg }, sheet]}>
           <Animated.View key={`${gi}-${si}`} entering={FadeIn.duration(350)} style={StyleSheet.absoluteFill}>
             <Animated.View style={[StyleSheet.absoluteFill, kenBurns]}>
-              <Image source={photo.src} contentFit="cover" style={StyleSheet.absoluteFill} />
+              <Image source={photo.source} contentFit="cover" style={StyleSheet.absoluteFill} />
             </Animated.View>
           </Animated.View>
 
@@ -134,7 +147,7 @@ export default function StoryViewer() {
               ))}
             </View>
             <View style={[row, { alignItems: 'center', gap: 10 }]} pointerEvents="box-none">
-              <Image source={PHOTOS[group.cover].src} contentFit="cover" style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: colors.sandBtn }} />
+              <Image source={storyImage(group.cover).source} contentFit="cover" style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: colors.sandBtn }} />
               <Txt style={{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: '#fff' }}>{t(group.label)}</Txt>
               <Txt style={{ fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,.7)' }}>
                 {si + 1}/{group.slides.length}
@@ -155,9 +168,7 @@ export default function StoryViewer() {
               {slide.link ? (
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => {
-                    router.replace(slide.link!.href);
-                  }}
+                  onPress={() => follow(slide.link!.to)}
                   style={({ pressed }) => [row, { alignSelf: rtl ? 'flex-end' : 'flex-start', alignItems: 'center', gap: 8, backgroundColor: colors.sandBtn, borderRadius: 999, paddingVertical: 11, paddingHorizontal: 20, marginTop: 6, opacity: pressed ? 0.85 : 1 }]}>
                   <Txt style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 21, color: colors.ink }}>{t(slide.link.label)}</Txt>
                   <Icon name={rtl ? 'forward' : 'back'} size={16} color={colors.ink} />
@@ -165,7 +176,7 @@ export default function StoryViewer() {
               ) : null}
             </Animated.View>
             <Txt style={{ fontSize: 9, lineHeight: 12, color: 'rgba(255,255,255,.55)', writingDirection: 'ltr', textAlign: rtl ? 'right' : 'left' }}>
-              © {photo.author} · {photo.license}
+              {slide.credit ? `© ${slide.credit}` : photo.credit}
             </Txt>
           </View>
         </Animated.View>

@@ -3,7 +3,7 @@ rules_version = '2';
 // Rouh Tassili. Deploy with: firebase deploy --only firestore:rules
 //
 // - admins/{email}: who may use the dashboard (Google sign-in, verified email).
-// - sites, agencies, offers, news: the app reads published/active documents without signing in;
+// - sites, agencies, offers, news, hotels, stories: the app reads published/active documents without signing in;
 //   only admins write.
 // - agencies/{id}.managers: Google e-mails of the agency's own staff. They sign in to the same
 //   dashboard and manage only their agency: profile text, offers (published at once when the
@@ -47,6 +47,16 @@ service cloud.firestore {
       allow create, update: if isAdmin() && email.matches('^[^@/ ]+@[^@/ ]+$');
       // nobody can remove themselves, so there is always at least one admin
       allow delete: if isAdmin() && email != signedInEmail();
+    }
+
+    // stories: the round "stories" at the top of the app's home screen
+    match /stories/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin() && stamped()
+        && request.resource.data.keys().hasOnly(['label', 'cover', 'slides', 'order', 'published', 'updatedAt'])
+        && request.resource.data.slides is list && request.resource.data.slides.size() <= 20
+        && request.resource.data.cover is string && request.resource.data.published is bool;
+      allow delete: if isAdmin();
     }
 
     match /sites/{id} {

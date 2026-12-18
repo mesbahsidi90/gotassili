@@ -92,6 +92,10 @@ export type OfferDoc = {
   updatedAt?: Timestamp;
 };
 
+/** stories/{id}: a round story at the top of the app's home screen, and its full-screen slides. */
+export type StorySlideDoc = { photo: string; title: L; text: L; link?: { label: L; to: string }; credit?: string };
+export type StoryDoc = { label: L; cover: string; slides: StorySlideDoc[]; order: number; published: boolean };
+
 export type WithId<T> = T & { id: string };
 
 /**

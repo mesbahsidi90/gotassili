@@ -7,8 +7,8 @@ import Animated, { FadeInRight, FadeInLeft } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { Txt } from '@/components/kit';
-import { PHOTOS } from '@/data/photos';
-import { STORIES } from '@/data/stories';
+import { useContent } from '@/content';
+import { storyImage } from '@/data/stories';
 import { useI18n } from '@/i18n';
 import { colors, fonts } from '@/theme';
 
@@ -73,6 +73,7 @@ function Ring({ seen: done, id }: { seen: boolean; id: string }) {
 export function StoriesRow() {
   const { t, rtl } = useI18n();
   const done = useSeenStories();
+  const { stories: STORIES } = useContent();
   // unseen first, keeping the editorial order inside each half
   const ordered = [...STORIES.filter((g) => !done.has(g.id)), ...STORIES.filter((g) => done.has(g.id))];
   const Enter = rtl ? FadeInLeft : FadeInRight;
@@ -97,7 +98,7 @@ export function StoriesRow() {
               style={({ pressed }) => ({ alignItems: 'center', gap: 6, width: SIZE, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
               <View style={{ width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' }}>
                 <Ring seen={isSeen} id={g.id} />
-                <Image source={PHOTOS[g.cover].src} contentFit="cover" style={{ width: SIZE - 12, height: SIZE - 12, borderRadius: SIZE, opacity: isSeen ? 0.75 : 1 }} />
+                <Image source={storyImage(g.cover).source} contentFit="cover" style={{ width: SIZE - 12, height: SIZE - 12, borderRadius: SIZE, opacity: isSeen ? 0.75 : 1 }} />
               </View>
               <Txt numberOfLines={1} style={{ fontFamily: isSeen ? fonts.body : fonts.bodySemi, fontSize: 12, lineHeight: 17, color: isSeen ? colors.muted : colors.text }}>
                 {t(g.label)}

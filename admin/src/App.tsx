@@ -14,6 +14,7 @@ import { NewsPage } from './pages/News';
 import { OffersPage } from './pages/Offers';
 import { OverviewPage } from './pages/Overview';
 import { SitesPage } from './pages/Sites';
+import { StoriesPage } from './pages/Stories';
 import { errorText, Toaster } from './ui';
 
 type PageProps = { me: string; agency?: WithId<AgencyDoc> };
@@ -26,6 +27,7 @@ const ADMIN_PAGES: PageDef[] = [
   { id: 'offers', label: 'باقات الرحلات', icon: '✦', Page: OffersPage },
   { id: 'requests', label: 'طلبات الحجز', icon: '✆', Page: RequestsPage },
   { id: 'astats', label: 'إحصاءات الوكالات', icon: '▤', Page: AgencyStatsPage },
+  { id: 'stories', label: 'القصص', icon: '◉', Page: StoriesPage },
   { id: 'news', label: 'الأخبار والمواعيد', icon: '✉', Page: NewsPage },
   { id: 'hotels', label: 'الإقامة والفنادق', icon: '⌂', Page: HotelsPage },
   { id: 'admins', label: 'المشرفون', icon: '☺', Page: AdminsPage },
