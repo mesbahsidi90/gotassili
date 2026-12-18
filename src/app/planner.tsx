@@ -196,7 +196,7 @@ function OfflineTours({ ids }: { ids: string[] }) {
         {t(S.planner.offlineHint)}
       </Txt>
       <Txt variant="small">
-        {ids.map((id) => `${ready.has(id) ? '✓' : '○'} ${t(sites.find((s) => s.id === id)?.name ?? { ar: id, fr: id })}`).join('   ')}
+        {ids.map((id) => `${ready.has(id) ? '✓' : '○'} ${t(sites.find((s) => s.id === id)?.name ?? { ar: id, fr: id, en: id })}`).join('   ')}
       </Txt>
       {busy ? (
         <Row style={{ gap: 10, alignItems: 'center' }}>

@@ -84,6 +84,7 @@ input[type='text'], input[type='number'], input[type='email'], input[type='url']
 textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
 .lpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lpair .fr { direction: ltr; text-align: left; }
+.lpair .en { grid-column: 1 / -1; }
 .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }

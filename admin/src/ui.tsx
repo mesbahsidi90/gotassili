@@ -43,7 +43,7 @@ export function NumberField(props: { label: string; value: number | null; onChan
   );
 }
 
-/** Arabic + French side by side. */
+/** Arabic + French side by side, English below (optional: the app shows French when it is empty). */
 export function LField(props: { label: string; value: L; onChange: (v: L) => void; multiline?: boolean }) {
   const Input = props.multiline ? 'textarea' : 'input';
   return (
@@ -52,6 +52,7 @@ export function LField(props: { label: string; value: L; onChange: (v: L) => voi
       <div className="lpair">
         <Input aria-label={`${props.label} (عربي)`} placeholder="بالعربية" value={props.value.ar} onChange={(e) => props.onChange({ ...props.value, ar: e.target.value })} />
         <Input aria-label={`${props.label} (français)`} placeholder="En français" className="fr" dir="ltr" value={props.value.fr} onChange={(e) => props.onChange({ ...props.value, fr: e.target.value })} />
+        <Input aria-label={`${props.label} (English)`} placeholder="In English (اختياري)" className="fr en" dir="ltr" value={props.value.en ?? ''} onChange={(e) => props.onChange({ ...props.value, en: e.target.value })} />
       </div>
     </div>
   );

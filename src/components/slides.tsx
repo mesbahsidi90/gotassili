@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Button, card, Icon, Pill, Row, Txt } from '@/components/kit';
@@ -9,7 +10,7 @@ import type { Fact, Place } from '@/data/places';
 import type { Stay } from '@/data/stays';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
-import { track } from '@/stats';
+import { track, trackAgency } from '@/stats';
 import { colors, fonts } from '@/theme';
 
 /** Slide cards for the Experiences and Visit sliders. Same height in a row, so they line up. */
@@ -95,6 +96,11 @@ export function StaySlide({ stay }: { stay: Stay }) {
 export function AgencySlide({ agency, trips }: { agency: Agency; trips: number }) {
   const { t, start } = useI18n();
   const key = `agency_${agency.id}`;
+  useEffect(() => trackAgency(agency.id, 'v'), [agency.id]);
+  const contact = (url: string) => {
+    trackAgency(agency.id, 'c');
+    open(key, url);
+  };
   return (
     <View style={[...slide, start]}>
       <Row style={{ gap: 12, alignItems: 'center' }}>
@@ -114,11 +120,15 @@ export function AgencySlide({ agency, trips }: { agency: Agency; trips: number }
       </Txt>
       <Row style={{ gap: 8 }}>
         {agency.whatsapp ? (
-          <Button label={t(S.offers.whatsapp)} style={{ flex: 1 }} onPress={() => open(key, `https://wa.me/${digits(agency.whatsapp).replace(/^\+/, '')}`)} />
+          <Button label={t(S.offers.whatsapp)} style={{ flex: 1 }} onPress={() => contact(`https://wa.me/${digits(agency.whatsapp).replace(/^\+/, '')}`)} />
         ) : agency.phone ? (
-          <Button label={t(S.offers.call)} style={{ flex: 1 }} onPress={() => open(key, `tel:${digits(agency.phone)}`)} />
+          <Button label={t(S.offers.call)} style={{ flex: 1 }} onPress={() => contact(`tel:${digits(agency.phone)}`)} />
         ) : null}
-        {trips > 0 ? <Button label={`${t(S.agencies.trips)} (${trips})`} kind="outline" style={{ flex: 1 }} onPress={() => router.push('/offers')} /> : null}
+        {trips > 0 ? (
+          <Button label={`${t(S.agencies.trips)} (${trips})`} kind="outline" style={{ flex: 1 }} onPress={() => router.push('/offers')} />
+        ) : (
+          <Button label={t(S.request.open)} kind="outline" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/request', params: { agencyId: agency.id } })} />
+        )}
       </Row>
     </View>
   );

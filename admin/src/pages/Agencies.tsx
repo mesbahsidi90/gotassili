@@ -82,13 +82,22 @@ function AgencyEditor({ agency, offerCount, onClose }: { agency: WithId<AgencyDo
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const set = <K extends keyof AgencyDoc>(k: K, v: AgencyDoc[K]) => setD((p) => ({ ...p, [k]: v }));
+  const [managers, setManagers] = useState((agency?.managers ?? []).join('\n'));
+  const managerList = managers.split(/[\s,;]+/).map((m) => m.trim().toLowerCase()).filter(Boolean);
+  const badManager = managerList.find((m) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m));
 
-  const problem = !d.name.trim() ? 'اسم الوكالة مطلوب' : !d.phone.trim() && !d.whatsapp.trim() ? 'أدخل هاتفًا أو رقم واتساب' : null;
+  const problem = !d.name.trim()
+    ? 'اسم الوكالة مطلوب'
+    : !d.phone.trim() && !d.whatsapp.trim()
+      ? 'أدخل هاتفًا أو رقم واتساب'
+      : badManager
+        ? `بريد غير صحيح: ${badManager}`
+        : null;
 
   const submit = async () => {
     setSaving(true);
     try {
-      await save('agencies', agency?.id ?? null, { ...d, name: d.name.trim() });
+      await save('agencies', agency?.id ?? null, { ...d, name: d.name.trim(), managers: [...new Set(managerList)] });
       toast('حُفظت الوكالة');
       onClose();
     } catch (e) {
@@ -141,6 +150,13 @@ function AgencyEditor({ agency, offerCount, onClose }: { agency: WithId<AgencyDo
         <TextField label="رقم الاعتماد" dir="ltr" value={d.license} onChange={(v) => set('license', v)} />
       </div>
       <LField label="نبذة عن الوكالة" value={d.description} onChange={(v) => set('description', v)} multiline />
+      <label className="field">
+        <span>حسابات Google لموظفي الوكالة (بريد في كل سطر)</span>
+        <textarea dir="ltr" rows={3} placeholder="agence@gmail.com" value={managers} onChange={(e) => setManagers(e.target.value)} />
+        <span className="small muted">
+          يدخلون إلى لوحة التحكم نفسها ({location.origin}/admin) بحساب Google هذا، فيرون وكالتهم فقط: معلوماتها ورحلاتها وطلبات الحجز وإحصاءاتها.
+        </span>
+      </label>
       {agency && offerCount > 0 && <p className="small muted">لهذه الوكالة {offerCount} باقة. لحذفها احذف باقاتها أولًا، أو أوقفها فقط.</p>}
     </Drawer>
   );

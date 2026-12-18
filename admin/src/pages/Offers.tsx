@@ -13,15 +13,17 @@ const blank = (agencyId = ''): OfferDoc => ({
   days: 3,
   priceDzd: null,
   sites: [],
-  season: { ar: 'من أكتوبر إلى أبريل', fr: 'D’octobre à avril' },
+  season: { ar: 'من أكتوبر إلى أبريل', fr: 'D’octobre à avril', en: 'October to April' },
   active: true,
   order: 10,
 });
 
-export function OffersPage(_: { me: string }) {
-  const { rows, error } = useCollection<OfferDoc>('offers');
-  const agencies = useCollection<AgencyDoc>('agencies').rows;
-  const sites = useCollection<SiteDoc>('sites').rows;
+/** All offers for admins; for an agency account, only its own (`mine`). */
+export function OffersPage({ agency: mine }: { me: string; agency?: WithId<AgencyDoc> }) {
+  const { rows, error } = useCollection<OfferDoc>('offers', mine ? ['agencyId', mine.id] : undefined);
+  const allAgencies = useCollection<AgencyDoc>('agencies', mine ? null : undefined).rows;
+  const agencies = mine ? [mine] : allAgencies;
+  const sites = useCollection<SiteDoc>('sites', mine ? ['published', true] : undefined).rows;
   const [edit, setEdit] = useState<WithId<OfferDoc> | 'new' | null>(null);
   const [agencyFilter, setAgencyFilter] = useState('');
 
@@ -32,14 +34,21 @@ export function OffersPage(_: { me: string }) {
     <div className="stack" style={{ gap: 20 }}>
       <div className="page-head">
         <div>
-          <h1>باقات الرحلات</h1>
-          <p>رحلات تعرضها الوكالات في التطبيق. الحجز يتم بالتواصل المباشر مع الوكالة.</p>
+          <h1>{mine ? 'رحلاتي' : 'باقات الرحلات'}</h1>
+          <p>
+            {mine
+              ? mine.verified
+                ? 'رحلاتك كما تظهر في التطبيق. وكالتك موثّقة: ما تحفظه يُنشر مباشرة.'
+                : 'رحلاتك في التطبيق. الرحلة الجديدة أو المعدّلة تُخفى حتى توافق عليها إدارة روح التاسيلي.'
+              : 'رحلات تعرضها الوكالات في التطبيق. الحجز يتم بالتواصل المباشر مع الوكالة.'}
+          </p>
         </div>
         <button className="btn primary" disabled={!agencies?.length} onClick={() => setEdit('new')}>+ باقة جديدة</button>
       </div>
       {error && <p className="notice error">{errorText(error)}</p>}
       {agencies?.length === 0 && <p className="notice">أضف وكالة أولًا من صفحة «الوكالات السياحية»، ثم أضف باقاتها هنا.</p>}
 
+      {!mine && (
       <label className="field" style={{ maxWidth: 280 }}>
         <span>الوكالة</span>
         <select value={agencyFilter} onChange={(e) => setAgencyFilter(e.target.value)}>
@@ -47,6 +56,10 @@ export function OffersPage(_: { me: string }) {
           {agencies?.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
       </label>
+      )}
+      {!mine && rows?.some((o) => o.byAgency && !o.active) && (
+        <p className="notice">في القائمة رحلات أضافتها وكالات وتنتظر موافقتك. افتحها وفعّل «معروضة في التطبيق» لنشرها.</p>
+      )}
 
       <section className="card">
         <table className="list">
@@ -69,7 +82,13 @@ export function OffersPage(_: { me: string }) {
                   <td className="num">{o.days} أيام</td>
                   <td className="num">{o.priceDzd ? `${price.format(o.priceDzd)} دج` : 'حسب الطلب'}</td>
                   <td>
-                    {shown ? <span className="pill good">معروضة</span> : <span className="pill bad">{o.active ? 'الوكالة موقوفة' : 'مخفية'}</span>}
+                    {shown ? (
+                      <span className="pill good">معروضة</span>
+                    ) : o.byAgency && !o.active ? (
+                      <span className="pill accent">بانتظار الموافقة</span>
+                    ) : (
+                      <span className="pill bad">{o.active ? 'الوكالة موقوفة' : 'مخفية'}</span>
+                    )}
                   </td>
                 </tr>
               );
@@ -84,6 +103,7 @@ export function OffersPage(_: { me: string }) {
           agencies={agencies}
           sites={sites ?? []}
           defaultAgency={agencyFilter || agencies[0]?.id}
+          asAgency={mine}
           onClose={() => setEdit(null)}
         />
       )}
@@ -96,9 +116,12 @@ function OfferEditor(props: {
   agencies: WithId<AgencyDoc>[];
   sites: WithId<SiteDoc>[];
   defaultAgency?: string;
+  /** the signed-in agency, when an agency account edits its own offer */
+  asAgency?: WithId<AgencyDoc>;
   onClose: () => void;
 }) {
-  const { offer, agencies, sites, onClose } = props;
+  const { offer, agencies, sites, onClose, asAgency } = props;
+  const canPublish = !asAgency || asAgency.verified;
   const [d, setD] = useState<OfferDoc>(() => {
     if (!offer) return blank(props.defaultAgency);
     const { id: _id, updatedAt: _u, ...rest } = offer;
@@ -121,7 +144,8 @@ function OfferEditor(props: {
     setSaving(true);
     try {
       const agencyName = agencies.find((a) => a.id === d.agencyId)?.name ?? '';
-      await save('offers', offer?.id ?? null, { ...d, agencyName });
+      const data = asAgency ? { ...d, agencyName, byAgency: true, active: canPublish && d.active } : { ...d, agencyName };
+      await save('offers', offer?.id ?? null, data);
       toast('حُفظت الباقة');
       onClose();
     } catch (e) {
@@ -157,12 +181,16 @@ function OfferEditor(props: {
       }
     >
       <div className="row">
-        <Check label="معروضة في التطبيق" checked={d.active} onChange={(v) => set('active', v)} />
+        {canPublish ? (
+          <Check label="معروضة في التطبيق" checked={d.active} onChange={(v) => set('active', v)} />
+        ) : (
+          <p className="notice" style={{ margin: 0 }}>تُحفظ الرحلة مخفية، وتظهر في التطبيق بعد موافقة إدارة روح التاسيلي.</p>
+        )}
       </div>
       <div className="grid k2">
         <label className="field">
           <span>الوكالة</span>
-          <select value={d.agencyId} onChange={(e) => set('agencyId', e.target.value)}>
+          <select value={d.agencyId} disabled={!!asAgency} onChange={(e) => set('agencyId', e.target.value)}>
             <option value="">— اختر —</option>
             {agencies.map((a) => <option key={a.id} value={a.id}>{a.name}{a.active ? '' : ' (موقوفة)'}</option>)}
           </select>

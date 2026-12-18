@@ -5,6 +5,11 @@ rules_version = '2';
 // - admins/{email}: who may use the dashboard (Google sign-in, verified email).
 // - sites, agencies, offers, news: the app reads published/active documents without signing in;
 //   only admins write.
+// - agencies/{id}.managers: Google e-mails of the agency's own staff. They sign in to the same
+//   dashboard and manage only their agency: profile text, offers (published at once when the
+//   agency is verified, otherwise waiting for an admin), booking requests and monthly stats.
+// - requests/{id}: booking requests sent from the app (anonymous sign-in), read by that agency.
+// - agencyStats/{agencyId}: monthly counters per agency (v_ views, c_ contacts, r_ requests).
 // - stats/{yyyy-mm-dd}: anonymous usage counters. Anyone may add exactly 1 to one known
 //   counter per write (no personal data); only admins read them.
 service cloud.firestore {
@@ -23,6 +28,20 @@ service cloud.firestore {
       return request.resource.data.updatedAt == request.time;
     }
 
+    function agency(id) {
+      return get(/databases/$(database)/documents/agencies/$(id)).data;
+    }
+
+    function managesAgency(id) {
+      return signedInEmail() != ''
+        && exists(/databases/$(database)/documents/agencies/$(id))
+        && signedInEmail() in agency(id).get('managers', []);
+    }
+
+    function str(v, max) {
+      return v is string && v.size() <= max;
+    }
+
     match /admins/{email} {
       allow read: if isAdmin() || signedInEmail() == email;
       allow create, update: if isAdmin() && email.matches('^[^@/ ]+@[^@/ ]+$');
@@ -36,15 +55,61 @@ service cloud.firestore {
     }
 
     match /agencies/{id} {
-      allow read: if resource.data.active == true || isAdmin();
+      allow read: if resource.data.active == true || isAdmin()
+        || (signedInEmail() != '' && signedInEmail() in resource.data.get('managers', []));
       allow write: if isAdmin() && stamped();
+      // the agency edits its own public text; name, licence, verified, active and managers stay with admins
+      allow update: if managesAgency(id) && stamped()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['description', 'phone', 'whatsapp', 'email', 'website', 'city', 'updatedAt']);
       allow delete: if isAdmin();
     }
 
     match /offers/{id} {
-      allow read: if resource.data.active == true || isAdmin();
+      allow read: if resource.data.active == true || isAdmin() || managesAgency(resource.data.agencyId);
       allow write: if isAdmin() && stamped();
-      allow delete: if isAdmin();
+      // an agency writes its own offers; unless it is verified, they stay hidden until an admin shows them
+      allow create, update: if managesAgency(request.resource.data.agencyId) && stamped()
+        && (resource == null || resource.data.agencyId == request.resource.data.agencyId)
+        && request.resource.data.agencyName == agency(request.resource.data.agencyId).name
+        && (request.resource.data.active == false || agency(request.resource.data.agencyId).get('verified', false) == true);
+      allow delete: if isAdmin() || managesAgency(resource.data.agencyId);
+    }
+
+    match /requests/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['agencyId', 'offerId', 'offerTitle', 'name', 'contact', 'people', 'date', 'message', 'lang', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['agencyId', 'name', 'contact', 'people', 'status', 'createdAt'])
+        && exists(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId))
+        && agency(request.resource.data.agencyId).active == true
+        && str(request.resource.data.name, 80) && request.resource.data.name.size() > 0
+        && str(request.resource.data.contact, 40) && request.resource.data.contact.size() >= 6
+        && request.resource.data.people is int && request.resource.data.people >= 1 && request.resource.data.people <= 60
+        && str(request.resource.data.get('offerId', ''), 40)
+        && str(request.resource.data.get('offerTitle', ''), 120)
+        && str(request.resource.data.get('date', ''), 60)
+        && str(request.resource.data.get('message', ''), 1000)
+        && request.resource.data.get('lang', 'ar') in ['ar', 'fr', 'en']
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin() || managesAgency(resource.data.agencyId);
+      allow update: if (isAdmin() || managesAgency(resource.data.agencyId))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'contacted', 'done', 'cancelled'];
+    }
+
+    // monthly counters per agency; same one-step increment as stats/{day}
+    match /agencyStats/{agencyId} {
+      function monthKey(k) {
+        return k.matches('^(v|c|r)_[0-9]{4}_[0-9]{2}$');
+      }
+      allow read: if isAdmin() || managesAgency(agencyId);
+      allow create: if monthKey(request.resource.data.last)
+        && request.resource.data.keys().hasOnly([request.resource.data.last, 'last'])
+        && request.resource.data[request.resource.data.last] == 1;
+      allow update: if monthKey(request.resource.data.last)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([request.resource.data.last, 'last'])
+        && request.resource.data[request.resource.data.last] == resource.data.get(request.resource.data.last, 0) + 1;
     }
 
     match /hotels/{id} {
@@ -60,7 +125,7 @@ service cloud.firestore {
     }
 
     function counterKey(k) {
-      return k.matches('^(open|device|new|platform_(android|ios|web)|lang_(ar|fr)|site_[a-z0-9]{1,24}|tour_[a-z0-9]{1,24}|offers|timeline|news|planner|download|vr|guide|live|offer_[A-Za-z0-9]{1,32}|agency_[A-Za-z0-9]{1,32}|stay_[A-Za-z0-9-]{1,32})$');
+      return k.matches('^(open|device|new|platform_(android|ios|web)|lang_(ar|fr|en)|site_[a-z0-9]{1,24}|tour_[a-z0-9]{1,24}|offers|timeline|news|planner|download|vr|guide|live|offer_[A-Za-z0-9]{1,32}|agency_[A-Za-z0-9]{1,32}|stay_[A-Za-z0-9-]{1,32})$');
     }
 
     // Each write names its counter in `last` and adds 1 to it, nothing else.

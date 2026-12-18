@@ -50,6 +50,7 @@ export default function RootLayout() {
               <Stack.Screen name="live/[code]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
               <Stack.Screen name="guide" />
               <Stack.Screen name="credits" />
+              <Stack.Screen name="request" />
             </Stack>
           </WhenReady>
         </PassportProvider>

@@ -40,6 +40,12 @@
         {
           "supportsRTL": false
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Rouh Tassili uses your position only on the offline map, to show where you are and how far the sites are. It is not sent anywhere."
+        }
       ]
     ],
     "experiments": {

@@ -43,7 +43,7 @@ function TourView({ site }: { site: Site }) {
     else if (m.type === 'pick') {
       setPicked({ yaw: m.yaw, pitch: m.pitch });
       // Printed in the Expo terminal on the computer too, ready to paste into sites.ts.
-      console.log(`[${site.id}] { yaw: ${m.yaw}, pitch: ${m.pitch}, title: { ar: '', fr: '' }, text: { ar: '', fr: '' } },`);
+      console.log(`[${site.id}] { yaw: ${m.yaw}, pitch: ${m.pitch}, title: { ar: '', fr: '', en: '' }, text: { ar: '', fr: '', en: '' } },`);
     } else if (m.type === 'error') setFailed(true);
   }, [site.id]);
 

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/back-button';
 import { card, Icon, PageHeader, Row, Txt } from '@/components/kit';
 import { PHOTO_LIST } from '@/data/photos';
+import { MAP } from '@/data/geo';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
@@ -45,6 +46,23 @@ export default function Credits() {
             </Row>
           </Pressable>
         ))}
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => Linking.openURL('https://s2maps.eu').catch(() => {})}
+          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+          <Row style={[card, { gap: 12, alignItems: 'center', padding: 10 }]}>
+            <Image source={MAP.src} contentFit="cover" style={{ width: 64, height: 64, borderRadius: 4 }} />
+            <View style={[{ flex: 1, gap: 2 }, start]}>
+              <Txt variant="heading" style={{ fontSize: 15, lineHeight: 22 }}>
+                {t(S.map.title)}
+              </Txt>
+              <Txt variant="tiny" style={{ writingDirection: 'ltr' }}>
+                {MAP.credit}
+              </Txt>
+            </View>
+            <Icon name={rtl ? 'forward' : 'back'} size={16} color={colors.muted} />
+          </Row>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );

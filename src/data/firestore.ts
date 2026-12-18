@@ -32,13 +32,13 @@ function decode(v: Value): unknown {
 
 const decodeFields = (fields: Record<string, Value>) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decode(v)]));
 
-async function call(path: string, body: unknown, timeoutMs = 10000) {
+async function call(path: string, body: unknown, timeoutMs = 10000, idToken?: string) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(`${BASE}:${path}?key=${API_KEY}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...(idToken ? { authorization: `Bearer ${idToken}` } : {}) },
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
@@ -62,12 +62,43 @@ export async function listWhereTrue<T>(collection: string, field: string): Promi
     .map((r) => ({ id: r.document!.name.split('/').pop()!, ...(decodeFields(r.document!.fields ?? {}) as T) }));
 }
 
-/** Adds 1 to counter `key` of stats/{day}. */
-export function increment(day: string, key: string) {
+function encode(v: string | number | boolean): Value {
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  return { stringValue: v };
+}
+
+const newId = () => Array.from({ length: 20 }, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 62)]).join('');
+
+/**
+ * Creates a document signed in as the phone's anonymous user, with `createdAt` set to the
+ * server time (the rules check it). Used for booking requests.
+ */
+export async function createSigned(collection: string, data: Record<string, string | number | boolean>, idToken: string) {
+  const id = newId();
+  await call(
+    'commit',
+    {
+      writes: [
+        {
+          update: { name: `${ROOT}/${collection}/${id}`, fields: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, encode(v)])) },
+          currentDocument: { exists: false },
+          updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
+        },
+      ],
+    },
+    15000,
+    idToken,
+  );
+  return id;
+}
+
+/** Adds 1 to counter `key` of stats/{day}, or of agencyStats/{agencyId} when `doc` is given. */
+export function increment(day: string, key: string, doc = `stats/${day}`) {
   return call('commit', {
     writes: [
       {
-        update: { name: `${ROOT}/stats/${day}`, fields: { last: { stringValue: key } } },
+        update: { name: `${ROOT}/${doc}`, fields: { last: { stringValue: key } } },
         updateMask: { fieldPaths: ['last'] },
         updateTransforms: [{ fieldPath: key, increment: { integerValue: '1' } }],
       },

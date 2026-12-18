@@ -1,10 +1,14 @@
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { auth, db, google } from './firebase';
+import { findManagedAgency, type AgencyDoc, type WithId } from './model';
 import { AdminsPage } from './pages/Admins';
 import { AgenciesPage } from './pages/Agencies';
+import { AgencyStatsPage } from './pages/AgencyStats';
+import { MyAgencyPage } from './pages/MyAgency';
+import { RequestsPage } from './pages/Requests';
 import { HotelsPage } from './pages/Hotels';
 import { NewsPage } from './pages/News';
 import { OffersPage } from './pages/Offers';
@@ -12,30 +16,43 @@ import { OverviewPage } from './pages/Overview';
 import { SitesPage } from './pages/Sites';
 import { errorText, Toaster } from './ui';
 
-const PAGES = [
+type PageProps = { me: string; agency?: WithId<AgencyDoc> };
+type PageDef = { id: string; label: string; icon: string; Page: (p: PageProps) => ReactNode };
+
+const ADMIN_PAGES: PageDef[] = [
   { id: 'overview', label: 'نظرة عامة', icon: '◔', Page: OverviewPage },
   { id: 'sites', label: 'المواقع والجولات', icon: '◎', Page: SitesPage },
   { id: 'agencies', label: 'الوكالات السياحية', icon: '⌂', Page: AgenciesPage },
   { id: 'offers', label: 'باقات الرحلات', icon: '✦', Page: OffersPage },
+  { id: 'requests', label: 'طلبات الحجز', icon: '✆', Page: RequestsPage },
+  { id: 'astats', label: 'إحصاءات الوكالات', icon: '▤', Page: AgencyStatsPage },
   { id: 'news', label: 'الأخبار والمواعيد', icon: '✉', Page: NewsPage },
   { id: 'hotels', label: 'الإقامة والفنادق', icon: '⌂', Page: HotelsPage },
   { id: 'admins', label: 'المشرفون', icon: '☺', Page: AdminsPage },
-] as const;
-type PageId = (typeof PAGES)[number]['id'];
+];
 
-const fromHash = (): PageId => {
-  const h = location.hash.slice(1);
-  return (PAGES.find((p) => p.id === h)?.id ?? 'overview') as PageId;
-};
+/** What an agency's own staff see: their agency only. */
+const AGENCY_PAGES: PageDef[] = [
+  { id: 'requests', label: 'طلبات الحجز', icon: '✆', Page: RequestsPage },
+  { id: 'offers', label: 'رحلاتي', icon: '✦', Page: OffersPage },
+  { id: 'astats', label: 'الإحصاءات', icon: '▤', Page: AgencyStatsPage },
+  { id: 'mine', label: 'معلومات الوكالة', icon: '⌂', Page: MyAgencyPage },
+];
 
-type Gate = { state: 'loading' } | { state: 'out'; error?: string } | { state: 'denied'; user: User } | { state: 'in'; user: User };
+const hash = () => location.hash.slice(1);
+
+type Gate =
+  | { state: 'loading' }
+  | { state: 'out'; error?: string }
+  | { state: 'denied'; user: User }
+  | { state: 'in'; user: User; agency?: WithId<AgencyDoc> };
 
 export function App() {
   const [gate, setGate] = useState<Gate>({ state: 'loading' });
-  const [page, setPage] = useState<PageId>(fromHash);
+  const [page, setPage] = useState(hash);
 
   useEffect(() => {
-    const onHash = () => setPage(fromHash());
+    const onHash = () => setPage(hash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -44,9 +61,15 @@ export function App() {
     () =>
       onAuthStateChanged(auth, async (user) => {
         if (!user) return setGate({ state: 'out' });
+        if (!user.email || !user.emailVerified) return setGate({ state: 'denied', user });
         try {
-          const ok = user.email && user.emailVerified && (await getDoc(doc(db, 'admins', user.email))).exists();
-          setGate(ok ? { state: 'in', user } : { state: 'denied', user });
+          if ((await getDoc(doc(db, 'admins', user.email))).exists()) return setGate({ state: 'in', user });
+        } catch {
+          // not an admin: the rules refuse to read admins/ for other e-mails
+        }
+        try {
+          const agency = await findManagedAgency(user.email);
+          setGate(agency ? { state: 'in', user, agency } : { state: 'denied', user });
         } catch {
           setGate({ state: 'denied', user });
         }
@@ -61,11 +84,11 @@ export function App() {
       <div className="login">
         <div className="box">
           <h1>روح التاسيلي</h1>
-          <p>لوحة تحكم المشرفين</p>
+          <p>لوحة تحكم المشرفين والوكالات</p>
           {gate.state === 'denied' ? (
             <>
               <p className="notice error">
-                الحساب <bdi>{gate.user.email}</bdi> ليس من المشرفين. اطلب من أحد المشرفين إضافته.
+                الحساب <bdi>{gate.user.email}</bdi> ليس من المشرفين ولا مرتبطًا بوكالة. اطلب من إدارة روح التاسيلي إضافته.
               </p>
               <button className="btn" onClick={() => signOut(auth)}>تسجيل الدخول بحساب آخر</button>
             </>
@@ -85,14 +108,16 @@ export function App() {
     );
   }
 
-  const Current = PAGES.find((p) => p.id === page)!.Page;
+  const pages = gate.agency ? AGENCY_PAGES : ADMIN_PAGES;
+  const current = pages.find((p) => p.id === page) ?? pages[0];
+  const Current = current.Page;
   return (
     <div className="shell">
       <nav className="side" aria-label="الأقسام">
         <div className="brand">روح التاسيلي</div>
-        <div className="brand-sub">لوحة التحكم</div>
-        {PAGES.map((p) => (
-          <a key={p.id} className="nav" href={`#${p.id}`} aria-current={p.id === page ? 'page' : undefined}>
+        <div className="brand-sub">{gate.agency ? gate.agency.name : 'لوحة التحكم'}</div>
+        {pages.map((p) => (
+          <a key={p.id} className="nav" href={`#${p.id}`} aria-current={p.id === current.id ? 'page' : undefined}>
             <span aria-hidden>{p.icon}</span>
             {p.label}
           </a>
@@ -106,7 +131,7 @@ export function App() {
         </div>
       </nav>
       <main className="main">
-        <Current me={gate.user.email!} />
+        <Current key={current.id} me={gate.user.email!} agency={gate.agency} />
       </main>
       <Toaster />
     </div>

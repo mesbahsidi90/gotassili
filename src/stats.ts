@@ -18,6 +18,22 @@ export function track(key: string) {
   increment(today(), key).catch(() => {});
 }
 
+const seenAgencies = new Set<string>();
+
+/**
+ * Monthly figures an agency sees in its dashboard (agencyStats/{id}): v = its trips or card
+ * shown (once per agency per app start), c = call / WhatsApp, r = booking request sent.
+ */
+export function trackAgency(agencyId: string, kind: 'v' | 'c' | 'r') {
+  if (!enabled || !agencyId) return;
+  if (kind === 'v') {
+    if (seenAgencies.has(agencyId)) return;
+    seenAgencies.add(agencyId);
+  }
+  const key = `${kind}_${today().slice(0, 7).replace('-', '_')}`;
+  increment(today(), key, `agencyStats/${agencyId}`).catch(() => {});
+}
+
 /** Once per app start: opens, plus once per day: device, language, platform; once ever: new install. */
 export async function trackAppStart(lang: Lang) {
   if (!enabled) return;

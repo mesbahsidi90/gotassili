@@ -74,7 +74,7 @@ export function OverviewPage(_: { me: string }) {
         <BarList title="الأكثر زيارة: جولات 360" rows={days ? byPrefix(days, 'tour_').map(([k, v]) => [siteName(k), v]) : null} />
         <BarList
           title="لغة المستخدمين (أجهزة/يوم)"
-          rows={days ? byPrefix(days, 'lang_').map(([k, v]) => [k === 'ar' ? 'العربية' : k === 'fr' ? 'الفرنسية' : k, v]) : null}
+          rows={days ? byPrefix(days, 'lang_').map(([k, v]) => [k === 'ar' ? 'العربية' : k === 'fr' ? 'الفرنسية' : k === 'en' ? 'الإنجليزية' : k, v]) : null}
         />
         <BarList
           title="نظام التشغيل (أجهزة/يوم)"

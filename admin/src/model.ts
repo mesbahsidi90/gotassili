@@ -3,12 +3,14 @@ import {
   deleteDoc,
   doc,
   documentId,
+  getDoc,
   getDocs,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
   writeBatch,
   type Timestamp,
@@ -21,7 +23,7 @@ import { db } from './firebase';
 import type { L } from './l';
 
 export type { L };
-export const emptyL = (): L => ({ ar: '', fr: '' });
+export const emptyL = (): L => ({ ar: '', fr: '', en: '' });
 
 export type Hotspot = { yaw: number; pitch: number; title: L; text: L };
 
@@ -52,7 +54,25 @@ export type AgencyDoc = {
   description: L;
   verified: boolean;
   active: boolean;
+  /** Google e-mails of the agency's staff: they manage this agency in the dashboard */
+  managers?: string[];
   updatedAt?: Timestamp;
+};
+
+/** requests/{auto id}: a booking request sent from the app to one agency. */
+export type RequestStatus = 'new' | 'contacted' | 'done' | 'cancelled';
+export type RequestDoc = {
+  agencyId: string;
+  offerId?: string;
+  offerTitle?: string;
+  name: string;
+  contact: string;
+  people: number;
+  date?: string;
+  message?: string;
+  lang?: 'ar' | 'fr' | 'en';
+  status: RequestStatus;
+  createdAt?: Timestamp;
 };
 
 /** offers/{auto id}: a trip sold by an agency. */
@@ -67,26 +87,63 @@ export type OfferDoc = {
   season: L;
   active: boolean;
   order: number;
+  /** written by the agency itself: while hidden, it waits for an admin */
+  byAgency?: boolean;
   updatedAt?: Timestamp;
 };
 
 export type WithId<T> = T & { id: string };
 
-/** Live list of a collection, sorted by `order` then name. */
-export function useCollection<T>(name: string) {
+/**
+ * Live list of a collection. `only` keeps the documents whose field equals a value: an agency
+ * account may only query what the rules let it read (its own offers, published sites…).
+ */
+export function useCollection<T>(name: string, only?: [field: string, value: string | boolean] | null) {
   const [rows, setRows] = useState<WithId<T>[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(
-    () =>
-      onSnapshot(
-        collection(db, name),
-        (snap) => setRows(snap.docs.map((d) => ({ id: d.id, ...(d.data() as T) }))),
-        (e) => setError(e.message),
-      ),
-    [name],
-  );
+  const [field, value] = only ?? [];
+  useEffect(() => {
+    if (only === null) return;
+    const ref = field !== undefined ? query(collection(db, name), where(field, '==', value)) : collection(db, name);
+    return onSnapshot(
+      ref,
+      (snap) => setRows(snap.docs.map((d) => ({ id: d.id, ...(d.data() as T) }))),
+      (e) => setError(e.message),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, field, value, only === null]);
   return { rows, error };
 }
+
+/** The agency whose managers include this e-mail, if any (agency staff accounts). */
+export async function findManagedAgency(email: string): Promise<WithId<AgencyDoc> | null> {
+  const snap = await getDocs(query(collection(db, 'agencies'), where('managers', 'array-contains', email)));
+  const d = snap.docs[0];
+  return d ? { id: d.id, ...(d.data() as AgencyDoc) } : null;
+}
+
+/** Saves only some fields of a document (an agency editing its own profile). */
+export function patch(name: string, id: string, data: object) {
+  return setDoc(doc(db, name, id), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+}
+
+/** Monthly counters of one agency: v_ views, c_ contacts, r_ requests, keyed by yyyy_mm. */
+export async function loadAgencyStats(agencyId: string) {
+  const snap = await getDoc(doc(db, 'agencyStats', agencyId));
+  const data = (snap.data() ?? {}) as Record<string, unknown>;
+  const months = new Map<string, { v: number; c: number; r: number }>();
+  for (const [k, n] of Object.entries(data)) {
+    const m = /^(v|c|r)_(\d{4})_(\d{2})$/.exec(k);
+    if (!m || typeof n !== 'number') continue;
+    const key = `${m[2]}-${m[3]}`;
+    const row = months.get(key) ?? { v: 0, c: 0, r: 0 };
+    row[m[1] as 'v' | 'c' | 'r'] = n;
+    months.set(key, row);
+  }
+  return months;
+}
+
+export const setRequestStatus = (id: string, status: RequestStatus) => updateDoc(doc(db, 'requests', id), { status });
 
 /** Saves a document; the rules require updatedAt to be the server time. */
 export function save<T extends object>(name: string, id: string | null, data: T) {

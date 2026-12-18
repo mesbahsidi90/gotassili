@@ -9,7 +9,7 @@ import { colors } from '@/theme';
 /** "12 févr. 2027" / "12 فبراير 2027", or a range when the event lasts several days. */
 export function formatDates(lang: Lang, date: string, endDate?: string) {
   const f = (d: string) =>
-    new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-DZ-u-nu-latn' : 'fr-DZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-DZ-u-nu-latn' : lang === 'en' ? 'en-GB' : 'fr-DZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   if (!date) return '';
   return endDate && endDate !== date ? `${f(date)} – ${f(endDate)}` : f(date);
 }

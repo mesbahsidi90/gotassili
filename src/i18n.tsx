@@ -2,9 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { I18nManager, type TextStyle, type ViewStyle } from 'react-native';
 
-/** App languages. Arabic reads right-to-left, French left-to-right. */
-export type Lang = 'ar' | 'fr';
-/** A text in every app language. */
+/** App languages. Arabic reads right-to-left, French and English left-to-right. */
+export type Lang = 'ar' | 'fr' | 'en';
+export const LANGS: Lang[] = ['ar', 'fr', 'en'];
+/**
+ * A text in every app language. Content written in the dashboard before English existed may
+ * lack `en` at runtime: t() then falls back to French.
+ */
 export type L = Record<Lang, string>;
 
 const KEY = 'rouh-tassili/settings/v1';
@@ -47,7 +51,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
-      .then((raw) => raw && setState({ ...{ lang: 'ar', onboarded: false }, ...JSON.parse(raw) }))
+      .then((raw) => {
+        if (!raw) return;
+        const saved = { lang: 'ar' as Lang, onboarded: false, ...JSON.parse(raw) };
+        setState(LANGS.includes(saved.lang) ? saved : { ...saved, lang: 'ar' });
+      })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
@@ -67,7 +75,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       ready,
       setLang: (lang) => update({ lang }),
       finishOnboarding: () => update({ onboarded: true }),
-      t: (text) => text[state.lang],
+      t: (text) => text[state.lang] || text.fr || text.ar,
       rtl,
       ...direction(rtl),
     };

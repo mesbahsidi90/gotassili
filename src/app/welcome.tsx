@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Icon, Txt, type IconName } from '@/components/kit';
+import { PHOTOS } from '@/data/photos';
 import { S } from '@/data/strings';
 import { useI18n, type Lang } from '@/i18n';
 import { colors, fonts } from '@/theme';
@@ -27,7 +28,7 @@ function ChooseLanguage({ onChosen }: { onChosen: () => void }) {
   };
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Image source={require('@/assets/panos/admer.png')} contentFit="cover" style={StyleSheet.absoluteFill} />
+      <Image source={PHOTOS.hero.src} contentFit="cover" style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(22,16,13,.55)' }]} />
       <SafeAreaView style={{ flex: 1, padding: 24, justifyContent: 'space-between' }}>
         <View />
@@ -39,6 +40,7 @@ function ChooseLanguage({ onChosen }: { onChosen: () => void }) {
         <View style={{ gap: 18 }}>
           <Text style={[styles.center, { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 26, color: colors.text }]}>{S.welcome.prompt}</Text>
           <View style={{ flexDirection: 'row', gap: 12 }}>
+            <LangButton label="English" onPress={() => choose('en')} />
             <LangButton label="Français" onPress={() => choose('fr')} />
             <LangButton label="العربية" onPress={() => choose('ar')} />
           </View>
