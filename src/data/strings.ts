@@ -277,6 +277,8 @@ export const S = {
     howto: { ar: 'شرح الاستخدام', fr: 'Mode d’emploi', en: 'User guide' },
     credits: { ar: 'حقوق الصور', fr: 'Crédits photo', en: 'Photo credits' },
     creditsHint: { ar: 'المصوّرون والتراخيص', fr: 'Photographes et licences', en: 'Photographers and licences' },
+    privacy: { ar: 'سياسة الخصوصية', fr: 'Politique de confidentialité', en: 'Privacy policy' },
+    privacyHint: { ar: 'ما نجمعه وما لا نجمعه', fr: 'Ce que nous collectons, ou pas', en: 'What we collect, and what we don’t' },
     howtoHint: { ar: 'أعد عرض الشاشات التعريفية', fr: 'Revoir les écrans d’accueil', en: 'Show the welcome screens again' },
     resetStamps: { ar: 'مسح أختام الجواز', fr: 'Effacer les tampons', en: 'Clear the stamps' },
     resetConfirm: { ar: 'اضغط مرة أخرى للتأكيد', fr: 'Touchez encore pour confirmer', en: 'Tap again to confirm' },

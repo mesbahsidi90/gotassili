@@ -1,11 +1,12 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { card, Icon, PageHeader, Row, Txt, type IconName } from '@/components/kit';
 import { S } from '@/data/strings';
+import { PANOS_HOST } from '@/viewer/remote-panos';
 import { useI18n } from '@/i18n';
 import { usePassport } from '@/passport';
 import { colors } from '@/theme';
@@ -32,6 +33,7 @@ export default function Settings() {
         <View style={{ gap: 10, marginTop: 8 }}>
           <SettingRow icon="replay" title={t(S.settings.howto)} hint={t(S.settings.howtoHint)} onPress={() => router.push({ pathname: '/welcome', params: { start: 'howto' } })} />
           <SettingRow icon="info" title={t(S.settings.credits)} hint={t(S.settings.creditsHint)} onPress={() => router.push('/credits')} />
+          <SettingRow icon="shield" title={t(S.settings.privacy)} hint={t(S.settings.privacyHint)} onPress={() => Linking.openURL(`${PANOS_HOST}/privacy.html`)} />
           <SettingRow
             icon="passport"
             title={t(S.settings.resetStamps)}
