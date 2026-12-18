@@ -96,6 +96,11 @@ export type OfferDoc = {
 export type StorySlideDoc = { photo: string; title: L; text: L; link?: { label: L; to: string }; credit?: string };
 export type StoryDoc = { label: L; cover: string; slides: StorySlideDoc[]; order: number; published: boolean };
 
+/** essentials/{arrive|guide|visa|about}: the text of one "Essentials" page (its drawing stays in the app). */
+export type EssentialLinkDoc = { label: L; to: string };
+export type EssentialSectionDoc = { title: L; text?: L; points?: L[]; link?: EssentialLinkDoc };
+export type EssentialDoc = { title: L; teaser: L; sections: EssentialSectionDoc[]; note?: L; published: boolean };
+
 export type WithId<T> = T & { id: string };
 
 /**

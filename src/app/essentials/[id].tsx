@@ -6,7 +6,8 @@ import { SvgXml } from 'react-native-svg';
 import { BackButton } from '@/components/back-button';
 import { ESSENTIAL_ART } from '@/components/essential-art';
 import { card, Icon, PageHeader, Row, Txt } from '@/components/kit';
-import { ESSENTIALS, type EssentialLink } from '@/data/essentials';
+import { useContent } from '@/content';
+import { type EssentialLink } from '@/data/essentials';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { colors, fonts } from '@/theme';
@@ -15,11 +16,12 @@ import { colors, fonts } from '@/theme';
 export default function EssentialPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, rtl, start } = useI18n();
-  const item = ESSENTIALS.find((e) => e.id === id) ?? ESSENTIALS[0];
+  const { essentials } = useContent();
+  const item = essentials.find((e) => e.id === id) ?? essentials[0];
 
   const follow = (link: EssentialLink) => {
     if (link.to.startsWith('https://')) Linking.openURL(link.to).catch(() => {});
-    else router.push(link.to as never);
+    else if (link.to.startsWith('/')) router.push(link.to as never);
   };
 
   return (

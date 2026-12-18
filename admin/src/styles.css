@@ -154,3 +154,24 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
 .phone-btn { display: inline-block; margin-top: 6px; background: #e9cdab; color: #1b120e; font-size: 9px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
 @media (max-width: 700px) { .slide-body { flex-direction: column; } }
 .lpair > * { min-width: 0; width: 100%; box-sizing: border-box; }
+
+/* Essentials */
+.ess-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.ess-card { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; background: var(--card, #fff); border: 1px solid var(--line, #e6ddd2); border-radius: 14px; padding: 10px 10px 14px; cursor: pointer; font: inherit; color: inherit; }
+.ess-card:hover, .ess-card:focus-visible { border-color: #e08a57; outline: none; }
+.ess-card img { width: 100%; aspect-ratio: 300 / 240; }
+.ess-body { display: flex; gap: 16px; align-items: flex-start; }
+.ess-phone { flex: none; width: 230px; max-height: 70vh; overflow: auto; position: sticky; top: 0; border-radius: 18px; background: #16100d; color: #f5ebdd; padding: 10px; font-size: 11px; line-height: 1.7; }
+.ess-phone img { width: 100%; border-radius: 10px; background: #221915; }
+.ess-title { display: block; font-family: 'Reem Kufi', sans-serif; font-size: 18px; margin-top: 8px; }
+.ess-teaser { color: #dccfbe; margin: 0 0 6px; }
+.ess-sec { background: #221915; border-radius: 6px; padding: 8px; margin-top: 6px; }
+.ess-sec b { color: #e08a57; }
+.ess-sec p { margin: 2px 0; }
+.ess-sec ul { margin: 2px 0; padding-inline-start: 16px; }
+.ess-note { color: #a8978a; border: 1px solid #3a2d26; border-radius: 6px; padding: 6px; margin-top: 8px; }
+@media (max-width: 700px) { .ess-body { flex-direction: column; } .ess-phone { position: static; width: 100%; } }
+
+/* Logo */
+.brand-logo { display: block; width: 100%; max-width: 190px; padding: 0 6px 2px; }
+.login-logo { width: min(320px, 80vw); }

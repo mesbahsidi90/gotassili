@@ -59,6 +59,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // the four "Essentials" pages: only their text is edited here (each has its own drawing in the app)
+    match /essentials/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin() && stamped() && id in ['arrive', 'guide', 'visa', 'about']
+        && request.resource.data.keys().hasOnly(['title', 'teaser', 'sections', 'note', 'published', 'updatedAt'])
+        && request.resource.data.title is map && request.resource.data.teaser is map
+        && request.resource.data.sections is list && request.resource.data.sections.size() <= 12
+        && request.resource.data.published is bool;
+      allow delete: if isAdmin();
+    }
+
     match /sites/{id} {
       allow read: if resource.data.published == true || isAdmin();
       allow write: if isAdmin() && stamped();

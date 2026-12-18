@@ -14,7 +14,9 @@ import { NewsPage } from './pages/News';
 import { OffersPage } from './pages/Offers';
 import { OverviewPage } from './pages/Overview';
 import { SitesPage } from './pages/Sites';
+import { EssentialsPage } from './pages/Essentials';
 import { StoriesPage } from './pages/Stories';
+import logo from '../../store/logo/logo-on-dark.svg';
 import { errorText, Toaster } from './ui';
 
 type PageProps = { me: string; agency?: WithId<AgencyDoc> };
@@ -28,6 +30,7 @@ const ADMIN_PAGES: PageDef[] = [
   { id: 'requests', label: 'طلبات الحجز', icon: '✆', Page: RequestsPage },
   { id: 'astats', label: 'إحصاءات الوكالات', icon: '▤', Page: AgencyStatsPage },
   { id: 'stories', label: 'القصص', icon: '◉', Page: StoriesPage },
+  { id: 'essentials', label: 'الأساسيات', icon: '❖', Page: EssentialsPage },
   { id: 'news', label: 'الأخبار والمواعيد', icon: '✉', Page: NewsPage },
   { id: 'hotels', label: 'الإقامة والفنادق', icon: '⌂', Page: HotelsPage },
   { id: 'admins', label: 'المشرفون', icon: '☺', Page: AdminsPage },
@@ -85,12 +88,12 @@ export function App() {
     return (
       <div className="login">
         <div className="box">
-          <h1>روح التاسيلي</h1>
+          <h1><img className="login-logo" src={logo} alt="روح التاسيلي · GoTassili" /></h1>
           <p>لوحة تحكم المشرفين والوكالات</p>
           {gate.state === 'denied' ? (
             <>
               <p className="notice error">
-                الحساب <bdi>{gate.user.email}</bdi> ليس من المشرفين ولا مرتبطًا بوكالة. اطلب من إدارة روح التاسيلي إضافته.
+                الحساب <bdi>{gate.user.email}</bdi> ليس من المشرفين ولا مرتبطًا بوكالة. اطلب من إدارة روح التاسيلي (GoTassili) إضافته.
               </p>
               <button className="btn" onClick={() => signOut(auth)}>تسجيل الدخول بحساب آخر</button>
             </>
@@ -116,7 +119,7 @@ export function App() {
   return (
     <div className="shell">
       <nav className="side" aria-label="الأقسام">
-        <div className="brand">روح التاسيلي</div>
+        <div className="brand"><img className="brand-logo" src={logo} alt="روح التاسيلي · GoTassili" /></div>
         <div className="brand-sub">{gate.agency ? gate.agency.name : 'لوحة التحكم'}</div>
         {pages.map((p) => (
           <a key={p.id} className="nav" href={`#${p.id}`} aria-current={p.id === current.id ? 'page' : undefined}>

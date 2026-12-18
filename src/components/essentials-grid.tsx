@@ -5,7 +5,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { ESSENTIAL_ART } from '@/components/essential-art';
 import { Row, Txt } from '@/components/kit';
-import { ESSENTIALS } from '@/data/essentials';
+import { useContent } from '@/content';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { colors, fonts } from '@/theme';
@@ -13,9 +13,10 @@ import { colors, fonts } from '@/theme';
 /** The four essentials as illustrated cards, two per row, each opening its page. */
 export function EssentialsGrid() {
   const { t } = useI18n();
+  const { essentials } = useContent();
   return (
     <Row style={{ flexWrap: 'wrap', gap: 12 }}>
-      {ESSENTIALS.map((e, i) => (
+      {essentials.map((e, i) => (
         <Animated.View key={e.id} entering={FadeInDown.duration(450).delay(80 * i)} style={{ width: '48%', flexGrow: 1 }}>
           <Pressable
             accessibilityRole="button"

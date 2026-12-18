@@ -5,6 +5,7 @@ import { listWhereTrue } from '@/data/firestore';
 import { SITES, type Hotspot, type Site } from '@/data/sites';
 import { STAYS, type Stay } from '@/data/stays';
 import { STORIES, type StoryGroup } from '@/data/stories';
+import { ESSENTIALS, type Essential } from '@/data/essentials';
 import type { L } from '@/i18n';
 
 /**
@@ -63,20 +64,22 @@ export type News = {
 };
 
 type RemoteStory = StoryGroup & { order?: number };
-type Remote = { sites: RemoteSite[]; agencies: Agency[]; offers: Offer[]; news?: News[]; hotels?: Stay[]; stories?: RemoteStory[] };
+type RemoteEssential = Partial<Omit<Essential, 'id'>> & { id: string };
+type Remote = { sites: RemoteSite[]; agencies: Agency[]; offers: Offer[]; news?: News[]; hotels?: Stay[]; stories?: RemoteStory[]; essentials?: RemoteEssential[] };
 
 const KEY = 'rouh-tassili/content/v1';
 
 async function fetchRemote(): Promise<Remote> {
-  const [sites, agencies, offers, news, hotels, stories] = await Promise.all([
+  const [sites, agencies, offers, news, hotels, stories, essentials] = await Promise.all([
     listWhereTrue<RemoteSite>('sites', 'published'),
     listWhereTrue<Agency>('agencies', 'active'),
     listWhereTrue<Offer>('offers', 'active'),
     listWhereTrue<News>('news', 'published'),
     listWhereTrue<Stay>('hotels', 'active').catch(() => [] as Stay[]),
     listWhereTrue<RemoteStory>('stories', 'published').catch(() => [] as RemoteStory[]),
+    listWhereTrue<RemoteEssential>('essentials', 'published').catch(() => [] as RemoteEssential[]),
   ]);
-  return { sites, agencies, offers, news, hotels, stories };
+  return { sites, agencies, offers, news, hotels, stories, essentials };
 }
 
 /** Bundled sites with the dashboard's text. Once the dashboard holds sites, it decides which are shown. */
@@ -112,6 +115,21 @@ function cleanStories(remote: RemoteStory[]): StoryGroup[] {
   return ok.length ? ok : STORIES;
 }
 
+/** The four essentials pages, each with the dashboard's text when it published one (the drawing stays the app's). */
+function mergeEssentials(remote: RemoteEssential[]): Essential[] {
+  return ESSENTIALS.map((base) => {
+    const r = remote.find((x) => x.id === base.id);
+    if (!r?.title?.ar || !Array.isArray(r.sections) || r.sections.length === 0) return base;
+    return {
+      ...base,
+      title: r.title,
+      teaser: r.teaser ?? base.teaser,
+      sections: r.sections.filter((x) => x && x.title?.ar),
+      note: r.note?.ar ? r.note : undefined,
+    };
+  });
+}
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Drops finished events and alerts; news stays. Events soonest first, the rest newest first. */
@@ -124,9 +142,9 @@ function currentNews(all: News[]): { events: News[]; posts: News[] } {
   };
 }
 
-type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[]; events: News[]; posts: News[]; highlight: News | null; stays: Stay[]; stories: StoryGroup[] };
+type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[]; events: News[]; posts: News[]; highlight: News | null; stays: Stay[]; stories: StoryGroup[]; essentials: Essential[] };
 
-const EMPTY: Content = { sites: SITES, agencies: [], offers: [], events: [], posts: [], highlight: null, stays: STAYS, stories: STORIES };
+const EMPTY: Content = { sites: SITES, agencies: [], offers: [], events: [], posts: [], highlight: null, stays: STAYS, stories: STORIES, essentials: ESSENTIALS };
 const Ctx = createContext<Content>(EMPTY);
 
 export function ContentProvider({ children }: { children: ReactNode }) {
@@ -167,6 +185,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       stays: remote.hotels?.length ? [...remote.hotels].sort((a, b) => a.order - b.order) : STAYS,
       // the dashboard's stories once it has published some, else the ones bundled in the app
       stories: cleanStories(remote.stories ?? []),
+      essentials: mergeEssentials(remote.essentials ?? []),
     };
   }, [remote]);
 
