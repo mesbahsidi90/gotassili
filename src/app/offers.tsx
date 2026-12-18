@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
+import { NextCard } from '@/components/hub';
 import { PageHeader, Txt } from '@/components/kit';
 import { OfferCard } from '@/components/offer-card';
 import { useContent } from '@/content';
@@ -35,6 +36,7 @@ export default function Offers() {
         ) : (
           offers.map((o) => <OfferCard key={o.id} offer={o} agency={agencies.find((a) => a.id === o.agencyId)} />)
         )}
+        <NextCard icon="tent" title={t(S.hub.next.stays)} hint={t(S.hub.next.staysHint)} to="/stays" />
       </ScrollView>
     </SafeAreaView>
   );

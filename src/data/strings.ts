@@ -3,10 +3,46 @@ import type { L } from '@/i18n';
 /** Interface text in every app language. ⁦…⁩ keeps "360°" in one piece inside Arabic. */
 export const S = {
   tabs: {
-    experiences: { ar: 'التجارب', fr: 'Expériences', en: 'Experiences' },
-    visit: { ar: 'الزيارة', fr: 'Visiter', en: 'Visit' },
+    discover: { ar: 'اكتشف', fr: 'Découvrir', en: 'Discover' },
+    tours: { ar: 'جولات 360', fr: 'Visites 360', en: '360 Tours' },
+    trips: { ar: 'الرحلات', fr: 'Circuits', en: 'Trips' },
+    stays: { ar: 'الإقامة', fr: 'Séjourner', en: 'Stay' },
     settings: { ar: 'الإعدادات', fr: 'Réglages', en: 'Settings' },
     map: { ar: 'الخريطة', fr: 'Carte', en: 'Map' },
+  },
+  /** The four parts of the app, in the order of a visitor's journey: discover, step inside, book, stay. */
+  hub: {
+    journey: { ar: 'اكتشف · تجوّل · احجز · أقم', fr: 'Découvrir · Visiter · Réserver · Séjourner', en: 'Discover · Explore · Book · Stay' },
+    tours: {
+      eyebrow: { ar: 'ادخل المواقع قبل أن تصلها', fr: 'Entrez dans les sites avant d’y aller', en: 'Step inside before you go' },
+      title: { ar: 'جولات 360', fr: 'Visites 360', en: '360 Tours' },
+      intro: { ar: 'ستة مواقع من التاسيلي بجولات افتراضية تعمل دون إنترنت. افتح جولة لتحصل على ختمها في جوازك.', fr: 'Six sites du Tassili en visite virtuelle, sans connexion. Ouvrez une visite pour obtenir son tampon.', en: 'Six Tassili sites as virtual tours that work offline. Open a tour to get its stamp.' },
+      list: { ar: 'المواقع', fr: 'Sites', en: 'Sites' },
+      map: { ar: 'الخريطة', fr: 'Carte', en: 'Map' },
+    },
+    trips: {
+      eyebrow: { ar: 'مع وكالات جانت المعتمدة', fr: 'Avec les agences agréées de Djanet', en: 'With licensed Djanet agencies' },
+      title: { ar: 'الرحلات', fr: 'Circuits', en: 'Trips' },
+      intro: { ar: 'زيارة الحظيرة تكون مع مرشد عبر وكالة معتمدة. قارن الرحلات، ثم اطلب الحجز من الوكالة مباشرة.', fr: 'Le parc se visite avec un guide, via une agence agréée. Comparez les circuits, puis réservez auprès de l’agence.', en: 'The park is visited with a guide, through a licensed agency. Compare trips, then book with the agency.' },
+      empty: { ar: 'لا توجد رحلات منشورة الآن. تواصل مع الوكالات أدناه.', fr: 'Aucun circuit publié pour l’instant. Contactez les agences ci-dessous.', en: 'No trips published yet. Contact the agencies below.' },
+    },
+    stays: {
+      eyebrow: { ar: 'فنادق، نُزُل ومخيمات', fr: 'Hôtels, lodges et campements', en: 'Hotels, lodges and camps' },
+      title: { ar: 'الإقامة', fr: 'Séjourner', en: 'Where to stay' },
+      intro: { ar: 'أين تبيت في جانت وحولها. احجز بالاتصال بالمكان مباشرة.', fr: 'Où dormir à Djanet et alentour. Réservez directement auprès de l’établissement.', en: 'Where to sleep in and around Djanet. Book directly with the place.' },
+      all: { ar: 'الكل', fr: 'Tout', en: 'All' },
+    },
+    next: {
+      tours: { ar: 'ادخل المواقع بجولات 360', fr: 'Entrez dans les sites en 360', en: 'Step into the sites in 360' },
+      toursHint: { ar: 'ست جولات افتراضية تعمل دون إنترنت', fr: 'Six visites virtuelles hors ligne', en: 'Six virtual tours, offline' },
+      trips: { ar: 'جاهز للسفر؟ احجز رحلتك', fr: 'Prêt à partir ? Réservez un circuit', en: 'Ready to go? Book a trip' },
+      tripsHint: { ar: 'رحلات وكالات جانت المعتمدة', fr: 'Les circuits des agences de Djanet', en: 'Trips by Djanet agencies' },
+      bookSite: { ar: 'احجز زيارة هذا الموقع', fr: 'Réserver une visite de ce site', en: 'Book a visit to this site' },
+      bookSiteHint: { ar: 'مع وكالة معتمدة ومرشد', fr: 'Avec une agence agréée et un guide', en: 'With a licensed agency and guide' },
+      stays: { ar: 'أين تقيم؟', fr: 'Où dormir ?', en: 'Where to stay?' },
+      staysHint: { ar: 'فنادق ونُزُل ومخيمات في جانت', fr: 'Hôtels, lodges et campements à Djanet', en: 'Hotels, lodges and camps in Djanet' },
+      trips2: { ar: 'تحتاج رحلة مع مرشد أيضًا؟', fr: 'Besoin aussi d’un circuit guidé ?', en: 'Need a guided trip too?' },
+    },
   },
   welcome: {
     prompt: 'لتبدأ رحلتك، اختر لغتك\nPour commencer, choisissez votre langue\nTo begin, choose your language',

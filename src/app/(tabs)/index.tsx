@@ -5,30 +5,37 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NextCard } from '@/components/hub';
 import { card, Icon, PageHeader, Pill, Row, SectionTitle, Txt } from '@/components/kit';
 import { EssentialsGrid } from '@/components/essentials-grid';
 import { Fade } from '@/components/fade';
 import { NewsCard } from '@/components/news-card';
 import { PhotoPill, PhotoSlide } from '@/components/photo-slide';
+import { TabIcon, type TabIconName } from '@/components/tab-icons';
 import { Slider } from '@/components/slider';
 import { StoriesRow } from '@/components/stories-row';
 import { FactSlide, PlaceSlide } from '@/components/slides';
 import { useContent } from '@/content';
-import { PHOTOS, type PhotoKey } from '@/data/photos';
+import { PHOTOS } from '@/data/photos';
 import { ABOUT_TASSILI, PLACES } from '@/data/places';
 import { CULTURE, INTRO } from '@/data/sites';
 import { S } from '@/data/strings';
-import { useI18n } from '@/i18n';
-import { usePassport } from '@/passport';
+import { useI18n, type L } from '@/i18n';
 import { colors, fonts } from '@/theme';
 
-/** Experiences: the story of the Tassili, its sites, its living culture and the passport. */
-export default function Experiences() {
+/** The four sections, in the order of a visitor's journey; each leads to its tab. */
+const JOURNEY: { icon: TabIconName; label: L; to: '/' | '/tours' | '/trips' | '/stays' }[] = [
+  { icon: 'giraffe', label: S.tabs.discover, to: '/' },
+  { icon: 'archer', label: S.tabs.tours, to: '/tours' },
+  { icon: 'camel', label: S.tabs.trips, to: '/trips' },
+  { icon: 'tent', label: S.tabs.stays, to: '/stays' },
+];
+
+/** Discover: the Tassili, its people and culture, and what to know before the visit. */
+export default function Discover() {
   const { t, rtl, start, row } = useI18n();
-  const { stamps } = usePassport();
-  const { sites: SITES, highlight, events, posts } = useContent();
+  const { highlight, events, posts } = useContent();
   const newsCount = events.length + posts.length;
-  const count = SITES.filter((s) => stamps[s.id]).length;
   const hour = new Date().getHours();
   const greet = hour >= 5 && hour < 12 ? S.greeting.morning : hour >= 12 && hour < 18 ? S.greeting.afternoon : S.greeting.evening;
 
@@ -51,14 +58,14 @@ export default function Experiences() {
               {t(S.greeting.line)}
             </Txt>
           </View>
-          <View accessibilityLabel={`${count} / ${SITES.length} ${t(S.greeting.stamps)}`} style={{ alignItems: 'center', gap: 2 }}>
-            <View style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, borderColor: colors.ochre, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(224,138,87,.12)' }}>
-              <Icon name="passport" size={22} color={colors.ochre} />
-            </View>
-            <Txt variant="tiny" color={colors.ochre}>
-              {count}/{SITES.length}
-            </Txt>
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t(S.tabs.settings)}
+            hitSlop={8}
+            onPress={() => router.push('/settings')}
+            style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+            <TabIcon name="sunwheel" size={26} color={colors.textSoft} />
+          </Pressable>
         </Animated.View>
 
         <StoriesRow />
@@ -78,6 +85,28 @@ export default function Experiences() {
           </View>
           <Txt style={{ position: 'absolute', top: 8, end: 12, fontSize: 9, lineHeight: 12, color: 'rgba(255,255,255,.7)', writingDirection: 'ltr' }}>© {PHOTOS.hero.author}</Txt>
         </Animated.View>
+
+        <View style={{ gap: 8 }}>
+          <Txt variant="small" color={colors.ochre} style={[{ fontFamily: fonts.bodySemi }, start]}>
+            {t(S.hub.journey)}
+          </Txt>
+          <View style={[row, { gap: 8 }]}>
+            {JOURNEY.map((j, i) => (
+              <Pressable
+                key={j.to}
+                accessibilityRole="button"
+                accessibilityLabel={t(j.label)}
+                disabled={i === 0}
+                onPress={() => router.navigate(j.to)}
+                style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: 10, backgroundColor: i === 0 ? 'rgba(224,138,87,.14)' : colors.surface, borderWidth: 1, borderColor: i === 0 ? 'rgba(224,138,87,.4)' : colors.line, opacity: pressed ? 0.75 : 1 })}>
+                <TabIcon name={j.icon} size={30} color={i === 0 ? colors.ochre : colors.textSoft} />
+                <Txt numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 16 }} color={i === 0 ? colors.ochre : colors.textSoft}>
+                  {t(j.label)}
+                </Txt>
+              </Pressable>
+            ))}
+          </View>
+        </View>
 
         {highlight ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/news')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
@@ -127,32 +156,6 @@ export default function Experiences() {
         <SectionTitle>{t(S.experiences.about)}</SectionTitle>
         <Slider items={ABOUT_TASSILI} keyOf={(f) => f.id} render={(f) => <FactSlide fact={f} />} width={0.7} />
 
-        <SectionTitle>{t(S.experiences.sites)}</SectionTitle>
-        <Slider
-          items={SITES}
-          keyOf={(s) => s.id}
-          width={0.82}
-          render={(s) => {
-            const photo = PHOTOS[s.id as PhotoKey];
-            return (
-              <PhotoSlide
-                photo={photo ?? { src: s.pano, author: '', file: '', license: '', page: '', caption: s.name }}
-                title={t(s.name)}
-                subtitle={t(s.place)}
-                height={240}
-                onPress={() => router.push({ pathname: '/site/[id]', params: { id: s.id } })}
-                tags={
-                  <>
-                    <PhotoPill label={t(s.tag)} tone="ochre" />
-                    <PhotoPill label={'⁦360°⁩'} />
-                    {stamps[s.id] ? <PhotoPill label={t(S.experiences.visited)} tone="green" /> : null}
-                  </>
-                }
-              />
-            );
-          }}
-        />
-
         <SectionTitle>{t(S.experiences.places)}</SectionTitle>
         <Slider items={PLACES} keyOf={(p) => p.id} render={(p) => <PlaceSlide place={p} />} />
 
@@ -169,34 +172,7 @@ export default function Experiences() {
           )}
         />
 
-        <View style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 6, padding: 18, gap: 12, marginTop: 8 }}>
-          <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-            <Txt variant="title">{t(S.experiences.passport)}</Txt>
-            <Txt variant="heading" color={colors.ochre}>
-              {count} / {SITES.length}
-            </Txt>
-          </Row>
-          <Txt variant="small">{t(S.experiences.passportHint)}</Txt>
-          <Row style={{ flexWrap: 'wrap', rowGap: 14 }}>
-            {SITES.map((s) => {
-              const got = !!stamps[s.id];
-              return (
-                <View key={s.id} style={{ width: '33.33%', alignItems: 'center', gap: 6 }}>
-                  <View
-                    accessibilityLabel={t(s.name)}
-                    style={{ width: 64, height: 64, borderRadius: 999, borderWidth: 2, borderStyle: 'dashed', borderColor: got ? colors.ochre : colors.line, backgroundColor: got ? 'rgba(224,138,87,.16)' : 'transparent', alignItems: 'center', justifyContent: 'center', padding: 4 }}>
-                    <Txt color={got ? colors.ochre : colors.muted} style={{ fontFamily: fonts.display, fontSize: got ? 12 : 18, lineHeight: got ? 16 : 24, textAlign: 'center' }}>
-                      {got ? t(s.name) : '?'}
-                    </Txt>
-                  </View>
-                  <Txt variant="tiny" style={{ textAlign: 'center' }}>
-                    {t(s.name)}
-                  </Txt>
-                </View>
-              );
-            })}
-          </Row>
-        </View>
+        <NextCard icon="archer" kind="sand" title={t(S.hub.next.tours)} hint={t(S.hub.next.toursHint)} to="/tours" />
       </ScrollView>
     </SafeAreaView>
   );

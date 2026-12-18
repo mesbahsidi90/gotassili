@@ -9,13 +9,13 @@ import { useI18n, type L } from '@/i18n';
 import { colors, fonts } from '@/theme';
 
 const TABS: { name: string; title: L; icon: TabIconName }[] = [
-  { name: 'index', title: S.tabs.experiences, icon: 'giraffe' },
-  { name: 'visit', title: S.tabs.visit, icon: 'archer' },
-  { name: 'map', title: S.tabs.map, icon: 'pin' },
-  { name: 'settings', title: S.tabs.settings, icon: 'sunwheel' },
+  { name: 'index', title: S.tabs.discover, icon: 'giraffe' },
+  { name: 'tours', title: S.tabs.tours, icon: 'archer' },
+  { name: 'trips', title: S.tabs.trips, icon: 'camel' },
+  { name: 'stays', title: S.tabs.stays, icon: 'tent' },
 ];
 
-// Experiences is the tab the app opens on and the one "back" returns to.
+// Discover is the tab the app opens on and the one "back" returns to.
 export const unstable_settings = { anchor: 'index' };
 
 export default function TabsLayout() {

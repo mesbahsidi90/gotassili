@@ -5,6 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
+import { NextCard } from '@/components/hub';
 import { Button, card, Icon, Pill, Row, Txt } from '@/components/kit';
 import { useSite } from '@/content';
 import { S } from '@/data/strings';
@@ -101,6 +102,8 @@ export default function SiteScreen() {
             {t(S.site.protectText)}
           </Txt>
         </View>
+
+        <NextCard icon="camel" kind="sand" title={t(S.hub.next.bookSite)} hint={t(S.hub.next.bookSiteHint)} to="/trips" />
       </View>
     </ScrollView>
   );

@@ -2,13 +2,12 @@ import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Button, card, Icon, PageHeader, Row, Txt } from '@/components/kit';
+import { Button, card, Icon, Row, Txt } from '@/components/kit';
 import { useSites } from '@/content';
 import { bearing, compass, distanceKm, DJANET, MAP, SITE_GEO, toMap, type LatLon } from '@/data/geo';
 import { S } from '@/data/strings';
@@ -22,7 +21,7 @@ type Fix = { state: 'off' } | { state: 'looking' } | { state: 'denied' } | { sta
  * Offline satellite map of Djanet and the plateau: pinch and drag, tap a pin, and "Where am I?"
  * shows the phone's GPS position (GPS works without network). The position never leaves the phone.
  */
-export default function MapScreen() {
+export function SiteMap() {
   const { t, start } = useI18n();
   const sites = useSites();
   const { height: screenH } = useWindowDimensions();
@@ -134,9 +133,7 @@ export default function MapScreen() {
     fix.state === 'looking' ? S.map.locating : fix.state === 'denied' ? S.map.denied : fix.state === 'failed' ? S.map.noFix : meOnMap && !meOnMap.inside ? S.map.outside : null;
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 14, paddingBottom: 28 }}>
-        <PageHeader eyebrow={t(S.map.offlineNote)} title={t(S.map.title)} />
+    <View style={{ gap: 14 }}>
 
         <GestureHandlerRootView
           onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
@@ -234,8 +231,7 @@ export default function MapScreen() {
         <Txt variant="tiny" color={colors.muted}>
           {t(S.map.straight)} {t(S.map.privacy)}
         </Txt>
-      </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

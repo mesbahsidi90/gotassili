@@ -110,7 +110,7 @@ export default function Request() {
               }}
             />
           ) : null}
-          <Button label={t(S.request.done)} kind="outline" onPress={() => (router.canGoBack() ? router.back() : router.replace('/visit'))} />
+          <Button label={t(S.request.done)} kind="outline" onPress={() => (router.canGoBack() ? router.back() : router.replace('/trips'))} />
         </View>
       </SafeAreaView>
     );

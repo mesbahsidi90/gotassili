@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { card, Icon, PageHeader, Row, Txt, type IconName } from '@/components/kit';
 import { TabIcon } from '@/components/tab-icons';
 import { S } from '@/data/strings';
@@ -33,8 +34,11 @@ export default function Settings() {
   };
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 18, paddingBottom: 32 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ height: 56 }}>
+        <BackButton style={{ position: 'absolute', top: 6 }} />
+      </View>
+      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 4, gap: 18, paddingBottom: 32 }}>
         <PageHeader eyebrow={t(S.settings.eyebrow)} title={t(S.settings.title)} />
 
         <View style={[card, { gap: 12, marginTop: 8 }]}>
