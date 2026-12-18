@@ -1,12 +1,16 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { card, Icon, PageHeader, Pill, Row, SectionTitle, Txt } from '@/components/kit';
+import { Fade } from '@/components/fade';
 import { NewsCard } from '@/components/news-card';
 import { PhotoPill, PhotoSlide } from '@/components/photo-slide';
 import { Slider } from '@/components/slider';
+import { StoriesRow } from '@/components/stories-row';
 import { FactSlide, PlaceSlide } from '@/components/slides';
 import { useContent } from '@/content';
 import { PHOTOS, type PhotoKey } from '@/data/photos';
@@ -19,24 +23,61 @@ import { colors, fonts } from '@/theme';
 
 /** Experiences: the story of the Tassili, its sites, its living culture and the passport. */
 export default function Experiences() {
-  const { t, rtl, start } = useI18n();
+  const { t, rtl, start, row } = useI18n();
   const { stamps } = usePassport();
   const { sites: SITES, highlight, events, posts } = useContent();
   const newsCount = events.length + posts.length;
   const count = SITES.filter((s) => stamps[s.id]).length;
+  const hour = new Date().getHours();
+  const greet = hour >= 5 && hour < 12 ? S.greeting.morning : hour >= 12 && hour < 18 ? S.greeting.afternoon : S.greeting.evening;
+
+  // the big photo drifts slowly, back and forth
+  const z = useSharedValue(0);
+  useEffect(() => {
+    z.set(withRepeat(withTiming(1, { duration: 16000, easing: Easing.inOut(Easing.quad) }), -1, true));
+  }, [z]);
+  const drift = useAnimatedStyle(() => ({ transform: [{ scale: 1.05 + z.get() * 0.1 }, { translateX: (z.get() - 0.5) * 18 }] }));
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 18, paddingBottom: 32 }}>
-        <View style={{ marginHorizontal: -22, marginTop: -28, height: 260 }}>
-          <Image source={PHOTOS.hero.src} contentFit="cover" transition={300} style={StyleSheet.absoluteFill} />
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 140 }}>
-            {[0, 0.2, 0.45, 0.7, 0.9, 1].map((o) => (
-              <View key={o} style={{ flex: 1, backgroundColor: colors.bg, opacity: o }} />
-            ))}
+      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 14, gap: 18, paddingBottom: 32 }}>
+        <Animated.View entering={FadeInDown.duration(500)} style={[row, { alignItems: 'center', gap: 12 }]}>
+          <View style={[{ flex: 1 }, start]}>
+            <Txt variant="small" color={colors.ochre} style={{ fontFamily: fonts.bodySemi, letterSpacing: 0.5 }}>
+              {S.greeting.tamahaq} · {t(greet)}
+            </Txt>
+            <Txt variant="display" style={{ fontSize: 24, lineHeight: 36 }}>
+              {t(S.greeting.line)}
+            </Txt>
           </View>
-          <Txt style={{ position: 'absolute', bottom: 6, end: 22, fontSize: 9, lineHeight: 12, color: colors.muted, writingDirection: 'ltr' }}>© {PHOTOS.hero.author}</Txt>
-        </View>
+          <View accessibilityLabel={`${count} / ${SITES.length} ${t(S.greeting.stamps)}`} style={{ alignItems: 'center', gap: 2 }}>
+            <View style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, borderColor: colors.ochre, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(224,138,87,.12)' }}>
+              <Icon name="passport" size={22} color={colors.ochre} />
+            </View>
+            <Txt variant="tiny" color={colors.ochre}>
+              {count}/{SITES.length}
+            </Txt>
+          </View>
+        </Animated.View>
+
+        <StoriesRow />
+
+        <Animated.View entering={FadeInDown.duration(600).delay(150)} style={{ height: 230, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.surface }}>
+          <Animated.View style={[StyleSheet.absoluteFill, drift]}>
+            <Image source={PHOTOS.hero.src} contentFit="cover" transition={300} style={StyleSheet.absoluteFill} />
+          </Animated.View>
+          <Fade color="#0D0806" max={0.88} style={{ height: 160 }} />
+          <View style={[{ position: 'absolute', left: 18, right: 18, bottom: 16 }, start]}>
+            <Txt variant="hero" style={{ fontSize: 34, lineHeight: 46, color: '#fff' }}>
+              {t(S.greeting.heroTitle)}
+            </Txt>
+            <Txt variant="small" color="rgba(255,255,255,.85)">
+              {t(S.greeting.heroLine)}
+            </Txt>
+          </View>
+          <Txt style={{ position: 'absolute', top: 8, end: 12, fontSize: 9, lineHeight: 12, color: 'rgba(255,255,255,.7)', writingDirection: 'ltr' }}>© {PHOTOS.hero.author}</Txt>
+        </Animated.View>
+
         {highlight ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/news')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
             <NewsCard item={highlight} compact />

@@ -51,6 +51,7 @@ export default function RootLayout() {
               <Stack.Screen name="guide" />
               <Stack.Screen name="credits" />
               <Stack.Screen name="request" />
+              <Stack.Screen name="story/[id]" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
             </Stack>
           </WhenReady>
         </PassportProvider>

@@ -32,6 +32,22 @@ export const S = {
     done: { ar: 'فهمت!', fr: 'Compris !', en: 'Got it!' },
     skip: { ar: 'تخطَّ', fr: 'Passer', en: 'Skip' },
   },
+  stories: {
+    next: { ar: 'القصة التالية', fr: 'Story suivante', en: 'Next story' },
+    previous: { ar: 'القصة السابقة', fr: 'Story précédente', en: 'Previous story' },
+    close: { ar: 'إغلاق', fr: 'Fermer', en: 'Close' },
+  },
+  greeting: {
+    morning: { ar: 'صباح الخير', fr: 'Bonjour', en: 'Good morning' },
+    afternoon: { ar: 'طاب يومك', fr: 'Bon après-midi', en: 'Good afternoon' },
+    evening: { ar: 'مساء الخير', fr: 'Bonsoir', en: 'Good evening' },
+    tamahaq: 'Azul',
+    line: { ar: 'إلى أين نذهب اليوم؟', fr: 'Où allons-nous aujourd’hui ?', en: 'Where shall we go today?' },
+    stories: { ar: 'قصص من الصحراء', fr: 'Récits du désert', en: 'Desert stories' },
+    heroTitle: { ar: 'تاسيلي ناجر', fr: 'Tassili n’Ajjer', en: 'Tassili n’Ajjer' },
+    heroLine: { ar: 'هضبة الأنهار · تراث عالمي منذ 1982', fr: 'Le plateau des rivières · Patrimoine mondial depuis 1982', en: 'The plateau of rivers · World Heritage since 1982' },
+    stamps: { ar: 'طوابع', fr: 'tampons', en: 'stamps' },
+  },
   experiences: {
     sites: { ar: 'المواقع', fr: 'Les sites', en: 'The sites' },
     about: { ar: 'عن تاسيلي ناجر', fr: 'Le Tassili n’Ajjer', en: 'The Tassili n’Ajjer' },

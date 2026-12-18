@@ -1,0 +1,213 @@
+import type { Href } from 'expo-router';
+
+import type { PhotoKey } from '@/data/photos';
+import type { L } from '@/i18n';
+
+/** One full-screen story: a photo, a short line, and an optional button. */
+export type StorySlide = { photo: PhotoKey; title: L; text: L; link?: { label: L; href: Href } };
+/** A bubble in the stories row at the top of the home screen. */
+export type StoryGroup = { id: string; label: L; cover: PhotoKey; slides: StorySlide[] };
+
+const site = (id: string): StorySlide['link'] => ({
+  label: { ar: 'اكتشف الموقع', fr: 'Découvrir le site', en: 'Explore the site' },
+  href: { pathname: '/site/[id]', params: { id } },
+});
+
+export const STORIES: StoryGroup[] = [
+  {
+    id: 'art',
+    label: { ar: 'الرسوم', fr: 'Peintures', en: 'Rock art' },
+    cover: 'sefar',
+    slides: [
+      {
+        photo: 'sefar',
+        title: { ar: 'سفار، مدينة الحجر', fr: 'Séfar, la ville de pierre', en: 'Sefar, the stone city' },
+        text: {
+          ar: 'شوارع من الصخر الرملي وآلاف الرسوم، منها «الإله الكبير» من عهد الرؤوس المستديرة.',
+          fr: 'Des rues de grès et des milliers de peintures, dont le « Grand Dieu » des Têtes rondes.',
+          en: 'Sandstone streets and thousands of paintings, including the “Great God” of the Round Heads.',
+        },
+        link: site('sefar'),
+      },
+      {
+        photo: 'jabbaren',
+        title: { ar: 'جبارين، أرض العمالقة', fr: 'Jabbaren, le pays des géants', en: 'Jabbaren, land of giants' },
+        text: {
+          ar: 'رعاة وقطعان أبقار مرسومة على الجدران، تحكي زمن كانت فيه الصحراء خضراء.',
+          fr: 'Bergers et troupeaux peints sur les parois racontent un Sahara encore vert.',
+          en: 'Herders and herds painted on the walls tell of a Sahara that was still green.',
+        },
+        link: site('jabbaren'),
+      },
+      {
+        photo: 'tin',
+        title: { ar: 'تين تازاريفت', fr: 'Tin Tazarift', en: 'Tin Tazarift' },
+        text: {
+          ar: 'غابة من الصخور المنحوتة بالريح، وفي ظلالها ملاجئ مرسومة منذ آلاف السنين.',
+          fr: 'Une forêt de rochers sculptés par le vent, et dans leur ombre des abris peints il y a des millénaires.',
+          en: 'A forest of wind-carved rocks, with painted shelters in their shade, thousands of years old.',
+        },
+        link: site('tin'),
+      },
+      {
+        photo: 'vache',
+        title: { ar: 'البقرة الباكية', fr: 'La Vache qui pleure', en: 'The Weeping Cow' },
+        text: {
+          ar: 'أبقار منقوشة على صخرة قرب جانت، تبدو كأنها تبكي. يظهر النقش أوضح مع ضوء الصباح أو آخر النهار.',
+          fr: 'Des vaches gravées sur un rocher près de Djanet, qui semblent pleurer. Mieux visibles en lumière rasante.',
+          en: 'Cows engraved on a rock near Djanet that seem to weep. Best seen in the low light of morning or evening.',
+        },
+        link: site('vache'),
+      },
+    ],
+  },
+  {
+    id: 'dunes',
+    label: { ar: 'الكثبان', fr: 'Dunes', en: 'Dunes' },
+    cover: 'admer',
+    slides: [
+      {
+        photo: 'admer',
+        title: { ar: 'عرق أدمر', fr: 'L’erg Admer', en: 'Erg Admer' },
+        text: {
+          ar: 'بحر من الكثبان جنوب جانت. اصعد كثيبًا قبل الغروب وشاهد الرمل يتحول إلى ذهب.',
+          fr: 'Une mer de dunes au sud de Djanet. Montez sur une dune avant le coucher du soleil et regardez le sable devenir or.',
+          en: 'A sea of dunes south of Djanet. Climb a dune before sunset and watch the sand turn to gold.',
+        },
+        link: site('admer'),
+      },
+      {
+        photo: 'tadrart',
+        title: { ar: 'التادرارت الحمراء', fr: 'La Tadrart rouge', en: 'The red Tadrart' },
+        text: {
+          ar: 'رمال حمراء وأقواس صخرية عملاقة جنوب شرق جانت، من أجمل مناظر الصحراء الكبرى.',
+          fr: 'Sables rouges et arches géantes au sud-est de Djanet, parmi les plus beaux paysages du Sahara.',
+          en: 'Red sands and giant rock arches south-east of Djanet, among the finest landscapes of the Sahara.',
+        },
+      },
+      {
+        photo: 'hero',
+        title: { ar: 'ليلة تحت النجوم', fr: 'Une nuit sous les étoiles', en: 'A night under the stars' },
+        text: {
+          ar: 'بعيدًا عن أضواء المدن تظهر مجرة درب التبانة بوضوح. خذ غطاءً دافئًا، فليالي الشتاء باردة.',
+          fr: 'Loin des villes, la Voie lactée se voit à l’œil nu. Prenez une couverture : les nuits d’hiver sont froides.',
+          en: 'Far from city lights the Milky Way is clear to the eye. Bring a warm blanket: winter nights are cold.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'djanet',
+    label: { ar: 'جانت', fr: 'Djanet', en: 'Djanet' },
+    cover: 'ksour',
+    slides: [
+      {
+        photo: 'ksour',
+        title: { ar: 'القصور الثلاثة', fr: 'Les trois ksour', en: 'The three ksour' },
+        text: {
+          ar: 'أزلواز والميهان وأجاهيل: قرى من الطين والحجر. من أعلى الميهان تطل على الواحة كلها.',
+          fr: 'Azelouaz, El Mihan et Adjahil : des villages de terre et de pierre. Du haut d’El Mihan, toute l’oasis.',
+          en: 'Azelouaz, El Mihan and Adjahil: villages of earth and stone. From the top of El Mihan, the whole oasis.',
+        },
+      },
+      {
+        photo: 'oasis',
+        title: { ar: 'واحة وادي إجريو', fr: 'L’oasis de l’oued Idjeriou', en: 'The Oued Idjeriou oasis' },
+        text: {
+          ar: 'نخيل وبساتين في قلب الصحراء. تمشَّ في الصباح الباكر حين يكون الظل باردًا.',
+          fr: 'Palmiers et jardins au cœur du désert. Promenez-vous tôt le matin, à l’ombre fraîche.',
+          en: 'Palms and gardens in the heart of the desert. Walk early in the morning, in the cool shade.',
+        },
+      },
+      {
+        photo: 'iherir',
+        title: { ar: 'قلتة إهرير', fr: 'La guelta d’Iherir', en: 'The guelta of Iherir' },
+        text: {
+          ar: 'برك ماء دائمة في وادٍ عميق، ونخيل وعشب أخضر وسط الحجر. مكان نادر في الصحراء.',
+          fr: 'Des vasques d’eau permanentes au fond d’un canyon, palmiers et herbe verte dans la pierre.',
+          en: 'Permanent pools at the bottom of a canyon, palms and green grass among the rocks.',
+        },
+        link: site('iherir'),
+      },
+      {
+        photo: 'tamrit',
+        title: { ar: 'سرو التاسيلي', fr: 'Le cyprès du Tassili', en: 'The Tassili cypress' },
+        text: {
+          ar: 'شجرة «تاروت» لا تنبت إلا هنا، ومن أندر أشجار العالم. بعضها عاش آلاف السنين.',
+          fr: 'Le « tarout » ne pousse qu’ici, l’un des arbres les plus rares au monde. Certains ont des millénaires.',
+          en: 'The “tarout” grows only here, one of the rarest trees in the world. Some are thousands of years old.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'culture',
+    label: { ar: 'الثقافة', fr: 'Culture', en: 'Culture' },
+    cover: 'sebiba',
+    slides: [
+      {
+        photo: 'sebiba',
+        title: { ar: 'السبيبة', fr: 'La Sebiba', en: 'The Sebiba' },
+        text: {
+          ar: 'رقص وطبول وأزياء تقليدية كل عام في عاشوراء. مسجلة في التراث الثقافي غير المادي لليونسكو.',
+          fr: 'Danses, tambours et costumes chaque année à l’Achoura. Inscrite au patrimoine immatériel de l’UNESCO.',
+          en: 'Dances, drums and costumes every year at Ashura. Listed as UNESCO intangible heritage.',
+        },
+      },
+      {
+        photo: 'imzad',
+        title: { ar: 'الإمزاد', fr: 'L’imzad', en: 'The imzad' },
+        text: {
+          ar: 'كمان بوتر واحد تعزفه النساء الطوارق، وألحانه ترافق الشعر والحكايات.',
+          fr: 'Une vièle à une corde jouée par les femmes touarègues, qui accompagne la poésie et les récits.',
+          en: 'A one-string fiddle played by Tuareg women, accompanying poetry and stories.',
+        },
+      },
+      {
+        photo: 'tea',
+        title: { ar: 'ثلاث كؤوس شاي', fr: 'Trois verres de thé', en: 'Three glasses of tea' },
+        text: {
+          ar: 'الأولى مرّة كالحياة، والثانية حلوة كالحب، والثالثة خفيفة كالموت. لا ترفض الدعوة.',
+          fr: 'Le premier amer comme la vie, le deuxième doux comme l’amour, le troisième léger comme la mort.',
+          en: 'The first bitter as life, the second sweet as love, the third light as death. Never refuse.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'tips',
+    label: { ar: 'نصائح', fr: 'Conseils', en: 'Tips' },
+    cover: 'hero',
+    slides: [
+      {
+        photo: 'hero',
+        title: { ar: 'متى تزور؟', fr: 'Quand venir ?', en: 'When to come?' },
+        text: {
+          ar: 'من أكتوبر إلى أبريل: نهار معتدل وليالٍ باردة. الصيف حار جدًا على الهضبة.',
+          fr: 'D’octobre à avril : journées douces et nuits fraîches. L’été est très chaud sur le plateau.',
+          en: 'October to April: mild days and cool nights. Summer is very hot on the plateau.',
+        },
+        link: { label: { ar: 'خطط رحلتك', fr: 'Préparer le voyage', en: 'Plan your trip' }, href: '/planner' },
+      },
+      {
+        photo: 'jabbaren',
+        title: { ar: 'مع مرشد دائمًا', fr: 'Toujours avec un guide', en: 'Always with a guide' },
+        text: {
+          ar: 'الهضبة حظيرة وطنية، وزيارتها تكون مع وكالة معتمدة ومرشد محلي.',
+          fr: 'Le plateau est un parc national : on le visite avec une agence agréée et un guide local.',
+          en: 'The plateau is a national park: visit it with a licensed agency and a local guide.',
+        },
+        link: { label: { ar: 'رحلات الوكالات', fr: 'Les circuits', en: 'Agency trips' }, href: '/offers' },
+      },
+      {
+        photo: 'sefar',
+        title: { ar: 'انظر ولا تلمس', fr: 'Regarder sans toucher', en: 'Look, don’t touch' },
+        text: {
+          ar: 'لا تلمس الرسوم ولا تبللها لتصويرها: الماء والزيت يمحوانها. صوّرها كما هي.',
+          fr: 'Ne touchez pas les peintures et ne les mouillez pas pour la photo : l’eau et la peau les effacent.',
+          en: 'Do not touch the paintings or wet them for a photo: water and skin erase them.',
+        },
+      },
+    ],
+  },
+];
