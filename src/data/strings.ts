@@ -6,7 +6,7 @@ export const S = {
     experiences: { ar: 'التجارب', fr: 'Expériences', en: 'Experiences' },
     visit: { ar: 'الزيارة', fr: 'Visiter', en: 'Visit' },
     settings: { ar: 'الإعدادات', fr: 'Réglages', en: 'Settings' },
-    language: { ar: 'اللغة', fr: 'Langue', en: 'Language' },
+    map: { ar: 'الخريطة', fr: 'Carte', en: 'Map' },
   },
   welcome: {
     prompt: 'لتبدأ رحلتك، اختر لغتك\nPour commencer, choisissez votre langue\nTo begin, choose your language',

@@ -8,7 +8,6 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValu
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { BackButton } from '@/components/back-button';
 import { Button, card, Icon, PageHeader, Row, Txt } from '@/components/kit';
 import { useSites } from '@/content';
 import { bearing, compass, distanceKm, DJANET, MAP, SITE_GEO, toMap, type LatLon } from '@/data/geo';
@@ -135,11 +134,8 @@ export default function MapScreen() {
     fix.state === 'looking' ? S.map.locating : fix.state === 'denied' ? S.map.denied : fix.state === 'failed' ? S.map.noFix : meOnMap && !meOnMap.inside ? S.map.outside : null;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ height: 56 }}>
-        <BackButton style={{ position: 'absolute', top: 6 }} />
-      </View>
-      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 4, gap: 14, paddingBottom: 28 }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 28, gap: 14, paddingBottom: 28 }}>
         <PageHeader eyebrow={t(S.map.offlineNote)} title={t(S.map.title)} />
 
         <GestureHandlerRootView

@@ -39,7 +39,6 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
               <Stack.Screen name="site/[id]" />
-              <Stack.Screen name="map" />
               <Stack.Screen name="offers" />
               <Stack.Screen name="timeline" />
               <Stack.Screen name="news" />
