@@ -6,6 +6,7 @@ import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRep
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { card, Icon, PageHeader, Pill, Row, SectionTitle, Txt } from '@/components/kit';
+import { EssentialsGrid } from '@/components/essentials-grid';
 import { Fade } from '@/components/fade';
 import { NewsCard } from '@/components/news-card';
 import { PhotoPill, PhotoSlide } from '@/components/photo-slide';
@@ -83,6 +84,9 @@ export default function Experiences() {
             <NewsCard item={highlight} compact />
           </Pressable>
         ) : null}
+        <SectionTitle>{t(S.essentials.title)}</SectionTitle>
+        <EssentialsGrid />
+
         <PageHeader eyebrow={t(INTRO.eyebrow)} title={t(INTRO.title)} />
         <View style={{ gap: 14, marginTop: 6 }}>
           {INTRO.paragraphs.map((p) => (

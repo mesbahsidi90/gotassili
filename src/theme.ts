@@ -1,5 +1,5 @@
 /**
- * Rouh Tassili look: a dark "desert night on basalt" background, cream text,
+ * GoTassili look: a dark "desert night on basalt" background, cream text,
  * red-ochre accents taken from the rock paintings, and pale sand buttons.
  */
 export const colors = {

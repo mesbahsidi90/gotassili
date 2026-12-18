@@ -19,14 +19,14 @@ small{display:block;margin-top:18px;color:#A99581}
 <h1>جولة مع مرشد · Visite guidée</h1>
 <div class="code" id="code"></div>
 <p>افتح تطبيق «روح التاسيلي»، ثم: الزيارة ← جولة مع مرشد، وأدخل هذا الرمز.</p>
-<p>Ouvrez l’application « Rouh Tassili » : Visite → Visite avec un guide, puis saisissez ce code.</p>
+<p>Ouvrez l’application « GoTassili » : Visite → Visite avec un guide, puis saisissez ce code.</p>
 <a id="open" href="#">افتح في التطبيق · Ouvrir l’app</a>
-<small>روح التاسيلي · Rouh Tassili</small>
+<small>روح التاسيلي · GoTassili</small>
 </main>
 <script>
 var c=(location.pathname.split('/')[2]||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 document.getElementById('code').textContent=c||'—';
-document.getElementById('open').href='rouhtassili://live/'+c;
+document.getElementById('open').href='gotassili://live/'+c;
 </script>
 </body>
 </html>

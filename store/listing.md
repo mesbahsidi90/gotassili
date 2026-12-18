@@ -3,7 +3,7 @@
 كل ما يُطلب عند نشر التطبيق في Google Play وApp Store، جاهز للنسخ.
 
 - **رابط سياسة الخصوصية:** https://rouh-tassili.web.app/privacy.html
-- **معرّف التطبيق (Android وiOS):** `com.rouhtassili.app`. لا يمكن تغييره بعد أول نشر.
+- **معرّف التطبيق (Android وiOS):** `com.gotassili.app`. لا يمكن تغييره بعد أول نشر.
 - **الفئة:** السفر والمحلية (Travel & Local / Travel).
 - **التقييم العمري:** للجميع (Everyone / 4+). لا عنف ولا محتوى للكبار ولا شراء داخل التطبيق ولا محادثات بين المستخدمين.
 - **السعر:** مجاني، بلا إعلانات.
@@ -51,7 +51,7 @@
 
 ## Français
 
-**Nom :** Rouh Tassili
+**Nom :** GoTassili
 
 **Description courte (80 caractères max) :**
 Le Tassili n'Ajjer et Djanet : visites 360°, art rupestre, carte hors ligne
@@ -86,7 +86,7 @@ tassili,djanet,sahara,algérie,art rupestre,désert,visite 360,carte,illizi,voya
 
 ## English
 
-**Name:** Rouh Tassili
+**Name:** GoTassili
 
 **Short description (80 characters max):**
 Tassili n'Ajjer & Djanet guide: 360° tours, rock art and an offline map

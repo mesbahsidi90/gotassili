@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Rouh Tassili. Deploy with: firebase deploy --only firestore:rules
+// GoTassili. Deploy with: firebase deploy --only firestore:rules
 //
 // - admins/{email}: who may use the dashboard (Google sign-in, verified email).
 // - sites, agencies, offers, news, hotels, stories: the app reads published/active documents without signing in;

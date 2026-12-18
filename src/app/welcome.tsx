@@ -32,11 +32,12 @@ function ChooseLanguage({ onChosen }: { onChosen: () => void }) {
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(22,16,13,.55)' }]} />
       <SafeAreaView style={{ flex: 1, padding: 24, justifyContent: 'space-between' }}>
         <View />
-        <View style={{ alignItems: 'center', gap: 4 }}>
-          <Text style={[styles.center, { fontFamily: fonts.displayLight, fontSize: 30, lineHeight: 44, color: colors.text, opacity: 0.85 }]}>روح</Text>
-          <Text style={[styles.center, { fontFamily: fonts.display, fontSize: 62, lineHeight: 84, color: colors.text }]}>التاسيلي</Text>
-          <Text style={[styles.center, { fontFamily: fonts.displayMedium, fontSize: 15, letterSpacing: 6, color: colors.sandBtn }]}>ROUH TASSILI</Text>
-        </View>
+        <Image
+          source={require('@/assets/images/logo-on-dark.png')}
+          accessibilityLabel="روح التاسيلي · GoTassili"
+          contentFit="contain"
+          style={{ width: '100%', aspectRatio: 1000 / 490 }}
+        />
         <View style={{ gap: 18 }}>
           <Text style={[styles.center, { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 26, color: colors.text }]}>{S.welcome.prompt}</Text>
           <View style={{ flexDirection: 'row', gap: 12 }}>

@@ -5,12 +5,12 @@
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "rouhtassili",
+    "scheme": "gotassili",
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/images/icon.png",
       "requireFullScreen": true,
-      "bundleIdentifier": "com.rouhtassili.app",
+      "bundleIdentifier": "com.gotassili.app",
       "supportsTablet": true,
       "config": {
         "usesNonExemptEncryption": false
@@ -24,7 +24,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.rouhtassili.app",
+      "package": "com.gotassili.app",
       "blockedPermissions": [
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.RECORD_AUDIO"
@@ -54,7 +54,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Rouh Tassili uses your position only on the offline map, to show where you are and how far the sites are. It is not sent anywhere.",
+          "locationWhenInUsePermission": "GoTassili uses your position only on the offline map, to show where you are and how far the sites are. It is not sent anywhere.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "motionUsagePermission": false,
@@ -67,6 +67,6 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Rouh Tassili: a visitor's guide to the Tassili n'Ajjer and Djanet, with 360° tours, rock-art history, an offline map and local agencies."
+    "description": "GoTassili: a visitor's guide to the Tassili n'Ajjer and Djanet, with 360° tours, rock-art history, an offline map and local agencies."
   }
 }

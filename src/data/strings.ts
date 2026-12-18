@@ -133,6 +133,11 @@ export const S = {
     open: { ar: 'عصور الفن الصخري', fr: 'Les époques de l’art rupestre', en: 'The eras of rock art' },
     openHint: { ar: 'من الجاموس العتيق إلى الجمل', fr: 'Du buffle antique au dromadaire', en: 'From the ancient buffalo to the camel' },
   },
+  essentials: {
+    title: { ar: 'الأساسيات', fr: 'L’essentiel', en: 'Essentials' },
+    eyebrow: { ar: 'قبل أن تسافر', fr: 'Avant de partir', en: 'Before you go' },
+    more: { ar: 'اعرف أكثر', fr: 'En savoir plus', en: 'Learn more' },
+  },
   news: {
     eyebrow: { ar: 'جانت والتاسيلي', fr: 'Djanet et le Tassili', en: 'Djanet and the Tassili' },
     title: { ar: 'ما الجديد', fr: 'Actualités', en: 'News' },
@@ -212,8 +217,8 @@ export const S = {
     },
     whatsappText: {
       ar: 'السلام عليكم، أرسلت لكم طلب حجز من تطبيق روح التاسيلي',
-      fr: 'Bonjour, je vous ai envoyé une demande de réservation depuis l’application Rouh Tassili',
-      en: 'Hello, I sent you a booking request from the Rouh Tassili app',
+      fr: 'Bonjour, je vous ai envoyé une demande de réservation depuis l’application GoTassili',
+      en: 'Hello, I sent you a booking request from the GoTassili app',
     },
     anyTrip: { ar: 'رحلة حسب الطلب', fr: 'Voyage sur mesure', en: 'Tailor-made trip' },
   },
@@ -222,8 +227,8 @@ export const S = {
     title: { ar: 'رحلات الوكالات', fr: 'Circuits des agences', en: 'Agency tours' },
     intro: {
       ar: 'باقات تعرضها وكالات سياحية. الحجز والدفع يكونان مباشرة مع الوكالة، و«روح التاسيلي» لا يأخذ أي عمولة.',
-      fr: 'Des circuits proposés par des agences. La réservation et le paiement se font directement avec l’agence ; Rouh Tassili ne prend aucune commission.',
-      en: 'Tours offered by agencies. Booking and payment are made directly with the agency; Rouh Tassili takes no commission.',
+      fr: 'Des circuits proposés par des agences. La réservation et le paiement se font directement avec l’agence ; GoTassili ne prend aucune commission.',
+      en: 'Tours offered by agencies. Booking and payment are made directly with the agency; GoTassili takes no commission.',
     },
     empty: { ar: 'لا توجد باقات معروضة حاليًا.', fr: 'Aucun circuit proposé pour le moment.', en: 'No tours offered for now.' },
     days: { ar: 'أيام', fr: 'jours', en: 'days' },
@@ -283,7 +288,7 @@ export const S = {
     resetStamps: { ar: 'مسح أختام الجواز', fr: 'Effacer les tampons', en: 'Clear the stamps' },
     resetConfirm: { ar: 'اضغط مرة أخرى للتأكيد', fr: 'Touchez encore pour confirmer', en: 'Tap again to confirm' },
     resetDone: { ar: 'مُسحت الأختام', fr: 'Tampons effacés', en: 'Stamps cleared' },
-    about: { ar: 'عن روح التاسيلي', fr: 'À propos de Rouh Tassili', en: 'About Rouh Tassili' },
+    about: { ar: 'عن روح التاسيلي', fr: 'À propos de GoTassili', en: 'About GoTassili' },
     aboutText: {
       ar: 'تطبيق غير ربحي للتعريف بتاسيلي ناجر والمساهمة في حماية تراثها. المحتوى قيد المراجعة مع مرشدين ورواة من جانت.',
       fr: 'Application à but non lucratif pour faire connaître le Tassili n’Ajjer et aider à protéger son patrimoine. Le contenu est en cours de relecture avec des guides et des conteurs de Djanet.',

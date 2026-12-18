@@ -91,11 +91,9 @@ if (process.argv[3]) {
   </g>
   <path d="${GROUND}" fill="#16100D" transform="translate(0 -140) scale(1 0.62)"/>
   <rect y="470" width="1024" height="30" fill="#16100D"/>
-  <text x="60" y="150" font-family="Segoe UI, Arial" font-weight="700" font-size="64" fill="#F5EBDD">Rouh Tassili</text>
-  <text x="62" y="200" font-family="Segoe UI, Arial" font-size="28" fill="#E9CDAB">Tassili n'Ajjer · Djanet</text>
-  <text x="62" y="240" font-family="Segoe UI, Arial" font-size="22" fill="#DCCFBE">360° tours · rock art · offline map</text>
-  <text x="62" y="300" font-family="Segoe UI, Arial" font-weight="700" font-size="44" fill="#E9CDAB">روح التاسيلي</text>
 </svg>`);
-  await sharp(fg).png().toFile(process.argv[3]);
+  // the calligraphic logo (scripts/make-logo.mjs) on the left, over the sky
+  const logo = await sharp('assets/images/logo-on-dark.png').resize(440).toBuffer();
+  await sharp(fg).composite([{ input: logo, left: 34, top: 40 }]).png().toFile(process.argv[3]);
   console.log('feature');
 }

@@ -218,7 +218,7 @@ export const getSite = (id: string | undefined) => SITES.find((s) => s.id === id
 
 /** Opening text of the Experiences tab. */
 export const INTRO = {
-  eyebrow: { ar: 'روح التاسيلي', fr: 'Rouh Tassili', en: 'Rouh Tassili' },
+  eyebrow: { ar: 'روح التاسيلي', fr: 'GoTassili', en: 'GoTassili' },
   title: { ar: 'رحلة عبر الزمن', fr: 'Voyage à travers le temps', en: 'A journey through time' },
   paragraphs: [
     {
