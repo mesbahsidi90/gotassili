@@ -10,7 +10,7 @@ import { buildVrHtml, type VrMessage, type VrOptions } from './vr-html';
 const WebViewView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
 
 export type VrHandle = { guide: (index: number) => void; recenter: () => void };
-export type VrProps = Omit<VrOptions, 'image' | 'bridge'> & { siteId: string; image: number; onMessage: (m: VrMessage) => void };
+export type VrProps = Omit<VrOptions, 'image' | 'bridge'> & { siteId: string; image?: number; onMessage: (m: VrMessage) => void };
 
 /** Phone-headset 360 view (see vr-html.ts) in a WebView, photo passed inline so it works offline. */
 export const VrView = forwardRef<VrHandle, VrProps>(function VrView({ siteId, image, onMessage, ...opts }, ref) {

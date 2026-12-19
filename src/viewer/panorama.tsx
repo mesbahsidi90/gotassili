@@ -12,7 +12,7 @@ const WebViewView = WebView as unknown as ComponentType<WebViewProps & { ref?: R
 
 export type PanoramaHandle = { turn: (degrees: number) => void; mark: (index: number) => void; pick: (on: boolean) => void };
 
-type Props = { siteId: string; image: number; hotspots: Hotspot[]; onMessage: (m: ViewerMessage) => void };
+type Props = { siteId: string; image?: number; hotspots: Hotspot[]; onMessage: (m: ViewerMessage) => void };
 
 /**
  * 360° viewer for Android/iOS: Pannellum inside a WebView, image passed inline (works offline).

@@ -8,7 +8,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 
 export const PANOS_HOST = 'https://rouh-tassili.web.app';
 
-type Manifest = { panos: Record<string, { path: string; bytes: number }> };
+type Manifest = { panos: Record<string, { path: string; bytes: number; thumb?: string }> };
 
 let manifest: Promise<Manifest | null> | null = null;
 
@@ -33,6 +33,12 @@ export function loadManifest(): Promise<Manifest | null> {
 }
 
 const dir = () => new Directory(Paths.document, 'panos');
+
+/** Address of a scene's small thumbnail (for the tour's strip), or null when offline or not published. */
+export async function thumbUrl(id: string): Promise<string | null> {
+  const thumb = (await loadManifest())?.panos[id]?.thumb;
+  return thumb ? `${PANOS_HOST}/${thumb}` : null;
+}
 
 /** Photos of this site already on the phone (normally zero or one). */
 function cachedFiles(siteId: string): File[] {

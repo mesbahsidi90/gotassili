@@ -9,12 +9,12 @@ import { buildViewerHtml, type ViewerMessage } from './viewer-html';
 
 export type PanoramaHandle = { turn: (degrees: number) => void; mark: (index: number) => void; pick: (on: boolean) => void };
 
-type Props = { siteId: string; image: number; hotspots: Hotspot[]; onMessage: (m: ViewerMessage) => void };
+type Props = { siteId: string; image?: number; hotspots: Hotspot[]; onMessage: (m: ViewerMessage) => void };
 
 /** Web preview of the 360° viewer: same Pannellum page in an iframe (react-native-webview has no web support). */
 export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ siteId, image, hotspots, onMessage }, ref) {
   const frame = useRef<HTMLIFrameElement | null>(null);
-  const src = usePanoSrc(siteId, image, () => {});
+  const src = usePanoSrc(siteId, image, (message) => onMessage({ type: 'error', message }));
   const html = useMemo(() => (src ? buildViewerHtml(src, hotspots, 'web') : null), [src, hotspots]);
 
   useEffect(() => {

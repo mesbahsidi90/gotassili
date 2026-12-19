@@ -13,6 +13,7 @@ import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { track } from '@/stats';
 import { colors, fonts } from '@/theme';
+import { tourScenes } from '@/data/scenes';
 import { cachedPano, syncPano } from '@/viewer/remote-panos';
 
 type Plan = { sites: string[]; days: number; checked: string[] };
@@ -160,9 +161,11 @@ function Stepper({ label, onPress, disabled, a11y }: { label: string; onPress: (
 }
 
 /** Downloads the 360 photos of the chosen sites now, while there is network. */
-function OfflineTours({ ids }: { ids: string[] }) {
+function OfflineTours({ ids: siteIds }: { ids: string[] }) {
   const { t, start } = useI18n();
   const { sites } = useContent();
+  // every scene of the chosen sites, not only their first photo
+  const ids = sites.filter((s) => siteIds.includes(s.id)).flatMap((s) => tourScenes(s).map((sc) => sc.id));
   const [fetched, setFetched] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState<{ n: number; of: number } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -196,7 +199,10 @@ function OfflineTours({ ids }: { ids: string[] }) {
         {t(S.planner.offlineHint)}
       </Txt>
       <Txt variant="small">
-        {ids.map((id) => `${ready.has(id) ? '✓' : '○'} ${t(sites.find((s) => s.id === id)?.name ?? { ar: id, fr: id, en: id })}`).join('   ')}
+        {sites
+          .filter((s) => siteIds.includes(s.id))
+          .map((s) => `${tourScenes(s).every((sc) => ready.has(sc.id)) ? '✓' : '○'} ${t(s.name)}`)
+          .join('   ')}
       </Txt>
       {busy ? (
         <Row style={{ gap: 10, alignItems: 'center' }}>

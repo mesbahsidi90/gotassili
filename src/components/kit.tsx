@@ -93,6 +93,7 @@ const ICONS: Record<string, { d: string; circles?: [number, number, number][] }>
   back: { d: 'M9 6l6 6-6 6' },
   forward: { d: 'M15 6l-6 6 6 6' },
   close: { d: 'M6 6l12 12M18 6L6 18' },
+  share: { d: 'M8.6 10.7l6.8-3.9M8.6 13.3l6.8 3.9', circles: [[18, 5.5, 2.5], [6, 12, 2.5], [18, 18.5, 2.5]] },
   headphones: { d: 'M4 15v-3a8 8 0 0116 0v3M4 15h3v5H5a1 1 0 01-1-1zM20 15h-3v5h2a1 1 0 001-1z' },
   shield: { d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
   plane: { d: 'M10.5 13.5L21 3M21 3l-6.5 18-4-7.5L3 9.5z' },

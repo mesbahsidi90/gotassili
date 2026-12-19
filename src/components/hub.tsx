@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Icon, Row, Txt } from '@/components/kit';
 import { TabIcon, type TabIconName } from '@/components/tab-icons';
@@ -88,5 +88,48 @@ export function Segments<T extends string>({ value, options, onChange }: { value
         );
       })}
     </View>
+  );
+}
+
+/** A row of filter chips that scrolls sideways; one is chosen at a time. */
+export function Chips<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <SideScroll gap={8}>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <Pressable
+            key={o.id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(o.id)}
+            style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: on ? colors.ochre : colors.line, backgroundColor: on ? 'rgba(224,138,87,.16)' : 'transparent', opacity: pressed ? 0.75 : 1 })}>
+            <Txt variant="small" color={on ? colors.ochre : colors.textSoft} style={{ fontFamily: fonts.bodySemi }}>
+              {o.label}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </SideScroll>
+  );
+}
+
+/**
+ * A sideways list that starts at its first item in either reading direction: in Arabic the items
+ * run from the right, so the list opens scrolled to its right end.
+ */
+export function SideScroll({ gap, children }: { gap: number; children: ReactNode }) {
+  const { row, rtl } = useI18n();
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  return (
+    <ScrollView
+      ref={ref}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      onContentSizeChange={() => rtl && ref.current?.scrollToEnd({ animated: false })}
+      style={{ flexGrow: 0, flexShrink: 0 }}
+      contentContainerStyle={[row, { gap, alignItems: 'flex-start' }]}>
+      {children}
+    </ScrollView>
   );
 }

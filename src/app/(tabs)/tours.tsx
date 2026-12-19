@@ -3,15 +3,17 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { HubHeader, NextCard, Segments } from '@/components/hub';
+import { Chips, HubHeader, NextCard, Segments } from '@/components/hub';
 import { Icon, Row, Txt } from '@/components/kit';
 import { PassportCard } from '@/components/passport-card';
 import { PhotoPill, PhotoSlide } from '@/components/photo-slide';
 import { SiteMap } from '@/components/site-map';
 import { useContent } from '@/content';
 import { PHOTOS, type PhotoKey } from '@/data/photos';
+import { tourScenes } from '@/data/scenes';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
+import { useFavorites } from '@/favorites';
 import { usePassport } from '@/passport';
 import { colors } from '@/theme';
 
@@ -20,7 +22,12 @@ export default function Tours() {
   const { t, rtl, start } = useI18n();
   const { sites } = useContent();
   const { stamps } = usePassport();
+  const { favorites } = useFavorites();
   const [view, setView] = useState<'list' | 'map'>('list');
+  const [filter, setFilter] = useState('all');
+  // one chip per kind of site (rock art, dunes…), as the sites' tags say
+  const kinds = [...new Map(sites.map((s) => [s.tag.ar, s.tag])).values()];
+  const shown = sites.filter((s) => (filter === 'all' ? true : filter === 'fav' ? favorites.includes(s.id) : s.tag.ar === filter));
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 20, gap: 16, paddingBottom: 32 }}>
@@ -39,7 +46,18 @@ export default function Tours() {
           <SiteMap />
         ) : (
           <View style={{ gap: 14 }}>
-            {sites.map((s) => {
+            <Chips
+              value={filter}
+              onChange={setFilter}
+              options={[{ id: 'all', label: t(S.hub.tours.all) }, { id: 'fav', label: t(S.hub.tours.favorites) }, ...kinds.map((k) => ({ id: k.ar, label: t(k) }))]}
+            />
+            {filter === 'fav' && shown.length === 0 ? (
+              <Txt variant="small" color={colors.muted}>
+                {t(S.hub.tours.noFavorites)}
+              </Txt>
+            ) : null}
+            {shown.map((s) => {
+              const n = tourScenes(s).length;
               const photo = PHOTOS[s.id as PhotoKey];
               return (
                 <PhotoSlide
@@ -51,7 +69,8 @@ export default function Tours() {
                   onPress={() => router.push({ pathname: '/site/[id]', params: { id: s.id } })}
                   tags={
                     <>
-                      <PhotoPill label={'⁦360°⁩'} tone="ochre" />
+                      <PhotoPill label={`⁦360°⁩ · ${n}`} tone="ochre" />
+                      {favorites.includes(s.id) ? <PhotoPill label="♥" tone="ochre" /> : null}
                       <PhotoPill label={t(s.tag)} />
                       {stamps[s.id] ? <PhotoPill label={t(S.experiences.visited)} tone="green" /> : null}
                     </>

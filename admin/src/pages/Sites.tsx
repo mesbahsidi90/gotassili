@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { PANOS_HOST } from '../firebase';
-import { APP_SITE_IDS, emptyL, importBundledSites, save, useCollection, type Hotspot, type SiteDoc, type WithId } from '../model';
+import { SITES } from '@/data/sites';
+
+import { APP_SITE_IDS, emptyL, importBundledSites, save, useCollection, type Hotspot, type L, type SceneDoc, type SiteDoc, type WithId } from '../model';
 import { Check, Drawer, errorText, isFilled, LField, NumberField, toast } from '../ui';
 
 type Manifest = { updated: string; panos: Record<string, { path: string; bytes: number }> };
@@ -111,9 +113,37 @@ export function SitesPage(_: { me: string }) {
   );
 }
 
+const L0 = (l?: L): L => ({ ar: l?.ar ?? '', fr: l?.fr ?? '', en: l?.en ?? '' });
+
+/** Firestore refuses undefined values: keep only the optional fields that are filled in. */
+function cleanSite(d: SiteDoc): SiteDoc {
+  const { sceneName, era, scenes, ...rest } = d;
+  return {
+    ...rest,
+    ...(sceneName && isFilled(sceneName) ? { sceneName } : {}),
+    ...(era && isFilled(era) ? { era } : {}),
+    scenes: (scenes ?? []).map((sc) => ({ id: sc.id, name: sc.name, hotspots: sc.hotspots })),
+  };
+}
+
 function SiteEditor({ site, onClose }: { site: WithId<SiteDoc>; onClose: () => void }) {
   const { id, updatedAt: _u, ...initial } = site;
-  const [d, setD] = useState<SiteDoc>(initial);
+  // a site saved before scenes existed starts from the app's own scenes
+  const bundled = SITES.find((x) => x.id === id);
+  const [d, setD] = useState<SiteDoc>(() => ({
+    ...initial,
+    sceneName: L0(initial.sceneName ?? bundled?.sceneName),
+    era: L0(initial.era ?? bundled?.era),
+    scenes: (initial.scenes ?? bundled?.scenes ?? []).map((sc) => ({ id: sc.id, name: L0(sc.name), hotspots: sc.hotspots ?? [] })),
+  }));
+  const photos = usePublishedPanos();
+  const scenes = d.scenes ?? [];
+  const setScene = (i: number, sc: SceneDoc) => set('scenes', scenes.map((x, j) => (j === i ? sc : x)));
+  const nextSceneId = () => {
+    let n = 2;
+    while (scenes.some((sc) => sc.id === `${id}-${n}`)) n++;
+    return `${id}-${n}`;
+  };
   const [saving, setSaving] = useState(false);
   const set = <K extends keyof SiteDoc>(k: K, v: SiteDoc[K]) => setD((p) => ({ ...p, [k]: v }));
   const setSpot = (i: number, h: Hotspot) => set('hotspots', d.hotspots.map((x, j) => (j === i ? h : x)));
@@ -123,12 +153,14 @@ function SiteEditor({ site, onClose }: { site: WithId<SiteDoc>; onClose: () => v
     !isFilled(d.description) && 'الوصف ناقص بإحدى اللغتين',
     d.hotspots.some((h) => !isFilled(h.title)) && 'عنوان نقطة معلومات ناقص',
     d.hotspots.some((h) => Math.abs(h.yaw) > 180 || Math.abs(h.pitch) > 90) && 'زاوية خارج المجال',
+    scenes.some((sc) => !sc.name.ar.trim()) && 'اسم مشهد ناقص بالعربية',
+    scenes.some((sc) => sc.hotspots.some((h) => !isFilled(h.title))) && 'عنوان نقطة معلومات في أحد المشاهد ناقص',
   ].filter(Boolean) as string[];
 
   const submit = async () => {
     setSaving(true);
     try {
-      await save('sites', id, d);
+      await save('sites', id, cleanSite(d));
       toast('حُفظ الموقع');
       onClose();
     } catch (e) {
@@ -163,9 +195,24 @@ function SiteEditor({ site, onClose }: { site: WithId<SiteDoc>; onClose: () => v
       <LField label="الوصف" value={d.description} onChange={(v) => set('description', v)} multiline />
       <LField label="المدة من جانت" value={d.durationFromDjanet} onChange={(v) => set('durationFromDjanet', v)} />
       <LField label="الصعوبة" value={d.difficulty} onChange={(v) => set('difficulty', v)} />
+      <LField label="الحقبة (تظهر في صفحة الموقع، مثل: الرؤوس المستديرة)" value={d.era ?? emptyL()} onChange={(v) => set('era', v)} />
+
+      <div className="section-title">مشاهد الجولة ({scenes.length + 1})</div>
+      <p className="small muted" style={{ margin: 0 }}>
+        يظهر كل مشهد صورة مصغّرة في شريط أسفل الجولة. صورة كل مشهد ملف باسم رمزه في <code dir="ltr">hosting/panos/</code> (مثل <code dir="ltr">{id}-2.jpg</code>)، يُنشر بالأمر <code dir="ltr">npm run panos:publish</code>.
+      </p>
+      <div className="scene-card stack">
+        <div className="row">
+          <ScenePhoto url={photos?.[id]} />
+          <div className="stack" style={{ flex: 1, minWidth: 0 }}>
+            <strong>المشهد 1 · <code dir="ltr">{id}</code></strong>
+            <LField label="اسم المشهد (افتراضيًا: المدخل)" value={d.sceneName ?? emptyL()} onChange={(v) => set('sceneName', v)} />
+          </div>
+        </div>
+      </div>
 
       <div className="row">
-        <div className="section-title">نقاط المعلومات في جولة 360</div>
+        <div className="section-title">نقاط المعلومات في المشهد 1</div>
         <span className="spacer" />
         <button
           className="btn"
@@ -190,6 +237,77 @@ function SiteEditor({ site, onClose }: { site: WithId<SiteDoc>; onClose: () => v
           <LField label="النص" value={h.text} onChange={(v) => setSpot(i, { ...h, text: v })} multiline />
         </div>
       ))}
+
+      {scenes.map((sc, i) => (
+        <div className="scene-card stack" key={sc.id}>
+          <div className="row">
+            <ScenePhoto url={photos?.[sc.id]} missing={photos !== null && !photos[sc.id]} />
+            <div className="stack" style={{ flex: 1, minWidth: 0 }}>
+              <div className="row">
+                <strong>المشهد {i + 2} · <code dir="ltr">{sc.id}</code></strong>
+                <span className="spacer" />
+                <button className="btn ghost" disabled={i === 0} onClick={() => set('scenes', move(scenes, i, -1))} aria-label="تقديم المشهد">↑</button>
+                <button className="btn ghost" disabled={i === scenes.length - 1} onClick={() => set('scenes', move(scenes, i, 1))} aria-label="تأخير المشهد">↓</button>
+                <button className="btn danger" onClick={() => set('scenes', scenes.filter((_, j) => j !== i))}>حذف</button>
+              </div>
+              <LField label="اسم المشهد" value={sc.name} onChange={(v) => setScene(i, { ...sc, name: v })} />
+            </div>
+          </div>
+          <div className="row">
+            <span className="small" style={{ fontWeight: 600 }}>نقاط المعلومات ({sc.hotspots.length})</span>
+            <span className="spacer" />
+            <button className="btn" onClick={() => setScene(i, { ...sc, hotspots: [...sc.hotspots, { yaw: 0, pitch: 0, title: emptyL(), text: emptyL() }] })}>+ نقطة</button>
+          </div>
+          {sc.hotspots.map((h, k) => {
+            const setH = (nh: Hotspot) => setScene(i, { ...sc, hotspots: sc.hotspots.map((x, j) => (j === k ? nh : x)) });
+            return (
+              <div className="hotspot stack" key={k}>
+                <div className="row">
+                  <strong>النقطة {k + 1}</strong>
+                  <span className="spacer" />
+                  <div style={{ width: 110 }}><NumberField label="yaw" value={h.yaw} min={-180} max={180} onChange={(v) => setH({ ...h, yaw: v ?? 0 })} /></div>
+                  <div style={{ width: 110 }}><NumberField label="pitch" value={h.pitch} min={-90} max={90} onChange={(v) => setH({ ...h, pitch: v ?? 0 })} /></div>
+                  <button className="btn danger" style={{ alignSelf: 'end' }} onClick={() => setScene(i, { ...sc, hotspots: sc.hotspots.filter((_, j) => j !== k) })}>حذف</button>
+                </div>
+                <LField label="العنوان" value={h.title} onChange={(v) => setH({ ...h, title: v })} />
+                <LField label="النص" value={h.text} onChange={(v) => setH({ ...h, text: v })} multiline />
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {scenes.length < 11 && (
+        <button className="btn" onClick={() => set('scenes', [...scenes, { id: nextSceneId(), name: emptyL(), hotspots: [] }])}>+ مشهد</button>
+      )}
     </Drawer>
+  );
+}
+
+function move<T>(list: T[], i: number, by: number): T[] {
+  const next = [...list];
+  const [it] = next.splice(i, 1);
+  next.splice(i + by, 0, it);
+  return next;
+}
+
+/** Thumbnails of the published 360 photos, by scene id (null while loading or unreachable). */
+function usePublishedPanos() {
+  const [photos, setPhotos] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    fetch(`${PANOS_HOST}/panos/manifest.json`, { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((m: { panos: Record<string, { path: string; thumb?: string }> }) =>
+        setPhotos(Object.fromEntries(Object.entries(m.panos).map(([k, v]) => [k, `${PANOS_HOST}/${v.thumb ?? v.path}`]))),
+      )
+      .catch(() => setPhotos(null));
+  }, []);
+  return photos;
+}
+
+function ScenePhoto({ url, missing }: { url?: string; missing?: boolean }) {
+  return (
+    <div className="scene-photo">
+      {url ? <img src={url} alt="" /> : <span className="small">{missing ? 'لم تُنشر صورته بعد' : '…'}</span>}
+    </div>
   );
 }

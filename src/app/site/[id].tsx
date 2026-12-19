@@ -3,13 +3,17 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { BackButton } from '@/components/back-button';
 import { NextCard } from '@/components/hub';
 import { Button, card, Icon, Pill, Row, Txt } from '@/components/kit';
 import { useSite } from '@/content';
+import { PHOTOS, type PhotoKey } from '@/data/photos';
+import { tourScenes } from '@/data/scenes';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
+import { useFavorites } from '@/favorites';
 import { usePassport } from '@/passport';
 import { track } from '@/stats';
 import { colors } from '@/theme';
@@ -20,6 +24,7 @@ export default function SiteScreen() {
   const insets = useSafeAreaInsets();
   const { t, start } = useI18n();
   const { stamps } = usePassport();
+  const { isFavorite, toggle } = useFavorites();
 
   useEffect(() => {
     if (site) track(`site_${site.id}`);
@@ -43,20 +48,65 @@ export default function SiteScreen() {
     { k: S.site.guide, v: S.site.guideValue },
     { k: S.site.duration, v: site.durationFromDjanet },
     { k: S.site.difficulty, v: site.difficulty },
+    ...(site.era ? [{ k: S.site.era, v: site.era }] : []),
   ];
+  const n = tourScenes(site).length;
+  const scenesLabel = t(n === 1 ? S.site.scenes1 : n === 2 ? S.site.scenes2 : S.site.scenesN).replace('{n}', String(n));
+  const liked = isFavorite(site.id);
+  const enter = () => router.push({ pathname: '/tour/[id]', params: { id: site.id } });
+  const photo = PHOTOS[site.id as PhotoKey];
+  const hashtag = (l: Parameters<typeof t>[0]) => `#${t(l).replace(/[\s·()،,]+/g, '_').replace(/^_|_$/g, '')}`;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
-      <View style={{ height: 320 }}>
-        <Image source={site.pano} contentFit="cover" contentPosition="center" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+      <View style={{ height: 360 }}>
+        <Image source={photo?.src ?? site.pano} contentFit="cover" contentPosition="center" transition={250} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(22,16,13,.28)' }} />
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, backgroundColor: 'rgba(22,16,13,.45)' }} />
         <BackButton style={{ position: 'absolute', top: insets.top + 10 }} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t(liked ? S.tour.unfavorite : S.tour.favorite)}
+          onPress={() => toggle(site.id)}
+          hitSlop={6}
+          style={({ pressed }) => ({ position: 'absolute', top: insets.top + 10, end: 16, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: liked ? colors.ochre : 'rgba(17,12,10,.6)', opacity: pressed ? 0.75 : 1 })}>
+          <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill={liked ? colors.ink : 'none'} stroke={liked ? colors.ink : '#fff'} strokeWidth={1.8} strokeLinejoin="round" />
+          </Svg>
+        </Pressable>
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }} pointerEvents="box-none">
+          <Pressable
+            accessibilityRole="button"
+            onPress={enter}
+            style={({ pressed }) => ({ backgroundColor: colors.sandBtn, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 12, opacity: pressed ? 0.85 : 1, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, elevation: 6 })}>
+            <Row style={{ alignItems: 'center', gap: 8 }}>
+              <Icon name="globe" size={20} color={colors.ink} />
+              <Txt variant="button" color={colors.ink}>
+                {t(S.site.enterTour)}
+              </Txt>
+            </Row>
+          </Pressable>
+        </View>
+        <Row style={{ position: 'absolute', bottom: 12, start: 16, end: 16, gap: 8, alignItems: 'center' }}>
+          <View style={{ backgroundColor: 'rgba(17,12,10,.7)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+            <Txt variant="tiny" color="#fff">
+              {'⁦360°⁩'} · {scenesLabel}
+            </Txt>
+          </View>
+          {photo?.author ? (
+            <Txt variant="tiny" color="rgba(255,255,255,.7)" style={{ marginStart: 'auto', fontSize: 9, writingDirection: 'ltr' }}>
+              © {photo.author}
+            </Txt>
+          ) : null}
+        </Row>
       </View>
 
       <View style={{ padding: 22, gap: 18 }}>
         <View style={[{ gap: 2 }, start]}>
           <Row style={{ gap: 6, flexWrap: 'wrap' }}>
-            <Pill label={t(site.tag)} />
+            <Pill label={hashtag(site.tag)} />
+            {site.era ? <Pill tone="plain" label={hashtag(site.era)} /> : null}
+            <Pill tone="plain" label={hashtag(S.tabs.tours)} />
             {stamps[site.id] ? <Pill label={t(S.experiences.visited)} tone="green" /> : null}
           </Row>
           <Txt variant="hero" style={{ marginTop: 6 }}>
@@ -68,7 +118,7 @@ export default function SiteScreen() {
 
         <Txt variant="body">{t(site.description)}</Txt>
 
-        <Button label={t(S.site.enterTour)} icon="globe" onPress={() => router.push({ pathname: '/tour/[id]', params: { id: site.id } })} />
+        <Button label={t(S.site.enterTour)} icon="globe" onPress={enter} />
 
         <Row style={[card, { gap: 14, alignItems: 'center' }]}>
           <Icon name="headphones" size={26} color={colors.muted} strokeWidth={1.5} />

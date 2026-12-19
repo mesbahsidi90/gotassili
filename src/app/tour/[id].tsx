@@ -1,18 +1,24 @@
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Pressable, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { SideScroll } from '@/components/hub';
 import { Icon, Row, Txt } from '@/components/kit';
 import { useSite, useSites } from '@/content';
+import { PHOTOS, type PhotoKey } from '@/data/photos';
+import { tourScenes, type TourScene } from '@/data/scenes';
 import { SITES, type Site } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
+import { useFavorites } from '@/favorites';
 import { usePassport } from '@/passport';
 import { track } from '@/stats';
 import { colors } from '@/theme';
 import { Panorama, type PanoramaHandle } from '@/viewer/panorama';
+import { PANOS_HOST, thumbUrl } from '@/viewer/remote-panos';
 import type { ViewerMessage } from '@/viewer/viewer-html';
 
 export default function Tour() {
@@ -23,8 +29,13 @@ export default function Tour() {
 }
 
 function TourView({ site }: { site: Site }) {
-  const { t } = useI18n();
+  const { t, row } = useI18n();
   const { addStamp } = usePassport();
+  const { isFavorite, toggle } = useFavorites();
+  const scenes = tourScenes(site);
+  const [sceneIdx, setSceneIdx] = useState(0);
+  const scene = scenes[sceneIdx] ?? scenes[0];
+  const sceneId = scene.id;
   const pano = useRef<PanoramaHandle>(null);
   const [hot, setHot] = useState(-1);
   const [yaw, setYaw] = useState(0);
@@ -37,15 +48,16 @@ function TourView({ site }: { site: Site }) {
     track(`tour_${site.id}`);
   }, [site.id, addStamp]);
 
-  const onMessage = useCallback((m: ViewerMessage) => {
+  // the React Compiler memoizes this itself
+  const onMessage = (m: ViewerMessage) => {
     if (m.type === 'hotspot') setHot(m.index);
     else if (m.type === 'yaw') setYaw(m.yaw);
     else if (m.type === 'pick') {
       setPicked({ yaw: m.yaw, pitch: m.pitch });
       // Printed in the Expo terminal on the computer too, ready to paste into sites.ts.
-      console.log(`[${site.id}] { yaw: ${m.yaw}, pitch: ${m.pitch}, title: { ar: '', fr: '', en: '' }, text: { ar: '', fr: '', en: '' } },`);
+      console.log(`[${sceneId}] { yaw: ${m.yaw}, pitch: ${m.pitch}, title: { ar: '', fr: '', en: '' }, text: { ar: '', fr: '', en: '' } },`);
     } else if (m.type === 'error') setFailed(true);
-  }, [site.id]);
+  };
 
   const togglePlacing = () => {
     const on = !placing;
@@ -58,7 +70,21 @@ function TourView({ site }: { site: Site }) {
   const sites = useSites();
   const idx = sites.findIndex((s) => s.id === site.id);
   const next = sites[(idx + 1) % sites.length] ?? site;
-  const spot = site.hotspots[hot];
+  const spot = scene.hotspots[hot];
+  const liked = isFavorite(site.id);
+
+  const openScene = (i: number) => {
+    if (i === sceneIdx) return;
+    setSceneIdx(i);
+    setHot(-1);
+    setFailed(false);
+    setPicked(null);
+  };
+  const share = () => {
+    const text = t(S.tour.shareText).replace('{site}', t(site.name));
+    Share.share({ message: `${text}\n${PANOS_HOST}` }).catch(() => {});
+    track(`share_${site.id}`);
+  };
   const heading = ((yaw % 360) + 360) % 360;
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -88,7 +114,7 @@ function TourView({ site }: { site: Site }) {
       </Row>
 
       <View style={{ flex: 1 }}>
-        <Panorama key={site.id} ref={pano} siteId={site.id} image={site.pano} hotspots={site.hotspots} onMessage={onMessage} />
+        <Panorama key={scene.id} ref={pano} siteId={scene.id} image={scene.image} hotspots={scene.hotspots} onMessage={onMessage} />
         {__DEV__ ? (
           <Pressable
             accessibilityRole="switch"
@@ -103,35 +129,34 @@ function TourView({ site }: { site: Site }) {
             </Row>
           </Pressable>
         ) : null}
-        {!placing ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/vr/[id]', params: { id: site.id } })}
-            style={{ position: 'absolute', top: 10, right: 10, borderRadius: 999, paddingHorizontal: 12, height: 36, justifyContent: 'center', backgroundColor: 'rgba(17,12,10,.72)' }}>
-            <Row style={{ alignItems: 'center', gap: 6 }}>
-              <Icon name="vr" size={18} color={colors.text} />
-              <Txt variant="tiny" color={colors.text} style={{ fontSize: 12 }}>
-                {t(S.vr.open)}
-              </Txt>
-            </Row>
-          </Pressable>
-        ) : null}
         {failed ? (
           <View style={{ position: 'absolute', top: 12, left: 12, right: 12, backgroundColor: colors.viewerCard, borderRadius: 6, padding: 10 }}>
             <Txt variant="small" color={colors.text} style={{ textAlign: 'center' }}>
-              {t(S.tour.failed)}
+              {t(scene.image === undefined ? S.tour.sceneOffline : S.tour.failed)}
             </Txt>
           </View>
         ) : (
-          <View pointerEvents="none" style={{ position: 'absolute', bottom: 12, left: 0, right: 0, alignItems: 'center' }}>
+          <View pointerEvents="none" style={{ position: 'absolute', top: 12, left: 0, right: 0, alignItems: 'center' }}>
             <View style={{ backgroundColor: 'rgba(17,12,10,.72)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}>
               <Txt variant="tiny" color={colors.text} style={{ textAlign: 'center', fontSize: 12 }}>
-                {t(S.tour.drag)} · {'⁦'}
-                {heading}°{'⁩'}
+                {t(scene.name)} · {t(S.tour.drag)}
               </Txt>
             </View>
           </View>
         )}
+        {!placing ? (
+          <View style={[row, { position: 'absolute', bottom: 12, alignSelf: 'center', gap: 12 }]}>
+            <RoundAction label={t(S.tour.share)} onPress={share}>
+              <Icon name="share" size={20} color={colors.text} />
+            </RoundAction>
+            <RoundAction label={t(liked ? S.tour.unfavorite : S.tour.favorite)} onPress={() => toggle(site.id)} on={liked}>
+              <Heart filled={liked} />
+            </RoundAction>
+            <RoundAction label={t(S.vr.open)} onPress={() => router.push({ pathname: '/vr/[id]', params: { id: site.id, scene: scene.id } })}>
+              <Icon name="vr" size={20} color={colors.text} />
+            </RoundAction>
+          </View>
+        ) : null}
       </View>
 
       <View style={{ padding: 16, gap: 10, minHeight: 96 }}>
@@ -173,22 +198,29 @@ function TourView({ site }: { site: Site }) {
             </Pressable>
           </Row>
         ) : (
-          // Turn buttons sit at their real-world side (left turns left) whatever the language.
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={t(S.tour.turnLeft)} onPress={() => pano.current?.turn(-45)} style={squareBtn}>
-              <Icon name="forward" size={20} color={colors.text} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.setParams({ id: next.id })}
-              style={({ pressed }) => [squareBtn, { flex: 1, width: undefined, backgroundColor: colors.sandBtn, opacity: pressed ? 0.85 : 1 }]}>
-              <Txt variant="button" style={{ fontSize: 14, textAlign: 'center' }}>
-                {t(S.tour.next)} {t(next.name)}
-              </Txt>
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={t(S.tour.turnRight)} onPress={() => pano.current?.turn(45)} style={squareBtn}>
-              <Icon name="back" size={20} color={colors.text} />
-            </Pressable>
+          <View style={{ gap: 8 }}>
+            <Txt variant="tiny" color={colors.muted}>
+              {t(S.tour.scenes)} · {sceneIdx + 1}/{scenes.length}
+            </Txt>
+            <SideScroll gap={10}>
+              {scenes.map((sc, i) => (
+                <SceneThumb key={sc.id} scene={sc} site={site} index={i} active={i === sceneIdx} onPress={() => openScene(i)} />
+              ))}
+              {next.id !== site.id ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t(S.tour.nextSite)}: ${t(next.name)}`}
+                  onPress={() => router.setParams({ id: next.id })}
+                  style={({ pressed }) => ({ width: 104, height: 92, borderRadius: 8, backgroundColor: colors.sandBtn, padding: 8, justifyContent: 'center', alignItems: 'center', gap: 4, opacity: pressed ? 0.85 : 1 })}>
+                  <Txt variant="tiny" color={colors.ink}>
+                    {t(S.tour.nextSite)}
+                  </Txt>
+                  <Txt variant="heading" color={colors.ink} numberOfLines={2} style={{ fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
+                    {t(next.name)}
+                  </Txt>
+                </Pressable>
+              ) : null}
+            </SideScroll>
           </View>
         )}
       </View>
@@ -197,4 +229,54 @@ function TourView({ site }: { site: Site }) {
 }
 
 const roundBtn = { width: 44, height: 44, borderRadius: 999, backgroundColor: colors.viewerCard, alignItems: 'center', justifyContent: 'center' } as const;
-const squareBtn = { width: 54, height: 54, borderRadius: 4, backgroundColor: colors.viewerCard, alignItems: 'center', justifyContent: 'center' } as const;
+
+function RoundAction({ label, onPress, on, children }: { label: string; onPress: () => void; on?: boolean; children: ReactNode }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={6}
+      style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? 'rgba(224,138,87,.9)' : 'rgba(17,12,10,.72)', opacity: pressed ? 0.75 : 1 })}>
+      {children}
+    </Pressable>
+  );
+}
+
+function Heart({ filled }: { filled: boolean }) {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24">
+      <Path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill={filled ? colors.ink : 'none'} stroke={filled ? colors.ink : colors.text} strokeWidth={1.8} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** One scene in the strip: the site's photo for the first, the published thumbnail for the others. */
+function SceneThumb({ scene, site, index, active, onPress }: { scene: TourScene; site: Site; index: number; active: boolean; onPress: () => void }) {
+  const { t } = useI18n();
+  const [remote, setRemote] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    thumbUrl(scene.id).then((u) => alive && setRemote(u));
+    return () => {
+      alive = false;
+    };
+  }, [scene.id]);
+  const local = index === 0 ? PHOTOS[site.id as PhotoKey]?.src : undefined;
+  const source = remote ?? local;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={`${t(S.tour.sceneOf)} ${index + 1}: ${t(scene.name)}`}
+      onPress={onPress}
+      style={({ pressed }) => ({ width: 104, gap: 4, opacity: pressed ? 0.8 : 1 })}>
+      <View style={{ height: 64, borderRadius: 8, overflow: 'hidden', borderWidth: 2, borderColor: active ? colors.ochre : 'transparent', backgroundColor: colors.viewerCard, alignItems: 'center', justifyContent: 'center' }}>
+        {source ? <Image source={source} contentFit="cover" cachePolicy="disk" transition={200} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : <Txt variant="heading">{index + 1}</Txt>}
+      </View>
+      <Txt variant="tiny" numberOfLines={1} color={active ? colors.ochre : colors.textSoft} style={{ textAlign: 'center' }}>
+        {t(scene.name)}
+      </Txt>
+    </Pressable>
+  );
+}

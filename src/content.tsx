@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { listWhereTrue } from '@/data/firestore';
-import { SITES, type Hotspot, type Site } from '@/data/sites';
+import { SITES, type Hotspot, type Scene, type Site } from '@/data/sites';
 import { STAYS, type Stay } from '@/data/stays';
 import { STORIES, type StoryGroup } from '@/data/stories';
 import { ESSENTIALS, type Essential } from '@/data/essentials';
@@ -24,6 +24,9 @@ type RemoteSite = {
   difficulty: L;
   map?: { x: number; y: number };
   hotspots: Hotspot[];
+  sceneName?: L;
+  scenes?: Scene[];
+  era?: L;
   order: number;
 };
 
@@ -99,6 +102,9 @@ function mergeSites(remote: RemoteSite[]): Site[] {
       difficulty: r.difficulty ?? base.difficulty,
       map: r.map ?? base.map,
       hotspots: Array.isArray(r.hotspots) ? r.hotspots : base.hotspots,
+      sceneName: r.sceneName?.ar ? r.sceneName : base.sceneName,
+      scenes: Array.isArray(r.scenes) ? r.scenes : base.scenes,
+      era: r.era?.ar ? r.era : base.era,
       order: r.order ?? 99,
     });
   }

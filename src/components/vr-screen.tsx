@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Pressable, View } from 'react-native';
 
 import { Icon, Txt } from '@/components/kit';
+import type { TourScene } from '@/data/scenes';
 import type { Site } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
@@ -14,6 +15,8 @@ import { VrView, type VrHandle } from '@/viewer/vr-view';
 
 type Props = {
   site: Site;
+  /** one of the site's scenes; its first scene (the site's own photo) when not given */
+  scene?: TourScene;
   /** headset (two images, landscape) or phone held in the hand */
   stereo: boolean;
   /** point the guide is showing, -1 for none */
@@ -24,7 +27,8 @@ type Props = {
 };
 
 /** Full-screen 360 view for a phone headset or a hand-held phone, following the guide's point. */
-export function VrScreen({ site, stereo, guide, onClose, status }: Props) {
+export function VrScreen({ site, scene, stereo, guide, onClose, status }: Props) {
+  const shown = scene ?? { id: site.id, hotspots: site.hotspots, image: site.pano };
   const { t, lang, rtl } = useI18n();
   useLandscape(stereo);
   useAwake();
@@ -40,9 +44,9 @@ export function VrScreen({ site, stereo, guide, onClose, status }: Props) {
   }, [guide]);
 
   const spots = useMemo(
-    () => site.hotspots.map((h) => ({ yaw: h.yaw, pitch: h.pitch, title: t(h.title), text: t(h.text) })),
+    () => shown.hotspots.map((h) => ({ yaw: h.yaw, pitch: h.pitch, title: t(h.title), text: t(h.text) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [site.id, lang],
+    [shown.id, lang],
   );
 
   const onMessage = useCallback((m: VrMessage) => {
@@ -55,10 +59,10 @@ export function VrScreen({ site, stereo, guide, onClose, status }: Props) {
     <View style={{ flex: 1, backgroundColor: '#000' }}>
       <StatusBar hidden />
       <VrView
-        key={`${site.id}-${stereo}`}
+        key={`${shown.id}-${stereo}`}
         ref={view}
-        siteId={site.id}
-        image={site.pano}
+        siteId={shown.id}
+        image={shown.image}
         spots={spots}
         stereo={stereo}
         rtl={rtl}

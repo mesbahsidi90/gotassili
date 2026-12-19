@@ -10,7 +10,7 @@ export type { VrHandle, VrProps } from './vr-view';
 /** Web preview of the headset view: same page in an iframe; drag with the mouse when there is no gyroscope. */
 export const VrView = forwardRef<VrHandle, VrProps>(function VrView({ siteId, image, onMessage, ...opts }, ref) {
   const frame = useRef<HTMLIFrameElement | null>(null);
-  const src = usePanoSrc(siteId, image, () => {});
+  const src = usePanoSrc(siteId, image, (message) => onMessage({ type: 'error', message }));
   const { stereo, rtl } = opts;
   // Built once per photo, mode and language; later guide moves go through rtGuide().
   const html = useMemo(

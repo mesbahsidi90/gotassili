@@ -24,7 +24,16 @@ export type Site = {
   map: { x: number; y: number };
   pano: number;
   hotspots: Hotspot[];
+  /** name of the first scene in the tour's strip (the photo above); "Entrance" when not set */
+  sceneName?: L;
+  /** the tour's other 360 photos, in order; each is published as panos/<id>.jpg (see scripts/publish-panos.mjs) */
+  scenes?: Scene[];
+  /** the rock-art period(s) seen at the site, shown on its page */
+  era?: L;
 };
+
+/** One more 360 photo of a site. Its id is the site id with a number: sefar-2, sefar-3… */
+export type Scene = { id: string; name: L; hotspots: Hotspot[] };
 
 const TODO: L = { ar: '[للإضافة]', fr: '[à compléter]', en: '[to be completed]' };
 const PLATEAU: L = { ar: 'هضبة التاسيلي', fr: 'Plateau du Tassili', en: 'Tassili plateau' };
@@ -45,6 +54,11 @@ export const SITES: Site[] = [
     durationFromDjanet: TODO,
     difficulty: TODO,
     map: { x: 60, y: 46 },
+    scenes: [
+      { id: 'sefar-2', name: { ar: 'الصخور عند الفجر', fr: 'Les rochers à l’aube', en: 'The rocks at dawn' }, hotspots: [] },
+      { id: 'sefar-3', name: { ar: 'حافة الهضبة', fr: 'Le bord du plateau', en: 'The edge of the plateau' }, hotspots: [] },
+    ],
+    era: { ar: 'الرؤوس المستديرة، ثم الرعاة', fr: 'Têtes rondes, puis pasteurs', en: 'Round Heads, then herders' },
     pano: require('@/assets/panos/sefar.png'),
     hotspots: [
       {
@@ -80,6 +94,8 @@ export const SITES: Site[] = [
     durationFromDjanet: TODO,
     difficulty: TODO,
     map: { x: 44, y: 32 },
+    scenes: [{ id: 'jabbaren-2', name: { ar: 'شروق الشمس', fr: 'Lever du soleil', en: 'Sunrise' }, hotspots: [] }],
+    era: { ar: 'الرؤوس المستديرة', fr: 'Têtes rondes', en: 'Round Heads' },
     pano: require('@/assets/panos/jabbaren.png'),
     hotspots: [
       {
@@ -109,6 +125,8 @@ export const SITES: Site[] = [
     durationFromDjanet: TODO,
     difficulty: TODO,
     map: { x: 70, y: 38 },
+    scenes: [{ id: 'tin-2', name: { ar: 'الغسق', fr: 'Le crépuscule', en: 'Dusk' }, hotspots: [] }],
+    era: { ar: 'الرؤوس المستديرة', fr: 'Têtes rondes', en: 'Round Heads' },
     pano: require('@/assets/panos/tin.png'),
     hotspots: [
       {
@@ -138,6 +156,8 @@ export const SITES: Site[] = [
     durationFromDjanet: TODO,
     difficulty: TODO,
     map: { x: 54, y: 82 },
+    scenes: [{ id: 'vache-2', name: { ar: 'الوادي', fr: 'La vallée', en: 'The valley' }, hotspots: [] }],
+    era: { ar: 'الرعاة (نقش)', fr: 'Pasteurs (gravure)', en: 'Herders (engraving)' },
     pano: require('@/assets/panos/vache.png'),
     hotspots: [
       {
@@ -167,6 +187,8 @@ export const SITES: Site[] = [
     durationFromDjanet: TODO,
     difficulty: TODO,
     map: { x: 22, y: 18 },
+    scenes: [{ id: 'iherir-2', name: { ar: 'القاع الجاف', fr: 'Le lit asséché', en: 'The dry bed' }, hotspots: [] }],
+    era: { ar: 'عصور متعددة', fr: 'Plusieurs périodes', en: 'Several periods' },
     pano: require('@/assets/panos/iherir.png'),
     hotspots: [
       {
@@ -196,6 +218,7 @@ export const SITES: Site[] = [
     durationFromDjanet: TODO,
     difficulty: TODO,
     map: { x: 30, y: 86 },
+    scenes: [{ id: 'admer-2', name: { ar: 'الطريق إلى العرق', fr: 'La route de l’erg', en: 'The road to the erg' }, hotspots: [] }],
     pano: require('@/assets/panos/admer.png'),
     hotspots: [
       {

@@ -175,3 +175,8 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
 /* Logo */
 .brand-logo { display: block; width: 100%; max-width: 190px; padding: 0 6px 2px; }
 .login-logo { width: min(320px, 80vw); }
+
+/* Tour scenes in the site editor */
+.scene-card { border: 1px solid var(--line, #e6ddd2); border-radius: 12px; padding: 12px; }
+.scene-photo { flex: none; width: 128px; height: 84px; border-radius: 8px; overflow: hidden; background: #221915; color: #a8978a; display: grid; place-items: center; text-align: center; padding: 4px; box-sizing: border-box; }
+.scene-photo img { width: 100%; height: 100%; object-fit: cover; }

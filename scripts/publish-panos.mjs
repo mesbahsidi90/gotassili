@@ -3,16 +3,20 @@
  *
  *   npm run panos:publish
  *
- * Name each photo after its site id (sefar.jpg, jabbaren.jpg, …). The script copies each
+ * Name each photo after its scene: the site id for a site's first scene (sefar.jpg), then
+ * sefar-2.jpg, sefar-3.jpg… for its other scenes (listed in the site's scenes). The script copies each
  * one to a file named after its content (sefar.3f9a1c2b7d.jpg), so a changed photo gets
  * a new address and phones download it again, while unchanged ones stay cached forever.
- * It then writes panos/manifest.json, which the app reads, and deploys.
+ * It also makes a small thumbnail of each one (the middle of the photo), shown in the scene
+ * strip of a tour. It then writes panos/manifest.json, which the app reads, and deploys.
  */
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const src = join(root, 'hosting', 'panos');
@@ -34,7 +38,15 @@ for (const file of photos) {
   const hash = createHash('sha1').update(data).digest('hex').slice(0, 10);
   const name = `${id}.${hash}${extname(file).toLowerCase()}`;
   copyFileSync(join(src, file), join(out, name));
-  panos[id] = { path: `panos/v/${name}`, bytes: data.length };
+  // the middle third of the photo, which is what you face when a scene opens
+  const meta = await sharp(data).metadata();
+  const thumb = `${id}.${hash}.thumb.jpg`;
+  await sharp(data)
+    .extract({ left: Math.round(meta.width / 3), top: Math.round(meta.height * 0.22), width: Math.round(meta.width / 3), height: Math.round(meta.height * 0.56) })
+    .resize(360, 300, { fit: 'cover' })
+    .jpeg({ quality: 72 })
+    .toFile(join(out, thumb));
+  panos[id] = { path: `panos/v/${name}`, bytes: data.length, thumb: `panos/v/${thumb}` };
   console.log(`${id.padEnd(10)} ${(data.length / 1048576).toFixed(1).padStart(5)} MB  ${name}`);
 }
 

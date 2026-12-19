@@ -5,11 +5,11 @@ import { useEffect, useState } from 'react';
 import { cachedPano, syncPano } from './remote-panos';
 
 /**
- * The 360 photo of a site as a data: URI, ready to pass inline to a WebView (works offline).
+ * The 360 photo of a site or scene (by id) as a data: URI, ready to pass inline to a WebView (works offline).
  * Uses the real photo from Firebase Hosting once it is on the phone (see remote-panos.ts),
  * otherwise the photo bundled in the app. null while loading.
  */
-export function usePanoSrc(siteId: string, image: number, onError: (message: string) => void) {
+export function usePanoSrc(siteId: string, image: number | undefined, onError: (message: string) => void) {
   const [state, setState] = useState<{ key: string; src: string } | null>(null);
   const key = `${siteId}:${image}`;
 
@@ -21,6 +21,8 @@ export function usePanoSrc(siteId: string, image: number, onError: (message: str
       if (alive) setState({ key, src: `data:${mime};base64,${base64}` });
     };
     const bundled = async () => {
+      // scenes after the first have no photo in the app: they need one download with network
+      if (image === undefined) throw new Error(`no photo of ${siteId} on this phone yet`);
       const asset = await Asset.fromModule(image).downloadAsync();
       return asset.localUri ?? asset.uri;
     };

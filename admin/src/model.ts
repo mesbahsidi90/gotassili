@@ -37,10 +37,18 @@ export type SiteDoc = {
   difficulty: L;
   map: { x: number; y: number };
   hotspots: Hotspot[];
+  /** name of the tour's first scene (the site's own photo) */
+  sceneName?: L;
+  /** the tour's other 360 photos; each one is the file panos/<id>.jpg, published with npm run panos:publish */
+  scenes?: SceneDoc[];
+  /** rock-art period(s), shown on the site's page */
+  era?: L;
   published: boolean;
   order: number;
   updatedAt?: Timestamp;
 };
+
+export type SceneDoc = { id: string; name: L; hotspots: Hotspot[] };
 
 /** agencies/{auto id} */
 export type AgencyDoc = {
@@ -177,6 +185,9 @@ export async function importBundledSites(existing: string[]) {
       difficulty: s.difficulty,
       map: s.map,
       hotspots: s.hotspots,
+      ...(s.sceneName ? { sceneName: s.sceneName } : {}),
+      ...(s.scenes ? { scenes: s.scenes } : {}),
+      ...(s.era ? { era: s.era } : {}),
       published: true,
       order: i + 1,
     };
