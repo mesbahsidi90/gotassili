@@ -74,7 +74,13 @@
     "updates": {
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/275c958a-8d72-49b1-ad43-d3db43436a15"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "275c958a-8d72-49b1-ad43-d3db43436a15"
+      }
     }
   }
 }
