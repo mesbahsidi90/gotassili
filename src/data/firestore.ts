@@ -62,7 +62,11 @@ export async function listWhereTrue<T>(collection: string, field: string): Promi
     .map((r) => ({ id: r.document!.name.split('/').pop()!, ...(decodeFields(r.document!.fields ?? {}) as T) }));
 }
 
-function encode(v: string | number | boolean): Value {
+type Plain = string | number | boolean | Plain[] | { [k: string]: Plain };
+
+function encode(v: Plain): Value {
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(encode) } };
+  if (typeof v === 'object') return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, encode(x)])) } };
   if (typeof v === 'boolean') return { booleanValue: v };
   if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
   return { stringValue: v };
@@ -104,4 +108,30 @@ export function increment(day: string, key: string, doc = `stats/${day}`) {
       },
     ],
   });
+}
+
+/** One document read as a signed-in user, or null when it does not exist. */
+export async function getSigned<T>(path: string, idToken: string): Promise<T | null> {
+  const res = await fetch(`${BASE}/${path}?key=${API_KEY}`, { headers: { authorization: `Bearer ${idToken}` } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Firestore get ${path}: HTTP ${res.status}`);
+  const doc = await res.json();
+  return decodeFields(doc.fields ?? {}) as T;
+}
+
+/** Writes a whole document as a signed-in user, with `updatedAt` set to the server time. */
+export async function setSigned(path: string, data: Record<string, Plain>, idToken: string) {
+  await call(
+    'commit',
+    {
+      writes: [
+        {
+          update: { name: `${ROOT}/${path}`, fields: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, encode(v)])) },
+          updateTransforms: [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }],
+        },
+      ],
+    },
+    15000,
+    idToken,
+  );
 }

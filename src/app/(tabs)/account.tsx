@@ -5,6 +5,8 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAccount } from '@/account';
+import { GoogleButton } from '@/components/google-button';
 import { HubHeader, NextCard, SideScroll } from '@/components/hub';
 import { Icon, Row, SectionTitle, Txt, type IconName } from '@/components/kit';
 import { PassportCard } from '@/components/passport-card';
@@ -29,6 +31,8 @@ export default function Account() {
   const { stamps } = usePassport();
   const { favorites } = useFavorites();
   const [me, setMe] = useState<Contact>({});
+  const { user, signOut } = useAccount();
+  const [leaving, setLeaving] = useState(false);
 
   // read again each time the tab opens, so a request sent meanwhile shows its name here
   useFocusEffect(
@@ -41,18 +45,20 @@ export default function Account() {
 
   const stampCount = sites.filter((s) => stamps[s.id]).length;
   const favSites = sites.filter((s) => favorites.includes(s.id));
-  const name = me.name?.trim();
+  const name = user?.name || me.name?.trim();
   const initial = name ? [...name][0].toUpperCase() : null;
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ padding: 22, paddingTop: 20, gap: 18, paddingBottom: 32 }}>
-        <HubHeader icon="traveler" eyebrow={t(S.hub.account.eyebrow)} title={t(S.hub.account.title)} />
+        <HubHeader icon="traveler" eyebrow={user ? user.email : t(S.hub.account.eyebrow)} title={t(S.hub.account.title)} />
 
         <View style={{ backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 16 }}>
           <Row style={{ gap: 14, alignItems: 'center' }}>
-            <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: colors.sandBtn, alignItems: 'center', justifyContent: 'center' }}>
-              {initial ? (
+            <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: colors.sandBtn, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              {user?.photo ? (
+                <Image source={{ uri: user.photo }} contentFit="cover" style={{ width: 62, height: 62 }} />
+              ) : initial ? (
                 <Txt style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 38 }} color={colors.ink}>
                   {initial}
                 </Txt>
@@ -62,8 +68,8 @@ export default function Account() {
             </View>
             <View style={[{ flex: 1 }, start]}>
               <Txt variant="title">{name || t(S.hub.account.guest)}</Txt>
-              <Txt variant="small" color={colors.muted}>
-                {me.contact?.trim() || t(S.hub.account.guestHint)}
+              <Txt variant="small" color={user ? colors.ochre : colors.muted}>
+                {user ? `✓ ${t(S.signin.synced)}` : me.contact?.trim() || t(S.hub.account.guestHint)}
               </Txt>
             </View>
           </Row>
@@ -71,6 +77,28 @@ export default function Account() {
             <Stat value={`${stampCount}/${sites.length}`} label={t(S.hub.account.stamps)} />
             <Stat value={`${favSites.length}`} label={t(S.hub.account.favorites)} />
           </Row>
+          {user ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                if (!leaving) return setLeaving(true);
+                setLeaving(false);
+                signOut().catch(() => {});
+              }}
+              hitSlop={8}
+              style={[{ alignSelf: 'flex-start' }, start]}>
+              <Txt variant="small" color={leaving ? colors.ochre : colors.muted} style={{ textDecorationLine: 'underline' }}>
+                {leaving ? `${t(S.signin.out)}? ${t(S.signin.outHint)}` : t(S.signin.out)}
+              </Txt>
+            </Pressable>
+          ) : (
+            <View style={{ gap: 10 }}>
+              <Txt variant="small" color={colors.textSoft} style={start}>
+                {t(S.signin.why)}
+              </Txt>
+              <GoogleButton />
+            </View>
+          )}
         </View>
 
         <SectionTitle>{`♥ ${t(S.hub.account.favorites)}`}</SectionTitle>
@@ -104,6 +132,7 @@ export default function Account() {
         <View style={{ gap: 10 }}>
           <LinkRow icon="route" title={t(S.hub.account.planner)} hint={t(S.hub.account.plannerHint)} onPress={() => router.push('/planner')} />
           <LinkRow icon="info" title={t(S.hub.account.settings)} hint={t(S.hub.account.settingsHint)} onPress={() => router.push('/settings')} />
+          <LinkRow icon="replay" title={t(S.hub.account.tour)} hint={t(S.hub.account.tourHint)} onPress={() => router.push({ pathname: '/welcome', params: { start: 'howto' } })} />
         </View>
 
         <NextCard icon="camel" kind="sand" title={t(S.hub.next.trips)} hint={t(S.hub.next.tripsHint)} to="/trips" />

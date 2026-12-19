@@ -2,17 +2,23 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Icon, Txt, type IconName } from '@/components/kit';
-import { PHOTOS } from '@/data/photos';
+import { useAccount } from '@/account';
+import { Fade } from '@/components/fade';
+import { GoogleButton } from '@/components/google-button';
+import { Button, Txt } from '@/components/kit';
+import { TabIcon, type TabIconName } from '@/components/tab-icons';
+import { PHOTOS, type PhotoKey } from '@/data/photos';
 import { S } from '@/data/strings';
 import { useI18n, type Lang } from '@/i18n';
 import { colors, fonts } from '@/theme';
 
 /**
- * First launch: choose a language over a full-screen desert image, then three short
- * "how to use" screens. Settings can open the how-to again (?start=howto).
+ * First launch: choose a language over a full-screen desert image, then the onboarding slides.
+ * My account and Settings open the slides again (?start=howto).
  */
 export default function Welcome() {
   const { start } = useLocalSearchParams<{ start?: string }>();
@@ -61,69 +67,96 @@ function LangButton({ label, onPress }: { label: string; onPress: () => void }) 
   );
 }
 
+/**
+ * Four full-screen slides, one per part of the app, each over a photo of the Tassili. The last one
+ * offers to sign in with Google, or to go on as a visitor.
+ */
 function HowTo({ replay }: { replay: boolean }) {
   const { t, finishOnboarding, row, rtl } = useI18n();
+  const { user } = useAccount();
+  const insets = useSafeAreaInsets();
   const [i, setI] = useState(0);
-  const steps = S.howto.steps;
-  const last = i === steps.length - 1;
+  const slides = S.onboarding.slides;
+  const last = i === slides.length - 1;
+  const slide = slides[i];
 
   const done = () => {
     finishOnboarding();
     if (replay && router.canGoBack()) router.back();
     else router.replace('/');
   };
+  const go = (by: number) => setI((k) => Math.min(slides.length - 1, Math.max(0, k + by)));
+  // a swipe towards the reading direction moves on
+  const swipe = Gesture.Pan()
+    .runOnJS(true)
+    .activeOffsetX([-24, 24])
+    .onEnd((e) => {
+      if (Math.abs(e.translationX) < 50) return;
+      go((e.translationX < 0) !== rtl ? 1 : -1);
+    });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: 24 }}>
-      {/* "Skip" sits at the reading end of the top bar */}
-      <View style={{ alignItems: rtl ? 'flex-start' : 'flex-end', minHeight: 44 }}>
-        {!last ? (
-          <Pressable accessibilityRole="button" onPress={done} hitSlop={12} style={{ padding: 8 }}>
-            <Txt variant="small" color={colors.textSoft}>
-              {t(S.howto.skip)}
+    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureDetector gesture={swipe}>
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <Animated.View key={slide.photo} entering={FadeIn.duration(450)} style={{ height: last && !user ? '46%' : '58%' }}>
+          <Image source={PHOTOS[slide.photo as PhotoKey].src} contentFit="cover" style={StyleSheet.absoluteFill} />
+          <Fade color={colors.bg} max={1} style={{ height: 220 }} />
+        </Animated.View>
+
+        {/* "Skip" at the reading end of the top bar */}
+        <View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, alignItems: rtl ? 'flex-start' : 'flex-end' }}>
+          {!last ? (
+            <Pressable accessibilityRole="button" onPress={done} hitSlop={12} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(17,12,10,.55)' }}>
+              <Txt variant="small" color="#fff">
+                {t(S.onboarding.skip)}
+              </Txt>
+            </Pressable>
+          ) : null}
+        </View>
+
+        <View style={{ flex: 1, marginTop: -70, paddingHorizontal: 26, paddingBottom: insets.bottom + 18, gap: 16 }}>
+          <Animated.View key={i} entering={FadeInDown.duration(420)} style={{ alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ochre, alignItems: 'center', justifyContent: 'center' }}>
+              <TabIcon name={slide.icon as TabIconName} size={46} color={colors.ochre} />
+            </View>
+            <Txt variant="hero" style={{ fontSize: 30, lineHeight: 42, textAlign: 'center' }}>
+              {t(slide.title)}
             </Txt>
-          </Pressable>
-        ) : null}
-      </View>
+            <Txt variant="body" color={colors.textSoft} style={{ textAlign: 'center', lineHeight: 26 }}>
+              {t(slide.text)}
+            </Txt>
+          </Animated.View>
 
-      <View style={{ flex: 1, justifyContent: 'center', gap: 44 }}>
-        <View style={{ alignItems: 'center' }}>
-          <HeaderCentered eyebrow={t(S.howto.eyebrow)} title={t(S.howto.title)} />
-        </View>
-        <View style={{ alignItems: 'center' }}>
-          <View style={{ width: 132, height: 132, borderRadius: 999, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={steps[i].icon as IconName} size={72} color={colors.text} strokeWidth={1.2} />
+          <View style={{ flex: 1 }} />
+
+          <View style={[row, { justifyContent: 'center', gap: 8 }]}>
+            {slides.map((_, k) => (
+              <Pressable key={k} accessibilityRole="button" accessibilityLabel={`${k + 1} / ${slides.length}`} onPress={() => setI(k)} hitSlop={8}>
+                <View style={{ width: k === i ? 26 : 8, height: 8, borderRadius: 4, backgroundColor: k === i ? colors.ochre : colors.line }} />
+              </Pressable>
+            ))}
           </View>
+
+          {last ? (
+            <View style={{ gap: 10 }}>
+              {user ? null : (
+                <>
+                  <Txt variant="small" color={colors.muted} style={{ textAlign: 'center' }}>
+                    {t(S.signin.why)}
+                  </Txt>
+                  <GoogleButton onDone={done} />
+                </>
+              )}
+              <Button label={t(user ? S.onboarding.start : S.signin.guest)} kind={user ? 'sand' : 'outline'} onPress={done} />
+            </View>
+          ) : (
+            <Button label={t(S.onboarding.next)} onPress={() => go(1)} />
+          )}
         </View>
-        <Txt variant="heading" style={{ textAlign: 'center', fontSize: 19, lineHeight: 32, paddingHorizontal: 8 }}>
-          {t(steps[i].text)}
-        </Txt>
-        <Button label={t(last ? S.howto.done : S.howto.next)} onPress={() => (last ? done() : setI(i + 1))} style={{ alignSelf: 'center', minWidth: 190 }} />
       </View>
-
-      <View style={[row, { justifyContent: 'center', gap: 14, paddingVertical: 12 }]}>
-        {steps.map((_, k) => (
-          <View
-            key={k}
-            style={{ width: 12, height: 12, borderRadius: 999, backgroundColor: k === i ? colors.text : 'transparent', borderWidth: 1.5, borderColor: colors.text }}
-          />
-        ))}
-      </View>
-    </SafeAreaView>
-  );
-}
-
-function HeaderCentered({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <Txt variant="eyebrow" style={{ textAlign: 'center' }}>
-        {eyebrow}
-      </Txt>
-      <Txt variant="hero" style={{ textAlign: 'center' }}>
-        {title}
-      </Txt>
-      <View style={{ width: 72, height: 4, backgroundColor: colors.text, marginTop: 10 }} />
-    </View>
+    </GestureDetector>
+    </GestureHandlerRootView>
   );
 }
 

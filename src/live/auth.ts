@@ -3,9 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_KEY } from '@/data/firestore';
 
 /**
- * Anonymous Firebase sign-in over REST, kept on the phone: gives a guide's phone a stable id
- * (uid) that the Realtime Database rules use to let only that phone steer its session.
- * No name, no e-mail.
+ * Firebase sign-in over REST, kept on the phone. By default anonymous: a stable id (uid) for the
+ * phone, used by the rules for booking requests and a guide's live session (no name, no e-mail).
+ * With "Sign in with Google" the same session becomes the visitor's Google account.
  */
 type Saved = { uid: string; idToken: string; refreshToken: string; expiresAt: number };
 const KEY = 'rouh-tassili/live-auth/v1';
@@ -47,4 +47,43 @@ export function liveAuth(): Promise<Saved> {
     pending = null;
   });
   return pending;
+}
+
+/** The visitor's Google account, once signed in. */
+export type Profile = { uid: string; email: string; name: string; photo: string };
+
+async function idp(googleIdToken: string, link?: string) {
+  return post(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${API_KEY}`,
+    JSON.stringify({
+      postBody: `id_token=${encodeURIComponent(googleIdToken)}&providerId=google.com`,
+      requestUri: 'http://localhost',
+      returnSecureToken: true,
+      ...(link ? { idToken: link } : {}),
+    }),
+    'application/json',
+  );
+}
+
+/**
+ * Signs in with a Google id token. The phone's anonymous account is upgraded in place when it can
+ * be (its requests stay its own); when that Google account is already known, it signs in to it.
+ */
+export async function signInWithGoogle(googleIdToken: string): Promise<Profile> {
+  const anon = await liveAuth().catch(() => null);
+  let r;
+  try {
+    r = await idp(googleIdToken, anon?.idToken);
+  } catch {
+    r = await idp(googleIdToken);
+  }
+  current = { uid: r.localId, idToken: r.idToken, refreshToken: r.refreshToken, expiresAt: Date.now() + Number(r.expiresIn) * 1000 };
+  await AsyncStorage.setItem(KEY, JSON.stringify(current)).catch(() => {});
+  return { uid: r.localId, email: r.email ?? '', name: r.displayName ?? r.fullName ?? '', photo: r.photoUrl ?? '' };
+}
+
+/** Forgets the session on this phone; the next call to liveAuth() starts a new anonymous one. */
+export async function signOut() {
+  current = null;
+  await AsyncStorage.removeItem(KEY).catch(() => {});
 }

@@ -37,7 +37,7 @@ export const S = {
       all: { ar: 'الكل', fr: 'Tout', en: 'All' },
     },
     account: {
-      eyebrow: { ar: 'محفوظ في هاتفك، دون تسجيل دخول', fr: 'Gardé sur votre téléphone, sans connexion', en: 'Kept on your phone, no sign-in' },
+      eyebrow: { ar: 'محفوظ في هاتفك، أو في حسابك على Google', fr: 'Sur votre téléphone, ou dans votre compte Google', en: 'On your phone, or in your Google account' },
       title: { ar: 'حسابي', fr: 'Mon compte', en: 'My account' },
       guest: { ar: 'زائر التاسيلي', fr: 'Visiteur du Tassili', en: 'Tassili visitor' },
       guestHint: { ar: 'يُحفظ اسمك ورقمك هنا عند أول طلب حجز.', fr: 'Votre nom et votre numéro sont gardés ici à votre première demande.', en: 'Your name and number are kept here with your first booking request.' },
@@ -48,6 +48,8 @@ export const S = {
       plannerHint: { ar: 'لتعمل الجولات كلها دون إنترنت في الحظيرة', fr: 'Pour toutes les visites sans connexion dans le parc', en: 'So every tour works offline in the park' },
       settings: { ar: 'الإعدادات', fr: 'Réglages', en: 'Settings' },
       settingsHint: { ar: 'اللغة، المصادر، الخصوصية، إعادة الأختام', fr: 'Langue, crédits, confidentialité, tampons', en: 'Language, credits, privacy, stamps' },
+      tour: { ar: 'التعريف بالتطبيق', fr: 'Découvrir l’application', en: 'App tour' },
+      tourHint: { ar: 'أعد عرض الشاشات الترحيبية', fr: 'Revoir les écrans d’accueil', en: 'See the welcome screens again' },
     },
     next: {
       tours: { ar: 'ادخل المواقع بجولات 360', fr: 'Entrez dans les sites en 360', en: 'Step into the sites in 360' },
@@ -63,6 +65,48 @@ export const S = {
   },
   welcome: {
     prompt: 'لتبدأ رحلتك، اختر لغتك\nPour commencer, choisissez votre langue\nTo begin, choose your language',
+  },
+  signin: {
+    google: { ar: 'المتابعة بحساب Google', fr: 'Continuer avec Google', en: 'Continue with Google' },
+    guest: { ar: 'المتابعة كزائر', fr: 'Continuer en visiteur', en: 'Continue as a visitor' },
+    why: { ar: 'احفظ أختام جوازك ومواقعك المفضلة في حسابك، لتجدها على أي هاتف.', fr: 'Gardez vos tampons et vos sites favoris dans votre compte, pour les retrouver sur n’importe quel téléphone.', en: 'Keep your passport stamps and favorite sites in your account, to find them on any phone.' },
+    busy: { ar: 'جارٍ تسجيل الدخول…', fr: 'Connexion…', en: 'Signing in…' },
+    failed: { ar: 'تعذّر تسجيل الدخول. تحقّق من الاتصال وحاول مرة أخرى.', fr: 'Connexion impossible. Vérifiez la connexion et réessayez.', en: 'Could not sign in. Check the connection and try again.' },
+    notReady: { ar: 'التسجيل بحساب Google يُفعَّل في النسخة المنشورة من التطبيق.', fr: 'La connexion Google sera active dans la version publiée de l’application.', en: 'Google sign-in will be active in the published app.' },
+    out: { ar: 'تسجيل الخروج', fr: 'Se déconnecter', en: 'Sign out' },
+    synced: { ar: 'أختامك ومفضلتك محفوظة في حسابك', fr: 'Tampons et favoris gardés dans votre compte', en: 'Stamps and favorites kept in your account' },
+    outHint: { ar: 'تبقى أختامك ومفضلتك على هذا الهاتف بعد الخروج.', fr: 'Vos tampons et favoris restent sur ce téléphone.', en: 'Your stamps and favorites stay on this phone.' },
+  },
+  onboarding: {
+    skip: { ar: 'تخطٍّ', fr: 'Passer', en: 'Skip' },
+    next: { ar: 'التالي', fr: 'Suivant', en: 'Next' },
+    start: { ar: 'ابدأ الرحلة', fr: 'Commencer le voyage', en: 'Start the journey' },
+    slides: [
+      {
+        photo: 'sefar',
+        icon: 'giraffe',
+        title: { ar: 'اكتشف التاسيلي', fr: 'Découvrez le Tassili', en: 'Discover the Tassili' },
+        text: { ar: 'آلاف السنين من الرسوم الصخرية، وثقافة الطوارق، وكل ما تحتاج معرفته قبل الزيارة.', fr: 'Des millénaires d’art rupestre, la culture touarègue et tout ce qu’il faut savoir avant de partir.', en: 'Thousands of years of rock art, Tuareg culture and all you need to know before you go.' },
+      },
+      {
+        photo: 'jabbaren',
+        icon: 'archer',
+        title: { ar: 'ادخل المواقع بجولات 360°', fr: 'Entrez dans les sites en 360°', en: 'Step into the sites in 360°' },
+        text: { ar: 'تنقّل بين المشاهد بالأسهم، واستمع إلى التعليق، وجرّب نظارة VR. الجولات تعمل دون إنترنت.', fr: 'Passez d’une scène à l’autre par les flèches, écoutez le commentaire, essayez le casque VR. Sans connexion.', en: 'Move between scenes with the arrows, listen to the commentary, try a VR headset. Works offline.' },
+      },
+      {
+        photo: 'tadrart',
+        icon: 'camel',
+        title: { ar: 'رحلات وإقامة', fr: 'Circuits et séjours', en: 'Trips and stays' },
+        text: { ar: 'برامج وكالات جانت المعتمدة يومًا بيوم، والفنادق والمخيمات. احجز مباشرة ودون عمولة.', fr: 'Les programmes jour par jour des agences de Djanet, hôtels et campements. Réservez en direct, sans commission.', en: 'Day-by-day programs from Djanet’s licensed agencies, hotels and camps. Book directly, no commission.' },
+      },
+      {
+        photo: 'tin',
+        icon: 'traveler',
+        title: { ar: 'جوازك وحسابك', fr: 'Votre passeport et votre compte', en: 'Your passport and account' },
+        text: { ar: 'اجمع ختم كل موقع تزوره، واحفظ المواقع التي تحبها في حسابك.', fr: 'Collectez le tampon de chaque site visité et gardez vos sites préférés dans votre compte.', en: 'Collect the stamp of every site you visit and keep the places you love in your account.' },
+      },
+    ],
   },
   howto: {
     eyebrow: { ar: 'كيف تستخدم', fr: 'Comment utiliser', en: 'How to use' },

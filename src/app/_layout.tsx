@@ -8,6 +8,7 @@ import { useEffect, type ReactNode } from 'react';
 
 import { ContentProvider } from '@/content';
 import { I18nProvider, useI18n } from '@/i18n';
+import { AccountProvider } from '@/account';
 import { FavoritesProvider } from '@/favorites';
 import { PassportProvider } from '@/passport';
 import { trackAppStart } from '@/stats';
@@ -35,6 +36,7 @@ export default function RootLayout() {
       <ContentProvider>
         <PassportProvider>
         <FavoritesProvider>
+        <AccountProvider>
           <WhenReady>
             <StatusBar style="light" />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
@@ -58,6 +60,7 @@ export default function RootLayout() {
               <Stack.Screen name="story/[id]" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
             </Stack>
           </WhenReady>
+        </AccountProvider>
         </FavoritesProvider>
         </PassportProvider>
       </ContentProvider>

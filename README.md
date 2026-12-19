@@ -138,6 +138,16 @@ npx expo start
 - الرحلات المكتوبة من برامج الوكالات (PDF) في `src/data/offer-seeds.ts`؛ زر «استيراد الرحلات الجاهزة» يضيفها مخفية، ثم يفعّلها المشرف. في نسخة التطوير تظهر قبل استيرادها للمعاينة.
 - الأولى: «خمسة أيام في التادرارت الحمراء» لوكالة تورست (يناير–فبراير 2027، 600 € للشخص لأربعة أشخاص).
 
+## الترحيب والحساب
+
+- **الشاشات الترحيبية** (`src/app/welcome.tsx`): اختيار اللغة، ثم أربع شرائح بصور التاسيلي (اكتشف، جولات 360، رحلات وإقامة، جوازك وحسابك)، بالسحب أو بزر «التالي». في الأخيرة: «المتابعة بحساب Google» أو «المتابعة كزائر». تُعاد من «حسابي» ← «التعريف بالتطبيق».
+- **حساب Google** (`src/account.tsx`، `src/components/google-button.tsx`): الجلسة المجهولة للهاتف تُرقّى إلى حساب Google (Firebase Auth عبر REST)، وتُحفظ المفضلة وأختام الجواز في `users/{uid}` (لا يقرؤها إلا صاحبها، انظر `firestore.rules`) وتُدمج عند الدخول من هاتف آخر.
+- **قبل أن يعمل الزر** (يبقى معطّلًا حتى ذلك):
+  1. Firebase Console ← Authentication ← Sign-in method ← فعّل **Google**. يُنشئ Firebase «Web client» ← انسخ معرّفه إلى `GOOGLE_CLIENT.web` في `src/data/google.ts`.
+  2. Google Cloud Console ← Credentials ← أنشئ OAuth client من نوع **Android** للحزمة `com.gotassili.app` مع بصمة SHA-1 لمفتاح التوقيع (من `eas credentials` بعد أول بناء، ومن Play Console ← App signing للنسخة المنشورة) ← `GOOGLE_CLIENT.android`. ولآيفون عميل **iOS** ← `GOOGLE_CLIENT.ios`.
+  3. لنسخة الويب: أضف نطاق الموقع إلى «Authorized JavaScript origins» في عميل الويب.
+- لا يعمل التسجيل داخل Expo Go (لا يستقبل رجوع Google)؛ يعمل في نسخة الويب وفي التطبيق المبني بـ EAS.
+
 ## لوحة التحكم (للمشرفين)
 
 https://rouh-tassili.web.app/admin/ — الدخول بحساب Google مسجَّل في مجموعة `admins` في Firestore.
