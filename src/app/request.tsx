@@ -11,11 +11,10 @@ import { createSigned } from '@/data/firestore';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { liveAuth } from '@/live/auth';
+import { CONTACT_KEY as KEY } from '@/contact';
 import { trackAgency } from '@/stats';
 import { colors, fonts } from '@/theme';
 
-/** Name and number are remembered on the phone only, to fill the next request. */
-const KEY = 'rouh-tassili/request-contact/v1';
 
 /**
  * Booking request to one agency, optionally for one of its trips. Sent to Firestore

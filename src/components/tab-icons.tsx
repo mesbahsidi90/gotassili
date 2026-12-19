@@ -4,7 +4,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
  * Tab bar pictograms in the style of the logo: filled figures from the Tassili rock art,
  * drawn in a 100×100 box. The giraffe and the archer are the logo's own figures.
  */
-export type TabIconName = 'giraffe' | 'archer' | 'camel' | 'tent' | 'pin' | 'sunwheel' | 'tifinagh';
+export type TabIconName = 'giraffe' | 'archer' | 'camel' | 'tent' | 'traveler' | 'pin' | 'sunwheel' | 'tifinagh';
 
 const GIRAFFE =
   'M10.0 62.0 L15.7 51.8 L42.0 40.0 L57.7 12.3 L57.1 3.9 L59.8 2.2 L62.1 5.7 L64.0 1.8 L67.1 3.7 L66.0 8.0 L73.7 7.6 L79.4 13.4 L69.7 16.0 L60.4 45.8 L58.9 96.0 L53.1 95.8 L51.7 62.4 L51.0 61.8 L50.0 95.9 L44.7 96.2 L44.9 61.9 L31.7 63.3 L31.8 96.3 L26.0 95.8 L26.1 63.9 L24.2 64.1 L23.7 95.8 L18.0 95.7 L17.6 61.9 L14.1 60.1 Z ' +
@@ -18,6 +18,10 @@ const CAMEL =
 const TENT =
   'M10 56 C22 30 78 30 90 56 L90 60 L84 67 L78 60 L72 67 L66 60 L60 67 L54 60 L48 67 L42 60 L36 67 L30 60 L24 67 L18 60 L10 60 Z M27 62 h5 v28 h-5 Z M47.5 60 h5 v30 h-5 Z M68 62 h5 v28 h-5 Z M10 54 L3 90 L7 90 L13 57 Z M90 54 L97 90 L93 90 L87 57 Z M14 89 h72 v4 h-72 Z';
 const STARS: [number, number][] = [[20, 16], [50, 11], [80, 17]];
+/** A veiled Tuareg in his robe, holding a spear, as on the late engravings: the visitor's own space. */
+const TRAVELER =
+  'M46 5 a13 13 0 1 0 0.1 0 Z M37 15 h18 v5 h-18 Z ' +
+  'M30 37 C34 32 58 32 62 37 L72 90 L54 90 L50 70 L46 90 L20 90 Z';
 /** A pin over a dotted route, like a trail painted on the rock. */
 const PIN = 'M56 4 C72 4 84 16 84 31 C84 50 56 74 56 74 C56 74 28 50 28 31 C28 16 40 4 56 4 Z M56 21 a10 10 0 1 0 0.1 0 Z';
 const ROUTE: [number, number][] = [[14, 92], [26, 86], [38, 88], [50, 84]];
@@ -48,6 +52,13 @@ export function TabIcon({ name, size = 30, color }: { name: TabIconName; size?: 
           {STARS.map(([x, y]) => (
             <Circle key={x} cx={x} cy={y} r={3.5} fill={color} />
           ))}
+        </>
+      ) : null}
+      {name === 'traveler' ? (
+        <>
+          <Path d={TRAVELER} fill={color} fillRule="evenodd" />
+          <Path d="M82 4 L82 95 M60 44 L82 52" stroke={color} strokeWidth={5} strokeLinecap="round" />
+          <Path d="M82 2 L77 14 L87 14 Z" fill={color} />
         </>
       ) : null}
       {name === 'pin' ? (

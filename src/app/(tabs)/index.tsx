@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -24,11 +24,11 @@ import { useI18n, type L } from '@/i18n';
 import { colors, fonts } from '@/theme';
 
 /** The four sections, in the order of a visitor's journey; each leads to its tab. */
-const JOURNEY: { icon: TabIconName; label: L; to: '/' | '/tours' | '/trips' | '/stays' }[] = [
+const JOURNEY: { icon: TabIconName; label: L; to: Href }[] = [
   { icon: 'giraffe', label: S.tabs.discover, to: '/' },
   { icon: 'archer', label: S.tabs.tours, to: '/tours' },
   { icon: 'camel', label: S.tabs.trips, to: '/trips' },
-  { icon: 'tent', label: S.tabs.stays, to: '/stays' },
+  { icon: 'tent', label: S.tabs.stays, to: { pathname: '/trips', params: { view: 'stays' } } },
 ];
 
 /** Discover: the Tassili, its people and culture, and what to know before the visit. */
@@ -93,7 +93,7 @@ export default function Discover() {
           <View style={[row, { gap: 8 }]}>
             {JOURNEY.map((j, i) => (
               <Pressable
-                key={j.to}
+                key={j.icon}
                 accessibilityRole="button"
                 accessibilityLabel={t(j.label)}
                 disabled={i === 0}

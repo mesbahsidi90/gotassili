@@ -36,7 +36,7 @@ export default function Offers() {
         ) : (
           offers.map((o) => <OfferCard key={o.id} offer={o} agency={agencies.find((a) => a.id === o.agencyId)} />)
         )}
-        <NextCard icon="tent" title={t(S.hub.next.stays)} hint={t(S.hub.next.staysHint)} to="/stays" />
+        <NextCard icon="tent" title={t(S.hub.next.stays)} hint={t(S.hub.next.staysHint)} to={{ pathname: '/trips', params: { view: 'stays' } }} />
       </ScrollView>
     </SafeAreaView>
   );

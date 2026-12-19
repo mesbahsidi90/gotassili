@@ -12,7 +12,7 @@ const TABS: { name: string; title: L; icon: TabIconName }[] = [
   { name: 'index', title: S.tabs.discover, icon: 'giraffe' },
   { name: 'tours', title: S.tabs.tours, icon: 'archer' },
   { name: 'trips', title: S.tabs.trips, icon: 'camel' },
-  { name: 'stays', title: S.tabs.stays, icon: 'tent' },
+  { name: 'account', title: S.tabs.account, icon: 'traveler' },
 ];
 
 // Discover is the tab the app opens on and the one "back" returns to.
