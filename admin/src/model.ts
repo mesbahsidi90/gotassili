@@ -88,6 +88,9 @@ export type RequestDoc = {
   createdAt?: Timestamp;
 };
 
+export type TripDay = { title: L; text: L; night?: L };
+export type PriceTier = { people: number; perPerson: number };
+
 /** offers/{auto id}: a trip sold by an agency. */
 export type OfferDoc = {
   agencyId: string;
@@ -100,6 +103,21 @@ export type OfferDoc = {
   season: L;
   active: boolean;
   order: number;
+  /* the full program, shown on the trip's own page (all optional) */
+  /** photo: the key of a photo bundled in the app (such as "tadrart"), or an https address */
+  cover?: string;
+  /** places the trip passes, shown as tags */
+  stops?: L[];
+  /** one entry per day; `night` says where the night is spent */
+  program?: TripDay[];
+  includes?: L[];
+  excludes?: L[];
+  bring?: L[];
+  /** price per person by group size, in `currency` (when priceDzd is not set) */
+  priceTiers?: PriceTier[];
+  currency?: 'EUR' | 'USD' | 'DZD';
+  dates?: L;
+  payment?: L;
   /** written by the agency itself: while hidden, it waits for an admin */
   byAgency?: boolean;
   updatedAt?: Timestamp;

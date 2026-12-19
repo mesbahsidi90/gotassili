@@ -3,6 +3,8 @@ import { createContext, use, useEffect, useMemo, useState, type ReactNode } from
 
 import { listWhereTrue } from '@/data/firestore';
 import { SITES, type Hotspot, type Scene, type SceneLink, type Site } from '@/data/sites';
+import { SEED_OFFERS } from '@/data/offer-seeds';
+import type { Offer } from '@/data/offer-types';
 import { STAYS, type Stay } from '@/data/stays';
 import { STORIES, type StoryGroup } from '@/data/stories';
 import { ESSENTIALS, type Essential } from '@/data/essentials';
@@ -44,17 +46,7 @@ export type Agency = {
   verified: boolean;
 };
 
-export type Offer = {
-  id: string;
-  agencyId: string;
-  title: L;
-  description: L;
-  days: number;
-  priceDzd: number | null;
-  sites: string[];
-  season: L;
-  order: number;
-};
+export type { Offer, PriceTier, TripDay } from '@/data/offer-types';
 
 /** news/{id}: announcements and events written in the dashboard. Dates are YYYY-MM-DD. */
 export type News = {
@@ -186,7 +178,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     return {
       sites: mergeSites(remote.sites),
       agencies: remote.agencies,
-      offers: remote.offers.filter((o) => agencyIds.has(o.agencyId)).sort((a, b) => a.order - b.order),
+      // in development, the ready trips not yet imported from the dashboard show too, to preview their page
+      offers: [...remote.offers, ...(__DEV__ ? SEED_OFFERS.filter((s) => !remote.offers.some((o) => o.id === s.id)) : [])]
+        .filter((o) => agencyIds.has(o.agencyId))
+        .sort((a, b) => a.order - b.order),
       events,
       posts,
       // shown on the home screen: an alert first, then anything pinned

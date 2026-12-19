@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { emptyL, remove, save, useCollection, type AgencyDoc, type OfferDoc, type SiteDoc, type WithId } from '../model';
+import { SEED_OFFERS } from '@/data/offer-seeds';
+import { emptyL, remove, save, useCollection, type AgencyDoc, type L, type OfferDoc, type PriceTier, type SiteDoc, type TripDay, type WithId } from '../model';
 import { Check, Drawer, errorText, isFilled, LField, NumberField, toast } from '../ui';
 
 const price = new Intl.NumberFormat('ar-DZ-u-nu-latn');
@@ -28,6 +29,22 @@ export function OffersPage({ agency: mine }: { me: string; agency?: WithId<Agenc
   const [agencyFilter, setAgencyFilter] = useState('');
 
   const agency = (id: string) => agencies?.find((a) => a.id === id);
+  // trips written in the app from an agency's own program, not yet in Firestore
+  const ready = SEED_OFFERS.filter((o) => !rows?.some((r) => r.id === o.id) && agencies?.some((a) => a.id === o.agencyId));
+  const [importing, setImporting] = useState(false);
+  const importReady = async () => {
+    setImporting(true);
+    try {
+      for (const { id, ...o } of ready) {
+        // saved hidden: an admin reads it over, then shows it in the app
+        await save('offers', id, cleanOffer({ ...o, agencyName: agency(o.agencyId)?.name ?? '', active: false }));
+      }
+      toast(`استُوردت ${ready.length} رحلة مخفية. افتحها وراجعها ثم فعّل «معروضة في التطبيق».`);
+    } catch (e) {
+      toast(errorText(e));
+    }
+    setImporting(false);
+  };
   const list = [...(rows ?? [])].filter((o) => !agencyFilter || o.agencyId === agencyFilter).sort((a, b) => a.order - b.order);
 
   return (
@@ -43,7 +60,14 @@ export function OffersPage({ agency: mine }: { me: string; agency?: WithId<Agenc
               : 'رحلات تعرضها الوكالات في التطبيق. الحجز يتم بالتواصل المباشر مع الوكالة.'}
           </p>
         </div>
-        <button className="btn primary" disabled={!agencies?.length} onClick={() => setEdit('new')}>+ باقة جديدة</button>
+        <div className="row">
+          {!mine && rows && ready.length > 0 && (
+            <button className="btn" disabled={importing} onClick={importReady} title={ready.map((o) => o.title.ar).join('، ')}>
+              استيراد الرحلات الجاهزة ({ready.length})
+            </button>
+          )}
+          <button className="btn primary" disabled={!agencies?.length} onClick={() => setEdit('new')}>+ باقة جديدة</button>
+        </div>
       </div>
       {error && <p className="notice error">{errorText(error)}</p>}
       {agencies?.length === 0 && <p className="notice">أضف وكالة أولًا من صفحة «الوكالات السياحية»، ثم أضف باقاتها هنا.</p>}
@@ -130,6 +154,7 @@ function OfferEditor(props: {
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const set = <K extends keyof OfferDoc>(k: K, v: OfferDoc[K]) => setD((p) => ({ ...p, [k]: v }));
+  const setDay = (i: number, v: TripDay) => set('program', (d.program ?? []).map((x, j) => (j === i ? v : x)));
   const toggleSite = (id: string) => set('sites', d.sites.includes(id) ? d.sites.filter((s) => s !== id) : [...d.sites, id]);
 
   const problem = !d.agencyId
@@ -144,7 +169,8 @@ function OfferEditor(props: {
     setSaving(true);
     try {
       const agencyName = agencies.find((a) => a.id === d.agencyId)?.name ?? '';
-      const data = asAgency ? { ...d, agencyName, byAgency: true, active: canPublish && d.active } : { ...d, agencyName };
+      const base = cleanOffer({ ...d, agencyName });
+      const data = asAgency ? { ...base, byAgency: true, active: canPublish && d.active } : base;
       await save('offers', offer?.id ?? null, data);
       toast('حُفظت الباقة');
       onClose();
@@ -213,6 +239,115 @@ function OfferEditor(props: {
           {sites.length === 0 && <span className="small muted">استورد المواقع أولًا من صفحة «المواقع والجولات».</span>}
         </div>
       </div>
+
+      <h3 style={{ margin: '12px 0 0' }}>البرنامج الكامل (صفحة الرحلة في التطبيق)</h3>
+      <p className="small muted" style={{ margin: 0 }}>اختياري. حين يُكتب برنامج الأيام يظهر في بطاقة الرحلة زر «البرنامج الكامل».</p>
+      <label className="field">
+        <span>صورة الغلاف: اسم صورة في التطبيق (مثل tadrart، sefar، admer) أو رابط https</span>
+        <input dir="ltr" value={d.cover ?? ''} onChange={(e) => set('cover', e.target.value)} />
+      </label>
+
+      <div className="stack" style={{ gap: 10 }}>
+        <div className="row">
+          <span className="small" style={{ fontWeight: 600 }}>الأيام ({d.program?.length ?? 0})</span>
+          <span className="spacer" />
+          <button className="btn" onClick={() => set('program', [...(d.program ?? []), { title: emptyL(), text: emptyL(), night: emptyL() }])}>+ يوم</button>
+        </div>
+        {(d.program ?? []).map((day, i, all) => (
+          <div className="card stack" key={i} style={{ gap: 8 }}>
+            <div className="row">
+              <strong>اليوم {i + 1}</strong>
+              <span className="spacer" />
+              <button className="btn" disabled={i === 0} onClick={() => set('program', move(all, i, -1))}>↑</button>
+              <button className="btn" disabled={i === all.length - 1} onClick={() => set('program', move(all, i, 1))}>↓</button>
+              <button className="btn danger" onClick={() => set('program', all.filter((_, j) => j !== i))}>حذف</button>
+            </div>
+            <LField label="عنوان اليوم" value={day.title} onChange={(v) => setDay(i, { ...day, title: v })} />
+            <LField label="ما يحدث فيه" value={day.text} onChange={(v) => setDay(i, { ...day, text: v })} multiline />
+            <LField label="المبيت (مثل: تخييم · الليلة 1)" value={day.night ?? emptyL()} onChange={(v) => setDay(i, { ...day, night: v })} />
+          </div>
+        ))}
+      </div>
+
+      <div className="stack" style={{ gap: 8 }}>
+        <div className="row">
+          <span className="small" style={{ fontWeight: 600 }}>السعر حسب عدد الأشخاص (حين لا يُكتب السعر بالدينار)</span>
+          <span className="spacer" />
+          <select value={d.currency ?? 'EUR'} onChange={(e) => set('currency', e.target.value as OfferDoc['currency'])}>
+            <option value="EUR">€ يورو</option>
+            <option value="USD">$ دولار</option>
+            <option value="DZD">دج دينار</option>
+          </select>
+          <button className="btn" onClick={() => set('priceTiers', [...(d.priceTiers ?? []), { people: 2, perPerson: 0 }])}>+ سعر</button>
+        </div>
+        {(d.priceTiers ?? []).map((p, i, all) => (
+          <div className="row" key={i} style={{ alignItems: 'end' }}>
+            <div style={{ width: 140 }}><NumberField label="عدد الأشخاص" value={p.people} min={1} onChange={(v) => set('priceTiers', all.map((x, j) => (j === i ? { ...x, people: v ?? 1 } : x)))} /></div>
+            <div style={{ width: 160 }}><NumberField label="السعر للشخص" value={p.perPerson} min={0} onChange={(v) => set('priceTiers', all.map((x, j) => (j === i ? { ...x, perPerson: v ?? 0 } : x)))} /></div>
+            <button className="btn danger" onClick={() => set('priceTiers', all.filter((_, j) => j !== i))}>حذف</button>
+          </div>
+        ))}
+      </div>
+
+      <LinesField label="محطات الرحلة (سطر لكل محطة)" value={d.stops} onChange={(v) => set('stops', v)} />
+      <LinesField label="يشمل السعر (سطر لكل بند)" value={d.includes} onChange={(v) => set('includes', v)} />
+      <LinesField label="لا يشمل (سطر لكل بند)" value={d.excludes} onChange={(v) => set('excludes', v)} />
+      <LinesField label="ماذا تحضر معك (سطر لكل غرض)" value={d.bring} onChange={(v) => set('bring', v)} />
+      <LField label="المواعيد" value={d.dates ?? emptyL()} onChange={(v) => set('dates', v)} multiline />
+      <LField label="طريقة الدفع" value={d.payment ?? emptyL()} onChange={(v) => set('payment', v)} multiline />
     </Drawer>
+  );
+}
+
+const move = <T,>(list: T[], i: number, by: number) => {
+  const out = [...list];
+  const [x] = out.splice(i, 1);
+  out.splice(i + by, 0, x);
+  return out;
+};
+
+const filled = (l?: L) => !!l && !!(l.ar.trim() || l.fr.trim());
+
+/** Drops the empty optional fields, so Firestore keeps no blank program parts. */
+function cleanOffer(o: OfferDoc): OfferDoc {
+  const { cover, stops, program, includes, excludes, bring, priceTiers, currency, dates, payment, ...rest } = o;
+  const list = (v?: L[]) => (v ?? []).filter(filled);
+  const days = (program ?? []).filter((d) => filled(d.title) || filled(d.text)).map((d) => (filled(d.night) ? d : { title: d.title, text: d.text }));
+  const tiers: PriceTier[] = (priceTiers ?? []).filter((p) => p.people > 0 && p.perPerson > 0);
+  return {
+    ...rest,
+    ...(cover?.trim() ? { cover: cover.trim() } : {}),
+    ...(list(stops).length ? { stops: list(stops) } : {}),
+    ...(days.length ? { program: days } : {}),
+    ...(list(includes).length ? { includes: list(includes) } : {}),
+    ...(list(excludes).length ? { excludes: list(excludes) } : {}),
+    ...(list(bring).length ? { bring: list(bring) } : {}),
+    ...(tiers.length ? { priceTiers: tiers, currency: currency ?? 'EUR' } : {}),
+    ...(filled(dates) ? { dates } : {}),
+    ...(filled(payment) ? { payment } : {}),
+  };
+}
+
+/**
+ * A list in three languages, one item per line: line 1 in Arabic goes with line 1 in French and English.
+ * Typed as text so a whole list can be pasted at once.
+ */
+function LinesField({ label, value, onChange }: { label: string; value?: L[]; onChange: (v: L[]) => void }) {
+  const items = value ?? [];
+  const col = (k: 'ar' | 'fr' | 'en') => items.map((x) => x[k] ?? '').join('\n');
+  const setCol = (k: 'ar' | 'fr' | 'en', text: string) => {
+    const lines = text.split('\n');
+    const n = Math.max(lines.length, ...(['ar', 'fr', 'en'] as const).filter((c) => c !== k).map((c) => (col(c) ? col(c).split('\n').length : 0)));
+    onChange(Array.from({ length: n }, (_, i) => ({ ar: items[i]?.ar ?? '', fr: items[i]?.fr ?? '', en: items[i]?.en ?? '', [k]: lines[i] ?? '' })));
+  };
+  return (
+    <div className="stack" style={{ gap: 4 }}>
+      <span className="small" style={{ fontWeight: 600, color: 'var(--muted)' }}>{label}</span>
+      <div className="lpair">
+        <textarea aria-label={`${label} (عربي)`} placeholder="بالعربية" rows={4} value={col('ar')} onChange={(e) => setCol('ar', e.target.value)} />
+        <textarea aria-label={`${label} (français)`} placeholder="En français" className="fr" dir="ltr" rows={4} value={col('fr')} onChange={(e) => setCol('fr', e.target.value)} />
+        <textarea aria-label={`${label} (English)`} placeholder="In English (اختياري)" className="fr en" dir="ltr" rows={4} value={col('en')} onChange={(e) => setCol('en', e.target.value)} />
+      </div>
+    </div>
   );
 }
