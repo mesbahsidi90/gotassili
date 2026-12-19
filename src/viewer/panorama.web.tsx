@@ -1,7 +1,7 @@
 import { createElement, forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
-import type { Hotspot } from '@/data/sites';
+import type { Hotspot, SceneLink } from '@/data/sites';
 import { colors } from '@/theme';
 
 import { usePanoSrc } from './pano-src';
@@ -9,13 +9,13 @@ import { buildViewerHtml, type ViewerMessage } from './viewer-html';
 
 export type PanoramaHandle = { turn: (degrees: number) => void; mark: (index: number) => void; pick: (on: boolean) => void };
 
-type Props = { siteId: string; image?: number; hotspots: Hotspot[]; onMessage: (m: ViewerMessage) => void };
+type Props = { siteId: string; image?: number; hotspots: Hotspot[]; links?: SceneLink[]; onMessage: (m: ViewerMessage) => void };
 
 /** Web preview of the 360° viewer: same Pannellum page in an iframe (react-native-webview has no web support). */
-export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ siteId, image, hotspots, onMessage }, ref) {
+export const Panorama = forwardRef<PanoramaHandle, Props>(function Panorama({ siteId, image, hotspots, links, onMessage }, ref) {
   const frame = useRef<HTMLIFrameElement | null>(null);
   const src = usePanoSrc(siteId, image, (message) => onMessage({ type: 'error', message }));
-  const html = useMemo(() => (src ? buildViewerHtml(src, hotspots, 'web') : null), [src, hotspots]);
+  const html = useMemo(() => (src ? buildViewerHtml(src, hotspots, 'web', links) : null), [src, hotspots, links]);
 
   useEffect(() => {
     const handler = (e: MessageEvent) => {

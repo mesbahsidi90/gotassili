@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -16,7 +16,7 @@ import { useI18n } from '@/i18n';
 import { useFavorites } from '@/favorites';
 import { usePassport } from '@/passport';
 import { track } from '@/stats';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function SiteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,6 +25,7 @@ export default function SiteScreen() {
   const { t, start } = useI18n();
   const { stamps } = usePassport();
   const { isFavorite, toggle } = useFavorites();
+  const [more, setMore] = useState(false);
 
   useEffect(() => {
     if (site) track(`site_${site.id}`);
@@ -103,12 +104,11 @@ export default function SiteScreen() {
 
       <View style={{ padding: 22, gap: 18 }}>
         <View style={[{ gap: 2 }, start]}>
-          <Row style={{ gap: 6, flexWrap: 'wrap' }}>
-            <Pill label={hashtag(site.tag)} />
-            {site.era ? <Pill tone="plain" label={hashtag(site.era)} /> : null}
-            <Pill tone="plain" label={hashtag(S.tabs.tours)} />
-            {stamps[site.id] ? <Pill label={t(S.experiences.visited)} tone="green" /> : null}
-          </Row>
+          {stamps[site.id] ? (
+            <Row>
+              <Pill label={t(S.experiences.visited)} tone="green" />
+            </Row>
+          ) : null}
           <Txt variant="hero" style={{ marginTop: 6 }}>
             {t(site.name)}
           </Txt>
@@ -116,7 +116,28 @@ export default function SiteScreen() {
           <View style={{ width: 72, height: 4, backgroundColor: colors.text, marginTop: 12 }} />
         </View>
 
-        <Txt variant="body">{t(site.description)}</Txt>
+        <View style={[{ gap: 8 }, start]}>
+          <Txt variant="title">{t(S.site.about)}</Txt>
+          <Txt variant="body" numberOfLines={more ? undefined : 5}>
+            {t(site.description)}
+          </Txt>
+          <Row style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+            {[hashtag(site.tag), ...(site.era ? [hashtag(site.era)] : []), hashtag(S.tabs.tours)].map((tag) => (
+              <View key={tag} style={{ borderWidth: 1.5, borderColor: colors.ochre, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 8 }}>
+                <Txt variant="small" color={colors.text} style={{ fontFamily: fonts.bodySemi }}>
+                  {tag}
+                </Txt>
+              </View>
+            ))}
+          </Row>
+          {t(site.description).length > 220 ? (
+            <Pressable accessibilityRole="button" onPress={() => setMore((m) => !m)} hitSlop={8} style={{ marginTop: 4 }}>
+              <Txt variant="heading" color={colors.ochre} style={{ fontSize: 15 }}>
+                {t(more ? S.site.readLess : S.site.readMore)}
+              </Txt>
+            </Pressable>
+          ) : null}
+        </View>
 
         <Button label={t(S.site.enterTour)} icon="globe" onPress={enter} />
 

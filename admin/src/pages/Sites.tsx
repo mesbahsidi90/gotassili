@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { PANOS_HOST } from '../firebase';
 import { SITES } from '@/data/sites';
 
-import { APP_SITE_IDS, emptyL, importBundledSites, save, useCollection, type Hotspot, type L, type SceneDoc, type SiteDoc, type WithId } from '../model';
+import { APP_SITE_IDS, emptyL, importBundledSites, save, useCollection, type Hotspot, type L, type SceneDoc, type SceneLinkDoc, type SiteDoc, type WithId } from '../model';
 import { Check, Drawer, errorText, isFilled, LField, NumberField, toast } from '../ui';
 
 type Manifest = { updated: string; panos: Record<string, { path: string; bytes: number }> };
@@ -117,12 +117,20 @@ const L0 = (l?: L): L => ({ ar: l?.ar ?? '', fr: l?.fr ?? '', en: l?.en ?? '' })
 
 /** Firestore refuses undefined values: keep only the optional fields that are filled in. */
 function cleanSite(d: SiteDoc): SiteDoc {
-  const { sceneName, era, scenes, ...rest } = d;
+  const { sceneName, era, scenes, links, narration, ...rest } = d;
   return {
     ...rest,
     ...(sceneName && isFilled(sceneName) ? { sceneName } : {}),
     ...(era && isFilled(era) ? { era } : {}),
-    scenes: (scenes ?? []).map((sc) => ({ id: sc.id, name: sc.name, hotspots: sc.hotspots })),
+    ...(links ? { links } : {}),
+    ...(narration && narration.ar.trim() ? { narration } : {}),
+    scenes: (scenes ?? []).map((sc) => ({
+      id: sc.id,
+      name: sc.name,
+      hotspots: sc.hotspots,
+      ...(sc.links ? { links: sc.links } : {}),
+      ...(sc.narration && sc.narration.ar.trim() ? { narration: sc.narration } : {}),
+    })),
   };
 }
 
@@ -134,11 +142,14 @@ function SiteEditor({ site, onClose }: { site: WithId<SiteDoc>; onClose: () => v
     ...initial,
     sceneName: L0(initial.sceneName ?? bundled?.sceneName),
     era: L0(initial.era ?? bundled?.era),
-    scenes: (initial.scenes ?? bundled?.scenes ?? []).map((sc) => ({ id: sc.id, name: L0(sc.name), hotspots: sc.hotspots ?? [] })),
+    links: initial.links ?? bundled?.links,
+    narration: L0(initial.narration ?? bundled?.narration),
+    scenes: (initial.scenes ?? bundled?.scenes ?? []).map((sc) => ({ id: sc.id, name: L0(sc.name), hotspots: sc.hotspots ?? [], links: sc.links, narration: L0(sc.narration) })),
   }));
   const photos = usePublishedPanos();
   const scenes = d.scenes ?? [];
   const setScene = (i: number, sc: SceneDoc) => set('scenes', scenes.map((x, j) => (j === i ? sc : x)));
+  const sceneOptions = [{ id, label: `1 · ${d.sceneName?.ar || 'المدخل'}` }, ...scenes.map((sc, i) => ({ id: sc.id, label: `${i + 2} · ${sc.name.ar || sc.id}` }))];
   const nextSceneId = () => {
     let n = 2;
     while (scenes.some((sc) => sc.id === `${id}-${n}`)) n++;
@@ -209,6 +220,8 @@ function SiteEditor({ site, onClose }: { site: WithId<SiteDoc>; onClose: () => v
             <LField label="اسم المشهد (افتراضيًا: المدخل)" value={d.sceneName ?? emptyL()} onChange={(v) => set('sceneName', v)} />
           </div>
         </div>
+        <LField label="التعليق الصوتي (يقرؤه الهاتف بزر التشغيل؛ افتراضيًا: الوصف)" value={d.narration ?? emptyL()} onChange={(v) => set('narration', v)} multiline />
+        <LinksEditor value={d.links} self={id} scenes={sceneOptions} onChange={(v) => set('links', v)} />
       </div>
 
       <div className="row">
@@ -253,6 +266,8 @@ function SiteEditor({ site, onClose }: { site: WithId<SiteDoc>; onClose: () => v
               <LField label="اسم المشهد" value={sc.name} onChange={(v) => setScene(i, { ...sc, name: v })} />
             </div>
           </div>
+          <LField label="التعليق الصوتي (اختياري)" value={sc.narration ?? emptyL()} onChange={(v) => setScene(i, { ...sc, narration: v })} multiline />
+          <LinksEditor value={sc.links} self={sc.id} scenes={sceneOptions} onChange={(v) => setScene(i, { ...sc, links: v })} />
           <div className="row">
             <span className="small" style={{ fontWeight: 600 }}>نقاط المعلومات ({sc.hotspots.length})</span>
             <span className="spacer" />
@@ -308,6 +323,46 @@ function ScenePhoto({ url, missing }: { url?: string; missing?: boolean }) {
   return (
     <div className="scene-photo">
       {url ? <img src={url} alt="" /> : <span className="small">{missing ? 'لم تُنشر صورته بعد' : '…'}</span>}
+    </div>
+  );
+}
+
+/**
+ * Arrows of one scene. "Automatic" draws one ahead to the next scene and one behind to the previous.
+ * Set by hand, each arrow has a direction (yaw, pitch: from placement mode in the tour) and a target scene.
+ */
+function LinksEditor({ value, self, scenes, onChange }: { value?: SceneLinkDoc[]; self: string; scenes: { id: string; label: string }[]; onChange: (v: SceneLinkDoc[] | undefined) => void }) {
+  const others = scenes.filter((s) => s.id !== self);
+  if (others.length === 0) return null;
+  const auto = value === undefined;
+  const setLink = (i: number, l: SceneLinkDoc) => onChange((value ?? []).map((x, j) => (j === i ? l : x)));
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <div className="row">
+        <span className="small" style={{ fontWeight: 600 }}>أسهم الانتقال</span>
+        <span className="spacer" />
+        <Check label="تلقائية (للمشهد التالي والسابق)" checked={auto} onChange={(v) => onChange(v ? undefined : [])} />
+      </div>
+      {!auto && (
+        <>
+          {(value ?? []).map((l, i) => (
+            <div className="row" key={i} style={{ alignItems: 'end' }}>
+              <div style={{ width: 100 }}><NumberField label="yaw" value={l.yaw} min={-180} max={180} onChange={(v) => setLink(i, { ...l, yaw: v ?? 0 })} /></div>
+              <div style={{ width: 100 }}><NumberField label="pitch" value={l.pitch} min={-90} max={90} onChange={(v) => setLink(i, { ...l, pitch: v ?? 0 })} /></div>
+              <label className="field" style={{ flex: 1, minWidth: 140 }}>
+                <span>يقود إلى</span>
+                <select value={l.to} onChange={(e) => setLink(i, { ...l, to: e.target.value })}>
+                  {others.map((o) => (
+                    <option key={o.id} value={o.id}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+              <button className="btn danger" onClick={() => onChange((value ?? []).filter((_, j) => j !== i))}>حذف</button>
+            </div>
+          ))}
+          <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => onChange([...(value ?? []), { yaw: 0, pitch: -30, to: others[0].id }])}>+ سهم</button>
+        </>
+      )}
     </div>
   );
 }

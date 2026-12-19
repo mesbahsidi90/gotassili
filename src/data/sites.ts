@@ -11,6 +11,8 @@ import type { PhotoKey } from '@/data/photos';
  * Fields marked [للإضافة] / [à compléter] still need verified information.
  */
 export type Hotspot = { yaw: number; pitch: number; title: L; text: L };
+/** An arrow drawn in a 360 photo; tapping it moves to another scene of the same site. */
+export type SceneLink = { yaw: number; pitch: number; to: string };
 
 export type Site = {
   id: string;
@@ -30,10 +32,14 @@ export type Site = {
   scenes?: Scene[];
   /** the rock-art period(s) seen at the site, shown on its page */
   era?: L;
+  /** arrows in the first scene; when not set, one arrow leads on to the next scene */
+  links?: SceneLink[];
+  /** text read aloud in the first scene; the site's description when not set */
+  narration?: L;
 };
 
 /** One more 360 photo of a site. Its id is the site id with a number: sefar-2, sefar-3… */
-export type Scene = { id: string; name: L; hotspots: Hotspot[] };
+export type Scene = { id: string; name: L; hotspots: Hotspot[]; links?: SceneLink[]; narration?: L };
 
 const TODO: L = { ar: '[للإضافة]', fr: '[à compléter]', en: '[to be completed]' };
 const PLATEAU: L = { ar: 'هضبة التاسيلي', fr: 'Plateau du Tassili', en: 'Tassili plateau' };

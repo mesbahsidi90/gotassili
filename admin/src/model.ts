@@ -43,12 +43,17 @@ export type SiteDoc = {
   scenes?: SceneDoc[];
   /** rock-art period(s), shown on the site's page */
   era?: L;
+  /** arrows in the first scene; automatic (next / previous scene) when not set */
+  links?: SceneLinkDoc[];
+  /** commentary read aloud in the first scene; the description when not set */
+  narration?: L;
   published: boolean;
   order: number;
   updatedAt?: Timestamp;
 };
 
-export type SceneDoc = { id: string; name: L; hotspots: Hotspot[] };
+export type SceneLinkDoc = { yaw: number; pitch: number; to: string };
+export type SceneDoc = { id: string; name: L; hotspots: Hotspot[]; links?: SceneLinkDoc[]; narration?: L };
 
 /** agencies/{auto id} */
 export type AgencyDoc = {
