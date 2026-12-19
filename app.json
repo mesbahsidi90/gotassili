@@ -2,10 +2,13 @@
   "expo": {
     "name": "روح التاسيلي",
     "slug": "rouh-tassili",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "gotassili",
+    "scheme": [
+      "gotassili",
+      "com.gotassili.app"
+    ],
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/images/icon.png",

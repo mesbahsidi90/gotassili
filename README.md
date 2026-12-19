@@ -153,6 +153,7 @@ npx expo start
   1. Firebase Console ← Authentication ← Sign-in method ← فعّل **Google**. يُنشئ Firebase «Web client» ← انسخ معرّفه إلى `GOOGLE_CLIENT.web` في `src/data/google.ts`.
   2. Google Cloud Console ← Credentials ← أنشئ OAuth client من نوع **Android** للحزمة `com.gotassili.app` مع بصمة SHA-1 لمفتاح التوقيع (من `eas credentials` بعد أول بناء، ومن Play Console ← App signing للنسخة المنشورة) ← `GOOGLE_CLIENT.android`. ولآيفون عميل **iOS** ← `GOOGLE_CLIENT.ios`.
   3. لنسخة الويب: أضف نطاق الموقع إلى «Authorized JavaScript origins» في عميل الويب.
+- **عميل Android الحالي** (`GoTassili Android (EAS preview)`): الحزمة `com.gotassili.app`، بصمة مفتاح EAS `1E:B9:97:…:3C:C3`، مع تفعيل «Custom URI scheme» (يرجع Google إلى `com.gotassili.app:/oauthredirect`، ولذلك هذا الاسم ضمن `scheme` في `app.json`). عند النشر في Google Play يُعاد توقيع التطبيق بمفتاح Google: أضف عميل Android ثانيًا ببصمة «App signing key» من Play Console.
 - لا يعمل التسجيل داخل Expo Go (لا يستقبل رجوع Google)؛ يعمل في نسخة الويب وفي التطبيق المبني بـ EAS.
 
 ## لوحة التحكم (للمشرفين)
