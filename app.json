@@ -67,6 +67,14 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "GoTassili: a visitor's guide to the Tassili n'Ajjer and Djanet, with 360° tours, rock-art history, an offline map and local agencies."
+    "description": "GoTassili: a visitor's guide to the Tassili n'Ajjer and Djanet, with 360° tours, rock-art history, an offline map and local agencies.",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }
