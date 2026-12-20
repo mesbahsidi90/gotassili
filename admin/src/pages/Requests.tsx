@@ -2,7 +2,8 @@ import { deleteDoc, doc } from 'firebase/firestore';
 import { useState } from 'react';
 
 import { db } from '../firebase';
-import { setRequestStatus, useCollection, type AgencyDoc, type RequestDoc, type RequestStatus, type WithId } from '../model';
+import { dateRange, setRequestStatus, useCollection, type AgencyDoc, type BookingDoc, type DepartureDoc, type RequestDoc, type RequestStatus, type WithId } from '../model';
+import { BookingEditor, newBooking } from './Bookings';
 import { errorText, toast } from '../ui';
 
 const STATUS: Record<RequestStatus, { label: string; tone: string }> = {
@@ -22,6 +23,10 @@ export function RequestsPage({ agency }: { me: string; agency?: WithId<AgencyDoc
   const agencies = useCollection<AgencyDoc>('agencies', agency ? null : undefined).rows;
   const [filter, setFilter] = useState<RequestStatus | 'open' | ''>('open');
   const [confirm, setConfirm] = useState<string | null>(null);
+  const only = agency ? (['agencyId', agency.id] as [string, string]) : null;
+  const departures = useCollection<DepartureDoc>('departures', only).rows;
+  const bookings = useCollection<BookingDoc>('bookings', only).rows;
+  const [convert, setConvert] = useState<WithId<RequestDoc> | null>(null);
 
   const list = [...(rows ?? [])]
     .filter((r) => (filter === 'open' ? r.status === 'new' || r.status === 'contacted' : !filter || r.status === filter))
@@ -73,7 +78,9 @@ export function RequestsPage({ agency }: { me: string; agency?: WithId<AgencyDoc
               <div className="row small" style={{ gap: 14, flexWrap: 'wrap' }}>
                 <span>الرحلة: <strong>{r.offerTitle || 'غير محددة'}</strong></span>
                 <span>الأشخاص: <strong className="num">{r.people}</strong></span>
-                {r.date && <span>التاريخ: <strong>{r.date}</strong></span>}
+                {r.departureId && departures?.find((d) => d.id === r.departureId) ? (
+                  <span>الموعد: <strong>{(() => { const d = departures.find((x) => x.id === r.departureId)!; return dateRange(d.start, d.end); })()}</strong></span>
+                ) : r.date ? <span>التاريخ: <strong>{r.date}</strong></span> : null}
                 {r.lang && <span>لغة الزائر: {LANG[r.lang]}</span>}
                 {!agency && <span>الوكالة: {agencies?.find((a) => a.id === r.agencyId)?.name ?? '…'}</span>}
               </div>
@@ -82,6 +89,10 @@ export function RequestsPage({ agency }: { me: string; agency?: WithId<AgencyDoc
                 <bdi dir="ltr" className="num">{r.contact}</bdi>
                 <a className="btn primary" href={`https://wa.me/${wa}?text=${text}`} target="_blank" rel="noreferrer">واتساب</a>
                 <a className="btn" href={`tel:${r.contact.replace(/[^\d+]/g, '')}`}>اتصال</a>
+                {agency && r.status !== 'done' && r.status !== 'cancelled' && !bookings?.some((b) => b.requestId === r.id) && (
+                  <button className="btn" onClick={() => setConvert(r)}>تحويل إلى حجز</button>
+                )}
+                {bookings?.some((b) => b.requestId === r.id) && <a className="pill good" href="#bookings">✓ صار حجزًا</a>}
                 <span className="spacer" />
                 <select aria-label="حالة الطلب" value={r.status} onChange={(e) => setStatus(r.id, e.target.value as RequestStatus)}>
                   {(Object.keys(STATUS) as RequestStatus[]).map((s) => <option key={s} value={s}>{STATUS[s].label}</option>)}
@@ -92,6 +103,23 @@ export function RequestsPage({ agency }: { me: string; agency?: WithId<AgencyDoc
           );
         })}
       </section>
+      {convert && agency && (
+        <BookingEditor
+          item={null}
+          start={newBooking(agency.id, {
+            requestId: convert.id,
+            name: convert.name,
+            contact: convert.contact,
+            people: convert.people,
+            offerTitle: convert.offerTitle ?? '',
+            departureId: departures?.some((d) => d.id === convert.departureId) ? convert.departureId! : '',
+            notes: [convert.date && `التاريخ الذي طلبه: ${convert.date}`, convert.message].filter(Boolean).join('\n'),
+          })}
+          departures={departures ?? []}
+          bookings={bookings ?? []}
+          onClose={() => setConvert(null)}
+        />
+      )}
     </div>
   );
 }

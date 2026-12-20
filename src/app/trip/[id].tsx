@@ -11,6 +11,7 @@ import { TabIcon } from '@/components/tab-icons';
 import { useContent, type Offer } from '@/content';
 import { PHOTOS } from '@/data/photos';
 import { S } from '@/data/strings';
+import { departureDates, seatsLeft } from '@/data/departures';
 import { coverOf, fromPrice, money } from '@/data/trip-price';
 import { useI18n } from '@/i18n';
 import { track, trackAgency } from '@/stats';
@@ -32,9 +33,10 @@ export default function Trip() {
 }
 
 function TripView({ offer }: { offer: Offer }) {
-  const { t, start } = useI18n();
+  const { t, start, lang, rtl } = useI18n();
   const insets = useSafeAreaInsets();
-  const { agencies, sites } = useContent();
+  const { agencies, sites, departures } = useContent();
+  const dates = departures.filter((d) => d.offerId === offer.id).slice(0, 6);
   const agency = agencies.find((a) => a.id === offer.agencyId);
   const cover = coverOf(offer) ?? PHOTOS.hero.src;
   const price = fromPrice(offer);
@@ -48,7 +50,8 @@ function TripView({ offer }: { offer: Offer }) {
     trackAgency(offer.agencyId, 'v');
   }, [offer.id, offer.agencyId]);
 
-  const book = () => agency && router.push({ pathname: '/request', params: { agencyId: agency.id, offerId: offer.id } });
+  const book = (departureId?: string) =>
+    agency && router.push({ pathname: '/request', params: { agencyId: agency.id, offerId: offer.id, ...(departureId ? { departureId } : {}) } });
   const whatsapp = () => {
     if (!agency?.whatsapp) return;
     trackAgency(offer.agencyId, 'c');
@@ -74,9 +77,12 @@ function TripView({ offer }: { offer: Offer }) {
               {t(offer.title)}
             </Txt>
             {agency ? (
-              <Txt variant="small" color={colors.ochre} style={{ fontFamily: fonts.bodySemi }}>
-                {t(S.trip.by)} {agency.name} · {agency.city}
-              </Txt>
+              <Row style={{ alignItems: 'center', gap: 8 }}>
+                {agency.logo ? <Image source={{ uri: agency.logo }} contentFit="cover" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.surface }} /> : null}
+                <Txt variant="small" color={colors.ochre} style={{ fontFamily: fonts.bodySemi, flexShrink: 1 }}>
+                  {t(S.trip.by)} {agency.name} · {agency.city}
+                </Txt>
+              </Row>
             ) : null}
           </View>
         </View>
@@ -88,6 +94,41 @@ function TripView({ offer }: { offer: Offer }) {
             <Fact icon="bag" label={t(S.trip.price)} value={price ? `${t(S.offers.from)} ${price}` : t(S.offers.onRequest)} />
             {t(offer.season) ? <Fact icon="sun" label={t(S.trip.when)} value={t(offer.season)} /> : null}
           </Row>
+
+          {/* dated departures published by the agency, with the seats left */}
+          {dates.length && agency ? (
+            <View style={{ gap: 10 }}>
+              <SectionTitle>{t(S.trip.departures)}</SectionTitle>
+              <Txt variant="tiny" color={colors.muted} style={start}>
+                {t(S.trip.departuresHint)}
+              </Txt>
+              {dates.map((d) => {
+                const left = seatsLeft(d);
+                return (
+                  <Pressable
+                    key={d.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: left === 0 }}
+                    disabled={left === 0}
+                    onPress={() => book(d.id)}
+                    style={({ pressed }) => ({ opacity: left === 0 ? 0.55 : pressed ? 0.85 : 1 })}>
+                    <Row style={{ alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: colors.line }}>
+                      <Icon name="calendar" size={22} color={colors.ochre} />
+                      <View style={[{ flex: 1 }, start]}>
+                        <Txt variant="heading" style={{ fontSize: 15, lineHeight: 22 }}>
+                          {departureDates(d, lang)}
+                        </Txt>
+                        <Txt variant="tiny" color={left === 0 ? colors.muted : left <= 2 ? colors.ochre : '#8FC587'}>
+                          {left === 0 ? t(S.trip.full) : left === 1 ? t(S.trip.oneSeat) : n(S.trip.seatsLeft, left)}
+                        </Txt>
+                      </View>
+                      {left > 0 ? <Icon name={rtl ? 'forward' : 'back'} size={18} color={colors.muted} /> : null}
+                    </Row>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
 
           {t(offer.description) ? (
             <Txt variant="body" color={colors.textSoft} style={[{ lineHeight: 27 }, start]}>
@@ -245,7 +286,7 @@ function TripView({ offer }: { offer: Offer }) {
             </Txt>
           </View>
           {agency.whatsapp ? <Button label={t(S.offers.whatsapp)} kind="outline" onPress={whatsapp} /> : null}
-          <Button label={t(S.trip.book)} icon="calendar" onPress={book} />
+          <Button label={t(S.trip.book)} icon="calendar" onPress={() => book()} />
         </Row>
       ) : null}
     </View>

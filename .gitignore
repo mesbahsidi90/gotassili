@@ -56,3 +56,6 @@ admin/node_modules/
 
 # web app build (npm run web:build)
 hosting/app/
+
+# emulator logs
+*-debug.log

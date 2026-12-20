@@ -78,6 +78,8 @@ export type RequestDoc = {
   agencyId: string;
   offerId?: string;
   offerTitle?: string;
+  /** the departure the visitor picked on the trip's page */
+  departureId?: string;
   name: string;
   contact: string;
   people: number;
@@ -247,4 +249,141 @@ export async function loadStats(days: number): Promise<DayStats[]> {
     out.push({ day: k, counts: byDay.get(k) ?? {} });
   }
   return out;
+}
+
+// ---- agency operations: departures, bookings, crew, media ----
+
+/**
+ * departures/{auto id}: one dated run of an agency's trip. When `public`, the app shows it on
+ * the trip's page with the seats left; `crew` holds ids from crew/ (opaque, the names stay private).
+ */
+export type DepartureStatus = 'open' | 'full' | 'cancelled' | 'done';
+export type DepartureDoc = {
+  agencyId: string;
+  offerId: string;
+  offerTitle: string;
+  /** yyyy-mm-dd */
+  start: string;
+  end: string;
+  seats: number;
+  /** people in the confirmed bookings of this departure, kept up to date by the dashboard */
+  seatsTaken: number;
+  status: DepartureStatus;
+  public: boolean;
+  crew: string[];
+  note: string;
+  updatedAt?: Timestamp;
+};
+
+/** bookings/{auto id}: a confirmed booking, private to the agency and the admins. */
+export type BookingStatus = 'confirmed' | 'cancelled' | 'done';
+export type Currency = 'DZD' | 'EUR' | 'USD';
+export type Payment = { amount: number; date: string; method: string; note: string };
+export type Participant = { name: string; nationality: string; passport: string; birth: string; note: string };
+export type BookingDoc = {
+  agencyId: string;
+  departureId: string;
+  offerTitle: string;
+  requestId: string;
+  name: string;
+  contact: string;
+  email: string;
+  people: number;
+  total: number;
+  currency: Currency;
+  payments: Payment[];
+  participants: Participant[];
+  notes: string;
+  status: BookingStatus;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+};
+
+/** crew/{auto id}: the agency's guides, drivers, cooks and vehicles. Private. */
+export type CrewKind = 'guide' | 'driver' | 'cook' | 'helper' | 'vehicle';
+export type CrewDoc = {
+  agencyId: string;
+  kind: CrewKind;
+  name: string;
+  phone: string;
+  /** languages for a guide, plate and model for a vehicle… */
+  detail: string;
+  /** places in a vehicle */
+  seats: number;
+  active: boolean;
+  updatedAt?: Timestamp;
+};
+
+/** agencyMedia/{agencyId}: logo and cover photo, small data: images (the app reads them). */
+export type AgencyMediaDoc = { agencyId: string; logo: string; cover: string; public: boolean; updatedAt?: Timestamp };
+
+export const CREW_KIND: Record<CrewKind, string> = {
+  guide: 'مرشد',
+  driver: 'سائق',
+  cook: 'طبّاخ',
+  helper: 'مساعد / جمّال',
+  vehicle: 'سيارة',
+};
+
+export const CURRENCY: Record<Currency, string> = { DZD: 'دج', EUR: '€', USD: '$' };
+
+const fmtNum = new Intl.NumberFormat('ar-DZ-u-nu-latn');
+export const money = (n: number, c: Currency) => `${fmtNum.format(Math.round(n))} ${CURRENCY[c]}`;
+
+export const paid = (b: Pick<BookingDoc, 'payments'>) => b.payments.reduce((s, p) => s + (p.amount || 0), 0);
+
+export const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/** "12 مارس – 18 مارس 2027" */
+export function dateRange(start: string, end: string) {
+  const f = (s: string, year: boolean) =>
+    s ? new Date(`${s}T12:00:00`).toLocaleDateString('ar-DZ-u-nu-latn', { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) }) : '…';
+  return end && end !== start ? `${f(start, false)} – ${f(end, true)}` : f(start, true);
+}
+
+/** Two date ranges share at least one day. */
+export const overlaps = (a: { start: string; end: string }, b: { start: string; end: string }) =>
+  a.start <= (b.end || b.start) && b.start <= (a.end || a.start);
+
+/** Writes the seats taken by the confirmed bookings of one departure. */
+export async function syncSeats(departureId: string, bookings: WithId<BookingDoc>[]) {
+  if (!departureId) return;
+  const taken = bookings.filter((b) => b.departureId === departureId && b.status !== 'cancelled').reduce((s, b) => s + b.people, 0);
+  await setDoc(doc(db, 'departures', departureId), { seatsTaken: taken, updatedAt: serverTimestamp() }, { merge: true });
+}
+
+/** Resizes a picked image file to a data: URL (webp) no wider/taller than `max`. */
+export function imageToDataUrl(file: File, max: number, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/webp', quality));
+    };
+    img.onerror = () => reject(new Error('تعذّرت قراءة الصورة'));
+    img.src = url;
+  });
+}
+
+/** Live single document; undefined while loading, null when it does not exist. */
+export function useDoc<T>(name: string, id: string | undefined) {
+  const [row, setRow] = useState<T | null | undefined>(undefined);
+  useEffect(() => {
+    if (!id) return;
+    return onSnapshot(
+      doc(db, name, id),
+      (s) => setRow(s.exists() ? (s.data() as T) : null),
+      () => setRow(null),
+    );
+  }, [name, id]);
+  return row;
 }

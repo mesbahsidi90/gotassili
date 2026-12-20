@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/back-button';
 import { Button, card, Icon, PageHeader, Row, Txt } from '@/components/kit';
 import { useContent } from '@/content';
+import { departureDates, seatsLeft } from '@/data/departures';
 import { createSigned } from '@/data/firestore';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
@@ -21,11 +22,14 @@ import { colors, fonts } from '@/theme';
  * (requests/{id}) with the phone's anonymous sign-in; only that agency and the admins read it.
  */
 export default function Request() {
-  const { agencyId, offerId } = useLocalSearchParams<{ agencyId: string; offerId?: string }>();
+  const { agencyId, offerId, departureId } = useLocalSearchParams<{ agencyId: string; offerId?: string; departureId?: string }>();
   const { t, lang, text, rtl } = useI18n();
-  const { agencies, offers } = useContent();
+  const { agencies, offers, departures } = useContent();
   const agency = agencies.find((a) => a.id === agencyId);
   const offer = offers.find((o) => o.id === offerId);
+  const [picked, setPicked] = useState(departureId ?? '');
+  const departure = departures.find((d) => d.id === picked && d.offerId === offer?.id);
+  const left = departure ? seatsLeft(departure) : 60;
 
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
@@ -72,7 +76,10 @@ export default function Request() {
         status: 'new',
       };
       if (offer) data.offerId = offer.id;
-      if (date.trim()) data.date = date.trim().slice(0, 60);
+      if (departure) {
+        data.departureId = departure.id;
+        data.date = departureDates(departure, 'fr').slice(0, 60);
+      } else if (date.trim()) data.date = date.trim().slice(0, 60);
       if (message.trim()) data.message = message.trim().slice(0, 1000);
       await createSigned('requests', data, idToken);
       trackAgency(agency.id, 'r');
@@ -152,6 +159,19 @@ export default function Request() {
                 {offer.days} {t(offer.days === 1 ? S.offers.day : S.offers.days)}
               </Txt>
             ) : null}
+            {departure ? (
+              <Row style={{ alignItems: 'center', gap: 8, marginTop: 6 }}>
+                <Icon name="calendar" size={18} color={colors.ochre} />
+                <Txt variant="small" color={colors.ochre} style={{ flex: 1, fontFamily: fonts.bodySemi }}>
+                  {t(S.request.departure)}: {departureDates(departure, lang)}
+                </Txt>
+                <Pressable accessibilityRole="button" onPress={() => setPicked('')} hitSlop={8}>
+                  <Txt variant="tiny" color={colors.muted} style={{ textDecorationLine: 'underline' }}>
+                    {t(S.request.otherDate)}
+                  </Txt>
+                </Pressable>
+              </Row>
+            ) : null}
           </View>
           <Txt variant="small" color={colors.textSoft} style={{ lineHeight: 22 }}>
             {t(S.request.intro)}
@@ -177,11 +197,11 @@ export default function Request() {
             <Row style={{ gap: 14, alignItems: 'center' }}>
               <Stepper label="−" onPress={() => setPeople((n) => Math.max(1, n - 1))} />
               <Txt style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 38, minWidth: 40, textAlign: 'center', color: colors.text }}>{people}</Txt>
-              <Stepper label="+" onPress={() => setPeople((n) => Math.min(60, n + 1))} />
+              <Stepper label="+" onPress={() => setPeople((n) => Math.min(Math.max(1, left), 60, n + 1))} />
             </Row>
           </View>
 
-          {input({ label: t(S.request.date), placeholder: t(S.request.datePlaceholder), value: date, onChangeText: setDate, maxLength: 60 })}
+          {departure ? null : input({ label: t(S.request.date), placeholder: t(S.request.datePlaceholder), value: date, onChangeText: setDate, maxLength: 60 })}
           {input({
             label: t(S.request.message),
             placeholder: t(S.request.messagePlaceholder),

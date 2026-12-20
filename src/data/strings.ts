@@ -317,6 +317,8 @@ export const S = {
       fr: 'Bonjour, je vous ai envoyé une demande de réservation depuis l’application GoTassili',
       en: 'Hello, I sent you a booking request from the GoTassili app',
     },
+    departure: { ar: 'الموعد المختار', fr: 'Départ choisi', en: 'Chosen departure' },
+    otherDate: { ar: 'موعد آخر', fr: 'Autre date', en: 'Another date' },
     anyTrip: { ar: 'رحلة حسب الطلب', fr: 'Voyage sur mesure', en: 'Tailor-made trip' },
   },
   offers: {
@@ -358,6 +360,11 @@ export const S = {
     sites360: { ar: 'زرها قبل السفر بجولة 360', fr: 'Visitez-la avant de partir en 360', en: 'Visit it in 360 before you go' },
     by: { ar: 'تنظّمها', fr: 'Organisé par', en: 'Run by' },
     book: { ar: 'اطلب الحجز', fr: 'Demander à réserver', en: 'Request booking' },
+    departures: { ar: 'مواعيد الانطلاق القادمة', fr: 'Prochains départs', en: 'Next departures' },
+    departuresHint: { ar: 'اختر موعدًا لتطلب الحجز فيه.', fr: 'Choisissez un départ pour demander à réserver.', en: 'Pick a departure to request a booking.' },
+    seatsLeft: { ar: 'بقي {n} مقاعد', fr: '{n} places restantes', en: '{n} seats left' },
+    oneSeat: { ar: 'بقي مقعد واحد', fr: 'Dernière place', en: 'Last seat' },
+    full: { ar: 'مكتملة', fr: 'Complet', en: 'Full' },
     note: { ar: 'الحجز والدفع مباشرة مع الوكالة؛ روح التاسيلي لا يأخذ عمولة.', fr: 'Réservation et paiement directement avec l’agence ; GoTassili ne prend aucune commission.', en: 'Booking and payment are directly with the agency; GoTassili takes no commission.' },
   },
   map: {

@@ -3,10 +3,15 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { auth, db, google } from './firebase';
-import { findManagedAgency, type AgencyDoc, type WithId } from './model';
+import { findManagedAgency, useCollection, type AgencyDoc, type WithId } from './model';
 import { AdminsPage } from './pages/Admins';
 import { AgenciesPage } from './pages/Agencies';
+import { AgencyHomePage } from './pages/AgencyHome';
 import { AgencyStatsPage } from './pages/AgencyStats';
+import { BookingsPage } from './pages/Bookings';
+import { CrewPage } from './pages/Crew';
+import { DeparturesPage } from './pages/Departures';
+import { TeamPage } from './pages/Team';
 import { MyAgencyPage } from './pages/MyAgency';
 import { RequestsPage } from './pages/Requests';
 import { HotelsPage } from './pages/Hotels';
@@ -38,13 +43,20 @@ const ADMIN_PAGES: PageDef[] = [
 
 /** What an agency's own staff see: their agency only. */
 const AGENCY_PAGES: PageDef[] = [
+  { id: 'home', label: 'اليوم', icon: '◔', Page: AgencyHomePage },
   { id: 'requests', label: 'طلبات الحجز', icon: '✆', Page: RequestsPage },
+  { id: 'bookings', label: 'الحجوزات', icon: '✓', Page: BookingsPage },
+  { id: 'departures', label: 'مواعيد الانطلاق', icon: '◷', Page: DeparturesPage },
   { id: 'offers', label: 'رحلاتي', icon: '✦', Page: OffersPage },
+  { id: 'crew', label: 'الطاقم والسيارات', icon: '☸', Page: CrewPage },
   { id: 'astats', label: 'الإحصاءات', icon: '▤', Page: AgencyStatsPage },
   { id: 'mine', label: 'معلومات الوكالة', icon: '⌂', Page: MyAgencyPage },
+  { id: 'team', label: 'الفريق والشعار', icon: '☺', Page: TeamPage },
 ];
 
-const hash = () => location.hash.slice(1);
+/** "#bookings:abc" → page "bookings" (what follows the colon is read by the page itself). */
+const hash = () => location.hash.slice(1).split(':')[0];
+const AS_KEY = 'gotassili-admin-as';
 
 type Gate =
   | { state: 'loading' }
@@ -113,7 +125,23 @@ export function App() {
     );
   }
 
-  const pages = gate.agency ? AGENCY_PAGES : ADMIN_PAGES;
+  return <Shell user={gate.user} agency={gate.agency} page={page} />;
+}
+
+/** The signed-in dashboard. An admin may open any agency's own dashboard, to help it. */
+function Shell({ user, agency: own, page }: { user: User; agency?: WithId<AgencyDoc>; page: string }) {
+  const admin = !own;
+  const agencies = useCollection<AgencyDoc>('agencies', admin ? undefined : null).rows;
+  const [asId, setAsId] = useState(() => (admin ? sessionStorage.getItem(AS_KEY) ?? '' : ''));
+  const as = admin ? agencies?.find((a) => a.id === asId) : undefined;
+  const agency = own ?? as;
+  const pickAs = (id: string) => {
+    sessionStorage.setItem(AS_KEY, id);
+    setAsId(id);
+    location.hash = id ? 'home' : '';
+  };
+  const gate = { user, agency };
+  const pages = agency ? AGENCY_PAGES : ADMIN_PAGES;
   const current = pages.find((p) => p.id === page) ?? pages[0];
   const Current = current.Page;
   return (
@@ -121,6 +149,12 @@ export function App() {
       <nav className="side" aria-label="الأقسام">
         <div className="brand"><img className="brand-logo" src={logo} alt="روح التاسيلي · GoTassili" /></div>
         <div className="brand-sub">{gate.agency ? gate.agency.name : 'لوحة التحكم'}</div>
+        {admin && agencies && agencies.length > 0 && (
+          <select className="as-agency" aria-label="لوحة وكالة" value={asId} onChange={(e) => pickAs(e.target.value)}>
+            <option value="">لوحة الإدارة</option>
+            {agencies.map((a) => <option key={a.id} value={a.id}>لوحة وكالة: {a.name}</option>)}
+          </select>
+        )}
         {pages.map((p) => (
           <a key={p.id} className="nav" href={`#${p.id}`} aria-current={p.id === current.id ? 'page' : undefined}>
             <span aria-hidden>{p.icon}</span>
@@ -136,7 +170,14 @@ export function App() {
         </div>
       </nav>
       <main className="main">
-        <Current key={current.id} me={gate.user.email!} agency={gate.agency} />
+        {as && (
+          <p className="notice row" style={{ marginBottom: 16 }}>
+            تعرض لوحة وكالة «{as.name}» بصلاحيات المشرف. ما تغيّره هنا يُحفظ لهذه الوكالة.
+            <span className="spacer" />
+            <button className="btn" onClick={() => pickAs('')}>العودة إلى لوحة الإدارة</button>
+          </p>
+        )}
+        <Current key={`${current.id}-${agency?.id ?? ''}`} me={gate.user.email!} agency={gate.agency} />
       </main>
       <Toaster />
     </div>

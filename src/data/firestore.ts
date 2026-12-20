@@ -3,10 +3,12 @@
  * The app only reads published content and adds 1 to anonymous usage counters; what is
  * allowed is decided by firestore.rules at the project root.
  */
-const PROJECT = 'rouh-tassili';
+// `npm run web:emu`: reads the local Firestore emulator (test data) instead of the live database
+const EMULATOR = process.env.EXPO_PUBLIC_FIRESTORE_EMULATOR === '1';
+const PROJECT = EMULATOR ? 'demo-gotassili' : 'rouh-tassili';
 export const API_KEY = 'AIzaSyCH6TjuTW5XWIFiIuzxWgrN2P83HKqypnM'; // public web key, safe to ship
 const ROOT = `projects/${PROJECT}/databases/(default)/documents`;
-const BASE = `https://firestore.googleapis.com/v1/${ROOT}`;
+const BASE = `${EMULATOR ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/${ROOT}`;
 
 type Value =
   | { nullValue: null }

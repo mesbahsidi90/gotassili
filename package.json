@@ -68,7 +68,8 @@
     "lint": "expo lint",
     "web:build": "node scripts/build-web.mjs",
     "web:deploy": "node scripts/build-web.mjs && firebase deploy --only hosting --project rouh-tassili",
-    "site:serve": "firebase emulators:start --only hosting --project rouh-tassili"
+    "site:serve": "firebase emulators:start --only hosting --project rouh-tassili",
+    "web:emu": "node scripts/web-emu.mjs"
   },
   "private": true
 }

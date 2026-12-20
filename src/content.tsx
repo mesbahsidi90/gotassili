@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { today as localToday, type Departure } from '@/data/departures';
 import { listWhereTrue } from '@/data/firestore';
 import { SITES, type Hotspot, type Scene, type SceneLink, type Site } from '@/data/sites';
 import { SEED_OFFERS } from '@/data/offer-seeds';
@@ -44,8 +45,12 @@ export type Agency = {
   website: string;
   description: L;
   verified: boolean;
+  /** data: images set by the agency in its dashboard (agencyMedia/{id}) */
+  logo?: string;
+  cover?: string;
 };
 
+export type { Departure } from '@/data/departures';
 export type { Offer, PriceTier, TripDay } from '@/data/offer-types';
 
 /** news/{id}: announcements and events written in the dashboard. Dates are YYYY-MM-DD. */
@@ -62,12 +67,13 @@ export type News = {
 
 type RemoteStory = StoryGroup & { order?: number };
 type RemoteEssential = Partial<Omit<Essential, 'id'>> & { id: string };
-type Remote = { sites: RemoteSite[]; agencies: Agency[]; offers: Offer[]; news?: News[]; hotels?: Stay[]; stories?: RemoteStory[]; essentials?: RemoteEssential[] };
+type Media = { id: string; logo?: string; cover?: string };
+type Remote = { sites: RemoteSite[]; agencies: Agency[]; offers: Offer[]; departures?: Departure[]; media?: Media[]; news?: News[]; hotels?: Stay[]; stories?: RemoteStory[]; essentials?: RemoteEssential[] };
 
 const KEY = 'rouh-tassili/content/v1';
 
 async function fetchRemote(): Promise<Remote> {
-  const [sites, agencies, offers, news, hotels, stories, essentials] = await Promise.all([
+  const [sites, agencies, offers, news, hotels, stories, essentials, departures, media] = await Promise.all([
     listWhereTrue<RemoteSite>('sites', 'published'),
     listWhereTrue<Agency>('agencies', 'active'),
     listWhereTrue<Offer>('offers', 'active'),
@@ -75,8 +81,10 @@ async function fetchRemote(): Promise<Remote> {
     listWhereTrue<Stay>('hotels', 'active').catch(() => [] as Stay[]),
     listWhereTrue<RemoteStory>('stories', 'published').catch(() => [] as RemoteStory[]),
     listWhereTrue<RemoteEssential>('essentials', 'published').catch(() => [] as RemoteEssential[]),
+    listWhereTrue<Departure>('departures', 'public').catch(() => [] as Departure[]),
+    listWhereTrue<Media>('agencyMedia', 'public').catch(() => [] as Media[]),
   ]);
-  return { sites, agencies, offers, news, hotels, stories, essentials };
+  return { sites, agencies, offers, news, hotels, stories, essentials, departures, media };
 }
 
 /** Bundled sites with the dashboard's text. Once the dashboard holds sites, it decides which are shown. */
@@ -144,9 +152,9 @@ function currentNews(all: News[]): { events: News[]; posts: News[] } {
   };
 }
 
-type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[]; events: News[]; posts: News[]; highlight: News | null; stays: Stay[]; stories: StoryGroup[]; essentials: Essential[] };
+type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[]; departures: Departure[]; events: News[]; posts: News[]; highlight: News | null; stays: Stay[]; stories: StoryGroup[]; essentials: Essential[] };
 
-const EMPTY: Content = { sites: SITES, agencies: [], offers: [], events: [], posts: [], highlight: null, stays: STAYS, stories: STORIES, essentials: ESSENTIALS };
+const EMPTY: Content = { sites: SITES, agencies: [], offers: [], departures: [], events: [], posts: [], highlight: null, stays: STAYS, stories: STORIES, essentials: ESSENTIALS };
 const Ctx = createContext<Content>(EMPTY);
 
 export function ContentProvider({ children }: { children: ReactNode }) {
@@ -177,7 +185,14 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     const { events, posts } = currentNews(remote.news ?? []);
     return {
       sites: mergeSites(remote.sites),
-      agencies: remote.agencies,
+      agencies: remote.agencies.map((a) => {
+        const m = remote.media?.find((x) => x.id === a.id);
+        return m ? { ...a, logo: m.logo || undefined, cover: m.cover || undefined } : a;
+      }),
+      // the coming departures still open or full, soonest first
+      departures: (remote.departures ?? [])
+        .filter((d) => (d.status === 'open' || d.status === 'full') && (d.end || d.start) >= localToday() && agencyIds.has(d.agencyId))
+        .sort((a, b) => a.start.localeCompare(b.start)),
       // in development, the ready trips not yet imported from the dashboard show too, to preview their page
       offers: [...remote.offers, ...(__DEV__ ? SEED_OFFERS.filter((s) => !remote.offers.some((o) => o.id === s.id)) : [])]
         .filter((o) => agencyIds.has(o.agencyId))
