@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
+import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 
 /** `npm run dev:emu`: the dashboard on the local Firebase emulators, with test data only. */
 const EMU = import.meta.env.MODE === 'emulator';
@@ -19,9 +20,12 @@ const app = initializeApp({
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const google = new GoogleAuthProvider();
+/** Cloud Functions (the writing assistant), in Belgium, the closest region to Algeria. */
+export const functions = getFunctions(app, 'europe-west1');
 if (EMU) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  connectFunctionsEmulator(functions, '127.0.0.1', 5001);
   // signs in as any test e-mail without a popup: the auth emulator accepts unsigned tokens
   (window as unknown as { emuSignIn: (email: string) => Promise<unknown> }).emuSignIn = (email) =>
     signInWithCredential(auth, GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, email_verified: true })));
@@ -29,3 +33,5 @@ if (EMU) {
 google.setCustomParameters({ prompt: 'select_account' });
 
 export const PANOS_HOST = 'https://go-tassili.web.app';
+/** Where customers open a shared quote (/q/<id>); the local hosting emulator in emulator mode. */
+export const SITE = EMU ? 'http://127.0.0.1:5000' : 'https://go-tassili.web.app';

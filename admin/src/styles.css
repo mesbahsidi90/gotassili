@@ -197,3 +197,31 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
   .sheet-actions { display: none; }
   .sheet { padding: 0; max-width: none; border-radius: 0; }
 }
+
+/* writing assistant */
+.ai-box { background: #fbf6f0; border-color: #ecd9c6; }
+.btn.disabled, a.btn[aria-disabled='true'] { opacity: 0.5; pointer-events: none; }
+
+/* calendar */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.cal-head { font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); background: #fcf8f4; }
+.cal-day { min-height: 104px; padding: 4px 0 6px; border-inline-start: 1px solid var(--line); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cal-day:nth-child(7n + 1) { border-inline-start: 0; }
+.cal-day.out { background: #faf7f3; }
+.cal-day.out .cal-num { color: #c4b8ac; }
+.cal-num { font-size: 12px; color: var(--muted); padding: 0 8px; }
+.cal-day.today .cal-num { color: var(--accent-ink); background: var(--accent); border-radius: 99px; align-self: flex-start; margin-inline-start: 4px; padding: 0 7px; }
+.cal-ev { display: block; font-size: 11px; line-height: 18px; height: 18px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; color: #fff; }
+.cal-ev.dep { background: var(--accent); }
+.cal-ev.full { background: #7a3517; }
+.cal-ev.done { background: #b9aa9c; }
+.cal-ev.cancel { background: transparent; color: var(--bad); text-decoration: line-through; }
+.cal-ev.quote { background: transparent; color: var(--accent); border: 1px dashed var(--accent); line-height: 16px; margin: 0 2px; border-radius: 4px; }
+.cal-ev.follow { background: transparent; color: var(--good); margin: 0 4px; padding: 0 2px; }
+.cal-ev.follow::before { content: '● '; }
+.cal-key { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: middle; margin-inline-end: 4px; }
+.cal-key.dep { background: var(--accent); }
+.cal-key.full { background: #7a3517; }
+.cal-key.done { background: #b9aa9c; }
+.cal-key.quote { border: 1px dashed var(--accent); }
+.cal-key.follow { background: var(--good); width: 8px; height: 8px; border-radius: 99px; }

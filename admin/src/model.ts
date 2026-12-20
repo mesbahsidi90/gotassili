@@ -69,6 +69,8 @@ export type AgencyDoc = {
   active: boolean;
   /** Google e-mails of the agency's staff: they manage this agency in the dashboard */
   managers?: string[];
+  /** writing-assistant requests allowed per month (admins set it; 100 when unset) */
+  aiLimit?: number;
   updatedAt?: Timestamp;
 };
 
@@ -295,9 +297,13 @@ export type BookingDoc = {
   participants: Participant[];
   notes: string;
   status: BookingStatus;
+  /** messages sent to the customer from « المتابعة » (balance, info, thanks…) */
+  log?: ContactLog[];
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 };
+
+export type ContactLog = { kind: string; date: string };
 
 /** crew/{auto id}: the agency's guides, drivers, cooks and vehicles. Private. */
 export type CrewKind = 'guide' | 'driver' | 'cook' | 'helper' | 'vehicle';
@@ -338,9 +344,10 @@ export const todayIso = () => {
 };
 
 /** "12 مارس – 18 مارس 2027" */
-export function dateRange(start: string, end: string) {
+export function dateRange(start: string, end: string, lang: 'ar' | 'fr' | 'en' = 'ar') {
+  const locale = lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'ar-DZ-u-nu-latn';
   const f = (s: string, year: boolean) =>
-    s ? new Date(`${s}T12:00:00`).toLocaleDateString('ar-DZ-u-nu-latn', { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) }) : '…';
+    s ? new Date(`${s}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) }) : '…';
   return end && end !== start ? `${f(start, false)} – ${f(end, true)}` : f(start, true);
 }
 
@@ -387,3 +394,75 @@ export function useDoc<T>(name: string, id: string | undefined) {
   }, [name, id]);
   return row;
 }
+
+// ---- quotes: priced proposals sent to customers ----
+
+export type Lang = 'ar' | 'fr' | 'en';
+export type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'declined';
+export type QuoteItem = { label: string; qty: number; unitPrice: number };
+export type QuoteDay = { title: string; text: string };
+
+/** quotes/{auto id}: a proposal written for one customer, private to the agency. */
+export type QuoteDoc = {
+  agencyId: string;
+  requestId: string;
+  offerId: string;
+  clientName: string;
+  contact: string;
+  email: string;
+  lang: Lang;
+  title: string;
+  /** yyyy-mm-dd, or '' when the dates are not fixed */
+  start: string;
+  end: string;
+  people: number;
+  intro: string;
+  days: QuoteDay[];
+  includes: string[];
+  excludes: string[];
+  items: QuoteItem[];
+  currency: Currency;
+  notes: string;
+  validUntil: string;
+  /** when to follow up with the customer (yyyy-mm-dd) */
+  followUp: string;
+  status: QuoteStatus;
+  /** id of its public copy in sharedQuotes/, once shared */
+  sharedId: string;
+  sentAt: string;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+};
+
+/** sharedQuotes/{random id}: what the customer sees at /q/<id>. No contact details of the customer. */
+export type SharedQuoteDoc = Pick<
+  QuoteDoc,
+  'agencyId' | 'lang' | 'title' | 'start' | 'end' | 'people' | 'intro' | 'days' | 'includes' | 'excludes' | 'items' | 'currency' | 'notes' | 'validUntil'
+> & {
+  clientName: string;
+  agencyName: string;
+  agencyPhone: string;
+  agencyWhatsapp: string;
+  agencyEmail: string;
+  total: number;
+  updatedAt?: Timestamp;
+};
+
+export const QUOTE_STATUS: Record<QuoteStatus, { label: string; tone: string }> = {
+  draft: { label: 'مسودة', tone: '' },
+  sent: { label: 'أُرسل', tone: 'accent' },
+  accepted: { label: 'قُبل', tone: 'good' },
+  declined: { label: 'رُفض', tone: 'bad' },
+};
+
+export const LANG_LABEL: Record<Lang, string> = { ar: 'العربية', fr: 'الفرنسية', en: 'الإنجليزية' };
+
+export const quoteTotal = (q: Pick<QuoteDoc, 'items'>) => q.items.reduce((s, i) => s + (i.qty || 0) * (i.unitPrice || 0), 0);
+
+export const addDays = (iso: string, n: number) => {
+  const d = new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+export const digits = (s: string) => s.replace(/[^\d]/g, '');

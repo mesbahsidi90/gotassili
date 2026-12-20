@@ -7,6 +7,7 @@ import {
   type AgencyDoc,
   type BookingDoc,
   type DepartureDoc,
+  type QuoteDoc,
   type RequestDoc,
   type WithId,
 } from '../model';
@@ -23,6 +24,7 @@ export function AgencyHomePage({ agency }: { me: string; agency?: WithId<AgencyD
   const requests = useCollection<RequestDoc>('requests', only).rows;
   const departures = useCollection<DepartureDoc>('departures', only).rows;
   const bookings = useCollection<BookingDoc>('bookings', only).rows;
+  const quotes = useCollection<QuoteDoc>('quotes', only).rows;
   if (!agency) return null;
 
   const today = todayIso();
@@ -35,6 +37,8 @@ export function AgencyHomePage({ agency }: { me: string; agency?: WithId<AgencyD
 
   const todo: { text: string; href: string }[] = [];
   if (fresh.length) todo.push({ text: `${fresh.length} طلب حجز جديد ينتظر ردّك`, href: '#requests' });
+  const toFollow = (quotes ?? []).filter((q) => q.status === 'sent' && q.followUp && q.followUp <= today);
+  if (toFollow.length) todo.push({ text: `${toFollow.length} عرض سعر ينتظر المتابعة: ${toFollow.map((q) => q.clientName).join('، ')}`, href: '#followup' });
   for (const d of next) {
     const when = dateRange(d.start, d.end);
     const list = of(d.id);

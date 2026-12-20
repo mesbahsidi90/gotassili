@@ -114,9 +114,26 @@
               "value": "no-cache"
             }
           ]
+        },
+        {
+          "source": "/q.html",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex"
+            }
+          ]
         }
       ],
       "rewrites": [
+        {
+          "source": "/q/**",
+          "destination": "/q.html"
+        },
         {
           "source": "/app/**",
           "destination": "/app/index.html"
@@ -242,9 +259,26 @@
               "value": "no-cache"
             }
           ]
+        },
+        {
+          "source": "/q.html",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex"
+            }
+          ]
         }
       ],
       "rewrites": [
+        {
+          "source": "/q/**",
+          "destination": "/q.html"
+        },
         {
           "source": "/app/**",
           "destination": "/app/index.html"
@@ -262,5 +296,35 @@
   ],
   "database": {
     "rules": "database.rules.json"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.local",
+        "src"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ],
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "functions": {
+      "port": 5001
+    },
+    "ui": {
+      "enabled": false
+    }
   }
 }

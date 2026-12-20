@@ -90,7 +90,10 @@ export function RequestsPage({ agency }: { me: string; agency?: WithId<AgencyDoc
                 <a className="btn primary" href={`https://wa.me/${wa}?text=${text}`} target="_blank" rel="noreferrer">واتساب</a>
                 <a className="btn" href={`tel:${r.contact.replace(/[^\d+]/g, '')}`}>اتصال</a>
                 {agency && r.status !== 'done' && r.status !== 'cancelled' && !bookings?.some((b) => b.requestId === r.id) && (
-                  <button className="btn" onClick={() => setConvert(r)}>تحويل إلى حجز</button>
+                  <>
+                    <a className="btn" href={`#quotes:req:${r.id}`}>عرض سعر</a>
+                    <button className="btn" onClick={() => setConvert(r)}>تحويل إلى حجز</button>
+                  </>
                 )}
                 {bookings?.some((b) => b.requestId === r.id) && <a className="pill good" href="#bookings">✓ صار حجزًا</a>}
                 <span className="spacer" />

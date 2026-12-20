@@ -9,6 +9,9 @@ import { AgenciesPage } from './pages/Agencies';
 import { AgencyHomePage } from './pages/AgencyHome';
 import { AgencyStatsPage } from './pages/AgencyStats';
 import { BookingsPage } from './pages/Bookings';
+import { CalendarPage } from './pages/Calendar';
+import { FollowUpPage } from './pages/FollowUp';
+import { QuotesPage } from './pages/Quotes';
 import { CrewPage } from './pages/Crew';
 import { DeparturesPage } from './pages/Departures';
 import { TeamPage } from './pages/Team';
@@ -44,9 +47,12 @@ const ADMIN_PAGES: PageDef[] = [
 /** What an agency's own staff see: their agency only. */
 const AGENCY_PAGES: PageDef[] = [
   { id: 'home', label: 'اليوم', icon: '◔', Page: AgencyHomePage },
+  { id: 'followup', label: 'المتابعة', icon: '✉', Page: FollowUpPage },
   { id: 'requests', label: 'طلبات الحجز', icon: '✆', Page: RequestsPage },
+  { id: 'quotes', label: 'عروض الأسعار', icon: '✎', Page: QuotesPage },
   { id: 'bookings', label: 'الحجوزات', icon: '✓', Page: BookingsPage },
   { id: 'departures', label: 'مواعيد الانطلاق', icon: '◷', Page: DeparturesPage },
+  { id: 'calendar', label: 'التقويم', icon: '▦', Page: CalendarPage },
   { id: 'offers', label: 'رحلاتي', icon: '✦', Page: OffersPage },
   { id: 'crew', label: 'الطاقم والسيارات', icon: '☸', Page: CrewPage },
   { id: 'astats', label: 'الإحصاءات', icon: '▤', Page: AgencyStatsPage },

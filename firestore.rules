@@ -10,6 +10,8 @@ rules_version = '2';
 //   agency is verified, otherwise waiting for an admin), booking requests and monthly stats.
 // - requests/{id}: booking requests sent from the app (anonymous sign-in), read by that agency.
 // - agencyStats/{agencyId}: monthly counters per agency (v_ views, c_ contacts, r_ requests).
+// - quotes, sharedQuotes, aiUsage: an agency's quotes, the customer's copy at /q/<id>, and the
+//   writing assistant's monthly counters (written by the assistant Cloud Function, functions/).
 // - stats/{yyyy-mm-dd}: anonymous usage counters. Anyone may add exactly 1 to one known
 //   counter per write (no personal data); only admins read them.
 service cloud.firestore {
@@ -185,7 +187,7 @@ service cloud.firestore {
     match /bookings/{id} {
       allow read, delete: if canRun(resource.data.agencyId);
       allow create, update: if canRun(request.resource.data.agencyId) && stamped() && sameAgency()
-        && request.resource.data.keys().hasOnly(['agencyId', 'departureId', 'offerTitle', 'requestId', 'name', 'contact', 'email', 'people', 'total', 'currency', 'payments', 'participants', 'notes', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['agencyId', 'departureId', 'offerTitle', 'requestId', 'name', 'contact', 'email', 'people', 'total', 'currency', 'payments', 'participants', 'notes', 'status', 'log', 'createdAt', 'updatedAt'])
         && str(request.resource.data.departureId, 40) && str(request.resource.data.requestId, 40)
         && str(request.resource.data.offerTitle, 160)
         && str(request.resource.data.name, 120) && request.resource.data.name.size() > 0
@@ -196,6 +198,7 @@ service cloud.firestore {
         && request.resource.data.payments is list && request.resource.data.payments.size() <= 50
         && request.resource.data.participants is list && request.resource.data.participants.size() <= 60
         && str(request.resource.data.notes, 4000)
+        && request.resource.data.get('log', []) is list && request.resource.data.get('log', []).size() <= 100
         && request.resource.data.status in ['confirmed', 'cancelled', 'done'];
     }
 
@@ -221,6 +224,58 @@ service cloud.firestore {
         && (request.resource.data.logo == '' || request.resource.data.logo.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$'))
         && (request.resource.data.cover == '' || request.resource.data.cover.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$'));
       allow delete: if canRun(agencyId);
+    }
+
+    // quotes: priced proposals written for one customer, private to the agency
+    match /quotes/{id} {
+      allow read, delete: if canRun(resource.data.agencyId);
+      allow create, update: if canRun(request.resource.data.agencyId) && stamped() && sameAgency()
+        && request.resource.data.keys().hasOnly(['agencyId', 'requestId', 'offerId', 'clientName', 'contact', 'email', 'lang', 'title', 'start', 'end', 'people', 'intro', 'days', 'includes', 'excludes', 'items', 'currency', 'notes', 'validUntil', 'followUp', 'status', 'sharedId', 'sentAt', 'createdAt', 'updatedAt'])
+        && str(request.resource.data.requestId, 40) && str(request.resource.data.offerId, 40)
+        && str(request.resource.data.clientName, 120) && request.resource.data.clientName.size() > 0
+        && str(request.resource.data.contact, 60) && str(request.resource.data.email, 120)
+        && request.resource.data.lang in ['ar', 'fr', 'en']
+        && str(request.resource.data.title, 200)
+        && str(request.resource.data.start, 10) && str(request.resource.data.end, 10)
+        && request.resource.data.people is int && request.resource.data.people >= 1 && request.resource.data.people <= 60
+        && str(request.resource.data.intro, 4000) && str(request.resource.data.notes, 4000)
+        && request.resource.data.days is list && request.resource.data.days.size() <= 40
+        && request.resource.data.includes is list && request.resource.data.includes.size() <= 40
+        && request.resource.data.excludes is list && request.resource.data.excludes.size() <= 40
+        && request.resource.data.items is list && request.resource.data.items.size() <= 40
+        && request.resource.data.currency in ['DZD', 'EUR', 'USD']
+        && str(request.resource.data.validUntil, 10) && str(request.resource.data.followUp, 10)
+        && request.resource.data.status in ['draft', 'sent', 'accepted', 'declined']
+        && str(request.resource.data.sharedId, 40) && str(request.resource.data.sentAt, 10);
+    }
+
+    // sharedQuotes/{random id}: the customer's copy of a quote, opened from its link (/q/<id>).
+    // Anyone with the link reads it; nobody can list them. It holds no contact details of the customer.
+    match /sharedQuotes/{id} {
+      allow get: if true;
+      allow create, update: if canRun(request.resource.data.agencyId) && stamped() && sameAgency()
+        && request.resource.data.keys().hasOnly(['agencyId', 'agencyName', 'agencyPhone', 'agencyWhatsapp', 'agencyEmail', 'clientName', 'lang', 'title', 'start', 'end', 'people', 'intro', 'days', 'includes', 'excludes', 'items', 'currency', 'total', 'notes', 'validUntil', 'updatedAt'])
+        && str(request.resource.data.agencyName, 160) && str(request.resource.data.agencyPhone, 40)
+        && str(request.resource.data.agencyWhatsapp, 40) && str(request.resource.data.agencyEmail, 120)
+        && str(request.resource.data.clientName, 120)
+        && request.resource.data.lang in ['ar', 'fr', 'en']
+        && str(request.resource.data.title, 200)
+        && str(request.resource.data.start, 10) && str(request.resource.data.end, 10)
+        && request.resource.data.people is int
+        && str(request.resource.data.intro, 4000) && str(request.resource.data.notes, 4000)
+        && request.resource.data.days is list && request.resource.data.days.size() <= 40
+        && request.resource.data.includes is list && request.resource.data.includes.size() <= 40
+        && request.resource.data.excludes is list && request.resource.data.excludes.size() <= 40
+        && request.resource.data.items is list && request.resource.data.items.size() <= 40
+        && request.resource.data.currency in ['DZD', 'EUR', 'USD']
+        && request.resource.data.total is number
+        && str(request.resource.data.validUntil, 10);
+      allow delete: if canRun(resource.data.agencyId);
+    }
+
+    // aiUsage/{agencyId}: the writing assistant's monthly counters; only the Cloud Function writes them
+    match /aiUsage/{agencyId} {
+      allow read: if canRun(agencyId);
     }
 
     match /hotels/{id} {

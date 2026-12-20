@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import { emptyL, remove, save, useCollection, type AgencyDoc, type OfferDoc, type WithId } from '../model';
-import { Check, Drawer, errorText, LField, TextField, toast } from '../ui';
+import { emptyL, remove, save, useCollection, useDoc, type AgencyDoc, type OfferDoc, type WithId } from '../model';
+import { Check, Drawer, errorText, LField, NumberField, TextField, toast } from '../ui';
 
 const blank = (): AgencyDoc => ({
   name: '',
@@ -97,7 +97,8 @@ function AgencyEditor({ agency, offerCount, onClose }: { agency: WithId<AgencyDo
   const submit = async () => {
     setSaving(true);
     try {
-      await save('agencies', agency?.id ?? null, { ...d, name: d.name.trim(), managers: [...new Set(managerList)] });
+      const { aiLimit, ...rest } = d;
+      await save('agencies', agency?.id ?? null, { ...rest, ...(aiLimit != null ? { aiLimit } : {}), name: d.name.trim(), managers: [...new Set(managerList)] });
       toast('حُفظت الوكالة');
       onClose();
     } catch (e) {
@@ -157,7 +158,26 @@ function AgencyEditor({ agency, offerCount, onClose }: { agency: WithId<AgencyDo
           يدخلون إلى لوحة التحكم نفسها ({location.origin}/admin) بحساب Google هذا، فيرون وكالتهم فقط: معلوماتها ورحلاتها وطلبات الحجز وإحصاءاتها.
         </span>
       </label>
+      <AiLimit agencyId={agency?.id} value={d.aiLimit ?? null} onChange={(v) => set('aiLimit', v ?? undefined)} />
       {agency && offerCount > 0 && <p className="small muted">لهذه الوكالة {offerCount} باقة. لحذفها احذف باقاتها أولًا، أو أوقفها فقط.</p>}
     </Drawer>
+  );
+}
+
+/** The writing assistant's monthly allowance for one agency, with this month's use. */
+function AiLimit({ agencyId, value, onChange }: { agencyId?: string; value: number | null; onChange: (v: number | null) => void }) {
+  const usage = useDoc<Record<string, number>>('aiUsage', agencyId);
+  const now = new Date();
+  const m = `${now.getUTCFullYear()}_${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+  const tokens = (usage?.[`in_${m}`] ?? 0) * 4 / 1e6 + (usage?.[`out_${m}`] ?? 0) * 20 / 1e6;
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <NumberField label="طلبات المساعد الذكي في الشهر (فارغ = 100، و0 يوقفه)" value={value} min={0} max={5000} onChange={onChange} />
+      {agencyId && (
+        <span className="small muted num">
+          هذا الشهر: {usage?.[`m_${m}`] ?? 0} طلب، والتكلفة التقريبية {tokens.toFixed(2)} $
+        </span>
+      )}
+    </div>
   );
 }
