@@ -1,7 +1,7 @@
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Row, Txt } from '@/components/kit';
@@ -13,6 +13,12 @@ import { colors, fonts } from '@/theme';
 
 // closes the Google pop-up on the web once it has answered
 WebBrowser.maybeCompleteAuthSession();
+
+/**
+ * On the web, Google comes back to the app's own address: gotassili.com/app on the website (the
+ * site's root is the landing page), the dev server's root in development.
+ */
+const webRedirect = Platform.OS === 'web' && typeof window !== 'undefined' ? `${window.location.origin}${process.env.EXPO_BASE_URL ?? ''}` : undefined;
 
 /** "Continue with Google", in Google's own white style. `onDone` runs once signed in. */
 export function GoogleButton({ onDone }: { onDone?: () => void }) {
@@ -48,6 +54,7 @@ function Live({ onDone }: { onDone?: () => void }) {
     androidClientId: GOOGLE_CLIENT.android || undefined,
     iosClientId: GOOGLE_CLIENT.ios || undefined,
     selectAccount: true,
+    ...(webRedirect ? { redirectUri: webRedirect } : {}),
   });
 
   useEffect(() => {

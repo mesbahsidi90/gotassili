@@ -3,6 +3,7 @@ import { ReemKufi_400Regular, ReemKufi_500Medium, ReemKufi_700Bold } from '@expo
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import * as WebBrowser from 'expo-web-browser';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 
@@ -16,6 +17,8 @@ import { colors } from '@/theme';
 import { lockPortrait } from '@/viewer/orientation';
 
 SplashScreen.preventAutoHideAsync();
+// web: the Google pop-up comes back to the app's address; this hands the answer to the page that opened it
+WebBrowser.maybeCompleteAuthSession();
 lockPortrait();
 
 export default function RootLayout() {

@@ -53,3 +53,6 @@ hosting/panos/*
 # admin dashboard build output (npm run admin:deploy)
 hosting/admin/
 admin/node_modules/
+
+# web app build (npm run web:build)
+hosting/app/

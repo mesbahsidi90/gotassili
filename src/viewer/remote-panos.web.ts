@@ -1,7 +1,7 @@
 /** Web: the browser caches the photos itself, so this only finds the published address of a site's photo. */
 export const PANOS_HOST = 'https://rouh-tassili.web.app';
 
-type Manifest = { panos: Record<string, { path: string; bytes: number; thumb?: string }> };
+type Manifest = { panos: Record<string, { path: string; bytes: number; thumb?: string; web?: string }> };
 
 let manifest: Promise<Manifest | null> | null = null;
 
@@ -23,5 +23,6 @@ export function cachedPano(): string | null {
 
 export async function syncPano(siteId: string): Promise<string | null> {
   const entry = (await loadManifest())?.panos[siteId];
-  return entry ? `${PANOS_HOST}/${entry.path}` : null;
+  // the lighter copy made for the website, when there is one
+  return entry ? `${PANOS_HOST}/${entry.web ?? entry.path}` : null;
 }

@@ -1,19 +1,447 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>روح التاسيلي</title>
-    <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #16100d; color: #f5ebdd; font: 18px/1.7 system-ui, sans-serif; text-align: center; }
-      h1 { font-size: 40px; margin: 0; }
-      p { color: #a8978a; margin: 8px 0 0; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>روح التاسيلي</h1>
-      <p>صور جولات 360° لتطبيق روح التاسيلي · GoTassili</p>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GoTassili · روح التاسيلي — دليل زائر التاسيلي وجانت</title>
+<meta name="description" content="GoTassili: جولات 360° في مواقع الرسوم الصخرية بالتاسيلي ناجر، ورحلات وكالات جانت المعتمدة، والإقامة، وجواز الزائر. Visites 360°, circuits et séjours au Tassili n'Ajjer et à Djanet." />
+<meta name="theme-color" content="#16100D" />
+<link rel="icon" href="/site/img/icon.png" />
+<link rel="canonical" href="https://gotassili.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="GoTassili · روح التاسيلي" />
+<meta property="og:description" content="جولات 360°، رحلات، إقامة وجواز الزائر في التاسيلي ناجر وجانت." />
+<meta property="og:image" content="https://gotassili.com/site/img/hero.webp" />
+<meta property="og:url" content="https://gotassili.com/" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+@font-face { font-family: 'Reem Kufi'; src: url('/site/fonts/ReemKufi_700Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Plex Arabic'; src: url('/site/fonts/IBMPlexSansArabic_400Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Plex Arabic'; src: url('/site/fonts/IBMPlexSansArabic_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+:root {
+  --bg: #16100D; --surface: #221915; --line: #3A2D26; --text: #F5EBDD; --soft: #D9C9B8; --muted: #A8978A;
+  --ochre: #E08A57; --ochre-deep: #B5562A; --sand: #E9CDAB; --ink: #1B120E;
+  --wrap: 1160px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 'Plex Arabic', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+.wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
+h1, h2, h3 { font-family: 'Reem Kufi', 'Plex Arabic', sans-serif; font-weight: 700; line-height: 1.35; margin: 0; }
+[lang='fr'] h1, [lang='en'] h1, [lang='fr'] h2, [lang='en'] h2, [lang='fr'] h3, [lang='en'] h3 { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -.01em; }
+.eyebrow { color: var(--ochre); font-weight: 600; font-size: 14px; letter-spacing: .04em; margin: 0 0 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 10px; font-weight: 600; font-size: 16px; text-decoration: none; border: 1.5px solid transparent; transition: transform .15s, background .15s; cursor: pointer; }
+.btn:hover { transform: translateY(-1px); }
+.btn-sand { background: var(--sand); color: var(--ink); }
+.btn-ochre { background: var(--ochre); color: var(--ink); }
+.btn-line { border-color: rgba(245,235,221,.45); color: var(--text); background: rgba(22,16,13,.35); }
+.btn[aria-disabled='true'] { opacity: .6; cursor: default; transform: none; }
+
+/* header */
+header.top { position: fixed; inset: 0 0 auto 0; z-index: 10; transition: background .25s, border-color .25s; border-bottom: 1px solid transparent; }
+header.top.solid { background: rgba(22,16,13,.92); backdrop-filter: blur(10px); border-color: var(--line); }
+.bar { display: flex; align-items: center; gap: 18px; height: 72px; }
+.bar .logo img { height: 52px; width: auto; }
+.bar nav { display: flex; gap: 22px; margin-inline-start: auto; }
+.bar nav a { text-decoration: none; color: var(--soft); font-size: 15px; }
+.bar nav a:hover { color: var(--text); }
+.langs { display: flex; gap: 2px; background: rgba(34,25,21,.8); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.langs button { all: unset; cursor: pointer; padding: 3px 11px; border-radius: 999px; font-size: 13px; color: var(--muted); }
+.langs button[aria-pressed='true'] { background: var(--sand); color: var(--ink); font-weight: 600; }
+.bar .btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
+
+/* hero */
+.hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,16,13,.55) 0%, rgba(22,16,13,.1) 30%, rgba(22,16,13,.55) 62%, var(--bg) 100%); }
+.hero .wrap { position: relative; z-index: 1; padding: 140px 0 90px; }
+.hero h1 { font-size: clamp(44px, 8vw, 92px); }
+.hero .lead { font-size: clamp(18px, 2.2vw, 22px); color: var(--soft); max-width: 640px; margin: 14px 0 30px; }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 38px; color: var(--muted); font-size: 14px; }
+.hero .facts b { color: var(--sand); font-size: 22px; font-family: 'Reem Kufi', sans-serif; margin-inline-end: 6px; }
+.credit { position: absolute; z-index: 1; inset-inline-end: 14px; bottom: 10px; font-size: 11px; color: rgba(245,235,221,.6); }
+
+section { padding: 96px 0; }
+.head { max-width: 680px; margin-bottom: 44px; }
+.head h2 { font-size: clamp(30px, 4.2vw, 46px); }
+.head p { color: var(--soft); margin: 12px 0 0; }
+
+/* features */
+.features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.feature { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.feature svg { width: 44px; height: 44px; color: var(--ochre); }
+.feature h3 { font-size: 21px; margin: 16px 0 6px; }
+.feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* phones */
+.showcase { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; align-items: center; }
+.phones { display: flex; gap: 18px; justify-content: center; }
+.phone { width: 210px; aspect-ratio: 390 / 844; border-radius: 30px; border: 7px solid #2c221d; background: #000; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+.phone img { width: 100%; height: 100%; object-fit: cover; }
+.phone:nth-child(2) { transform: translateY(36px); }
+.points { list-style: none; padding: 0; margin: 26px 0 32px; display: grid; gap: 14px; }
+.points li { display: flex; gap: 12px; color: var(--soft); }
+.points li::before { content: ''; flex: none; width: 9px; height: 9px; margin-top: 10px; border-radius: 50%; background: var(--ochre); }
+
+/* sites */
+.sites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.site { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; text-decoration: none; background: var(--surface); }
+.site img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.site:hover img { transform: scale(1.05); }
+.site::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(17,12,10,.88)); }
+.site .label { position: absolute; z-index: 1; inset: auto 18px 16px 18px; display: flex; align-items: end; justify-content: space-between; gap: 10px; }
+.site h3 { font-size: 24px; }
+.pill { flex: none; background: rgba(233,205,171,.95); color: var(--ink); font-size: 13px; font-weight: 600; border-radius: 999px; padding: 3px 12px; }
+
+/* trips band */
+.band { position: relative; border-radius: 24px; overflow: hidden; min-height: 420px; display: grid; align-items: center; }
+.band > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22,16,13,.1), rgba(22,16,13,.88) 60%); }
+[dir='ltr'] .band::after { background: linear-gradient(270deg, rgba(22,16,13,.1), rgba(22,16,13,.88) 60%); }
+.band .copy { position: relative; z-index: 1; max-width: 520px; padding: 48px; margin-inline-start: 0; }
+.band h2 { font-size: clamp(28px, 3.6vw, 40px); }
+.band p { color: var(--soft); }
+
+/* culture */
+.culture { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.culture figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.culture img { aspect-ratio: 16 / 10; width: 100%; object-fit: cover; }
+.culture figcaption { padding: 16px 18px 20px; }
+.culture h3 { font-size: 20px; }
+.culture p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+
+/* agencies + download */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 36px; }
+.card h2 { font-size: 30px; }
+.card p { color: var(--soft); }
+.card .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.card.sand { background: var(--sand); color: var(--ink); border: 0; }
+.card.sand p { color: #4a382d; }
+.card.sand .btn-line { border-color: var(--ink); color: var(--ink); background: transparent; }
+.card.sand .btn-dark { background: var(--ink); color: var(--sand); }
+
+footer { border-top: 1px solid var(--line); padding: 40px 0 54px; color: var(--muted); font-size: 14px; }
+footer .cols { display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; }
+footer a { color: var(--soft); }
+footer details { margin-top: 22px; }
+footer summary { cursor: pointer; color: var(--soft); }
+footer ul { columns: 2; font-size: 12.5px; padding-inline-start: 18px; }
+
+@media (max-width: 960px) {
+  .features { grid-template-columns: 1fr 1fr; }
+  .showcase { grid-template-columns: 1fr; }
+  .sites, .culture { grid-template-columns: 1fr 1fr; }
+  .split { grid-template-columns: 1fr; }
+  .bar nav { display: none; }
+  .bar .langs { margin-inline-start: auto; }
+}
+@media (max-width: 600px) {
+  section { padding: 70px 0; }
+  .features, .sites, .culture { grid-template-columns: 1fr; }
+  .phone { width: 150px; border-width: 5px; border-radius: 22px; }
+  .phone:nth-child(3) { display: none; }
+  .band .copy { padding: 30px 24px; }
+  .band::after, [dir='ltr'] .band::after { background: linear-gradient(180deg, rgba(22,16,13,.2), rgba(22,16,13,.9) 55%); }
+  .band { align-items: end; min-height: 520px; }
+  .card { padding: 26px; }
+  .bar .btn { display: none; }
+  footer ul { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label="GoTassili"><img src="/site/img/logo-on-dark.png" alt="روح التاسيلي · GoTassili" /></a>
+    <nav>
+      <a href="#tours" data-t="nav.tours"></a>
+      <a href="#trips" data-t="nav.trips"></a>
+      <a href="#culture" data-t="nav.culture"></a>
+      <a href="#agencies" data-t="nav.agencies"></a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="ar">ع</button>
+      <button type="button" data-lang="fr">FR</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <a class="btn btn-sand" href="/app/" data-t="cta.open"></a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title" style="padding:0">
+    <img src="/site/img/hero.webp" alt="" fetchpriority="high" />
+    <div class="wrap">
+      <p class="eyebrow" data-t="hero.eyebrow"></p>
+      <h1 id="hero-title" data-t="hero.title"></h1>
+      <p class="lead" data-t="hero.lead"></p>
+      <div class="ctas">
+        <a class="btn btn-sand" href="/app/" data-t="cta.browser"></a>
+        <a class="btn btn-line" href="#download" data-t="cta.android"></a>
+      </div>
+      <div class="facts">
+        <span><b>6</b><span data-t="facts.sites"></span></span>
+        <span><b>360°</b><span data-t="facts.tours"></span></span>
+        <span><b>3</b><span data-t="facts.langs"></span></span>
+        <span><b>0%</b><span data-t="facts.fee"></span></span>
+      </div>
+    </div>
+    <span class="credit" data-credit="hero"></span>
+  </section>
+
+  <section id="app">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-t="features.eyebrow"></p>
+        <h2 data-t="features.title"></h2>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6c-6 6-6 30 0 36M24 6c6 6 6 30 0 36M6 24h36"/><circle cx="24" cy="24" r="18"/></svg>
+          <h3 data-t="f1.title"></h3><p data-t="f1.text"></p>
+        </article>
+        <article class="feature">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40c6-10 12-14 16-14s10 4 16 14"/><circle cx="17" cy="14" r="4"/><path d="M30 10l4 6h-8z"/></svg>
+          <h3 data-t="f2.title"></h3><p data-t="f2.text"></p>
+        </article>
+        <article class="feature">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="32" height="30" rx="4"/><path d="M8 18h32M16 6v8M32 6v8M16 26h6M16 32h12"/></svg>
+          <h3 data-t="f3.title"></h3><p data-t="f3.text"></p>
+        </article>
+        <article class="feature">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4"/><circle cx="24" cy="21" r="6"/><path d="M17 34h14"/></svg>
+          <h3 data-t="f4.title"></h3><p data-t="f4.text"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="tours" style="padding-top:0">
+    <div class="wrap showcase">
+      <div class="phones" aria-hidden="true">
+        <div class="phone"><img src="/site/shots/home.webp" alt="" loading="lazy" /></div>
+        <div class="phone"><img src="/site/shots/tour.webp" alt="" loading="lazy" /></div>
+        <div class="phone"><img src="/site/shots/onboarding.webp" alt="" loading="lazy" /></div>
+      </div>
+      <div>
+        <p class="eyebrow" data-t="tours.eyebrow"></p>
+        <h2 style="font-size:clamp(30px,4.2vw,46px)" data-t="tours.title"></h2>
+        <ul class="points">
+          <li data-t="tours.p1"></li>
+          <li data-t="tours.p2"></li>
+          <li data-t="tours.p3"></li>
+          <li data-t="tours.p4"></li>
+        </ul>
+        <a class="btn btn-ochre" href="/app/tours" data-t="tours.cta"></a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-t="sites.eyebrow"></p>
+        <h2 data-t="sites.title"></h2>
+        <p data-t="sites.lead"></p>
+      </div>
+      <div class="sites" id="sites"></div>
+    </div>
+  </section>
+
+  <section id="trips" style="padding-top:0">
+    <div class="wrap">
+      <div class="band">
+        <img src="/site/img/tadrart.webp" alt="" loading="lazy" />
+        <div class="copy">
+          <p class="eyebrow" data-t="trips.eyebrow"></p>
+          <h2 data-t="trips.title"></h2>
+          <p data-t="trips.text"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px">
+            <a class="btn btn-sand" href="/app/trips" data-t="trips.cta"></a>
+            <a class="btn btn-line" href="/app/trips?view=stays" data-t="trips.stays"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="culture" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow" data-t="culture.eyebrow"></p>
+        <h2 data-t="culture.title"></h2>
+      </div>
+      <div class="culture">
+        <figure><img src="/site/img/sebiba.webp" alt="" loading="lazy" /><figcaption><h3 data-t="c1.title"></h3><p data-t="c1.text"></p></figcaption></figure>
+        <figure><img src="/site/img/imzad.webp" alt="" loading="lazy" /><figcaption><h3 data-t="c2.title"></h3><p data-t="c2.text"></p></figcaption></figure>
+        <figure><img src="/site/img/tea.webp" alt="" loading="lazy" /><figcaption><h3 data-t="c3.title"></h3><p data-t="c3.text"></p></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="agencies" style="padding-top:0">
+    <div class="wrap split">
+      <div class="card" id="download">
+        <p class="eyebrow" data-t="dl.eyebrow"></p>
+        <h2 data-t="dl.title"></h2>
+        <p data-t="dl.text"></p>
+        <div class="btns">
+          <span class="btn btn-line" aria-disabled="true" data-t="dl.play"></span>
+          <a class="btn btn-sand" href="/app/" data-t="cta.browser"></a>
+        </div>
+      </div>
+      <div class="card sand">
+        <p class="eyebrow" style="color:var(--ochre-deep)" data-t="ag.eyebrow"></p>
+        <h2 data-t="ag.title"></h2>
+        <p data-t="ag.text"></p>
+        <div class="btns">
+          <a class="btn btn-dark" href="mailto:mesbahsidi33@gmail.com?subject=GoTassili%20-%20agence" data-t="ag.join"></a>
+          <a class="btn btn-line" href="/admin/" data-t="ag.space"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <img src="/site/img/logo-on-dark.png" alt="GoTassili" style="height:44px;width:auto;margin-bottom:10px" />
+        <div data-t="foot.about"></div>
+      </div>
+      <div>
+        <a href="/privacy.html" data-t="foot.privacy"></a> ·
+        <a href="mailto:mesbahsidi33@gmail.com" data-t="foot.contact"></a> ·
+        <a href="/app/" data-t="cta.open"></a>
+      </div>
+    </div>
+    <details>
+      <summary data-t="foot.credits"></summary>
+      <ul id="credits"></ul>
+    </details>
+  </div>
+</footer>
+
+<script>
+const SITES = [
+  { id: 'sefar', name: { ar: 'سفار', fr: 'Sefar', en: 'Sefar' } },
+  { id: 'jabbaren', name: { ar: 'جبارين', fr: 'Jabbaren', en: 'Jabbaren' } },
+  { id: 'tin', name: { ar: 'تين تازاريفت', fr: 'Tin Tazarift', en: 'Tin Tazarift' } },
+  { id: 'vache', name: { ar: 'البقرة الباكية', fr: 'La Vache qui pleure', en: 'The Weeping Cow' } },
+  { id: 'iherir', name: { ar: 'قلتة إهرير', fr: 'Guelta d’Iherir', en: 'Guelta of Iherir' } },
+  { id: 'admer', name: { ar: 'عرق أدمر', fr: 'Erg Admer', en: 'Erg Admer' } },
+];
+
+const T = {
+  'nav.tours': { ar: 'جولات 360°', fr: 'Visites 360°', en: '360° tours' },
+  'nav.trips': { ar: 'الرحلات', fr: 'Circuits', en: 'Trips' },
+  'nav.culture': { ar: 'الثقافة', fr: 'Culture', en: 'Culture' },
+  'nav.agencies': { ar: 'للوكالات', fr: 'Agences', en: 'Agencies' },
+  'cta.open': { ar: 'افتح التطبيق', fr: 'Ouvrir l’application', en: 'Open the app' },
+  'cta.browser': { ar: 'جرّبه الآن في المتصفح', fr: 'Essayer dans le navigateur', en: 'Try it in your browser' },
+  'cta.android': { ar: 'تطبيق أندرويد', fr: 'Application Android', en: 'Android app' },
+  'hero.eyebrow': { ar: 'GoTassili · التاسيلي ناجر وجانت', fr: 'GoTassili · Tassili n’Ajjer et Djanet', en: 'GoTassili · Tassili n’Ajjer and Djanet' },
+  'hero.title': { ar: 'روح التاسيلي', fr: 'L’âme du Tassili', en: 'The soul of the Tassili' },
+  'hero.lead': { ar: 'دليل الزائر إلى أكبر متحف مفتوح للفن الصخري في العالم: جولات 360° في المواقع، ورحلات وكالات جانت المعتمدة، والإقامة، وجواز يجمع أختام كل موقع تزوره.', fr: 'Le guide du visiteur du plus grand musée d’art rupestre à ciel ouvert : visites 360° des sites, circuits des agences agréées de Djanet, séjours, et un passeport qui garde le tampon de chaque site visité.', en: 'The visitor’s guide to the world’s largest open-air museum of rock art: 360° tours of the sites, trips by Djanet’s licensed agencies, places to stay, and a passport that keeps a stamp from every site you visit.' },
+  'facts.sites': { ar: 'مواقع بجولات 360°', fr: 'sites en 360°', en: 'sites in 360°' },
+  'facts.tours': { ar: 'جولات بانورامية', fr: 'visites panoramiques', en: 'panoramic tours' },
+  'facts.langs': { ar: 'لغات', fr: 'langues', en: 'languages' },
+  'facts.fee': { ar: 'عمولة على الحجز', fr: 'de commission', en: 'booking commission' },
+  'features.eyebrow': { ar: 'ماذا في التطبيق', fr: 'Dans l’application', en: 'Inside the app' },
+  'features.title': { ar: 'كل ما تحتاجه قبل الرحلة وأثناءها', fr: 'Tout ce qu’il faut, avant et pendant le voyage', en: 'Everything you need, before and during the trip' },
+  'f1.title': { ar: 'جولات 360°', fr: 'Visites 360°', en: '360° tours' },
+  'f1.text': { ar: 'ادخل سفار وجبارين وتين تازاريفت، وتنقّل بين المشاهد بالأسهم مع تعليق صوتي ونظارة VR.', fr: 'Entrez à Séfar, Jabbaren, Tin Tazarift ; passez d’une scène à l’autre avec commentaire audio et casque VR.', en: 'Step into Sefar, Jabbaren and Tin Tazarift; move between scenes with audio commentary and VR.' },
+  'f2.title': { ar: 'رحلات الوكالات', fr: 'Circuits des agences', en: 'Agency trips' },
+  'f2.text': { ar: 'برامج يومًا بيوم من وكالات جانت المعتمدة، بالأسعار، واحجز مباشرة عبر واتساب.', fr: 'Programmes jour par jour des agences agréées de Djanet, prix compris ; réservez en direct sur WhatsApp.', en: 'Day-by-day programs from Djanet’s licensed agencies, with prices; book directly on WhatsApp.' },
+  'f3.title': { ar: 'خطّط رحلتك', fr: 'Préparez le voyage', en: 'Plan your trip' },
+  'f3.text': { ar: 'التأشيرة، الوصول إلى جانت، أفضل المواسم، قائمة التجهيز، والإقامة من فنادق ومخيمات.', fr: 'Visa, arrivée à Djanet, meilleures saisons, liste d’équipement, hôtels et campements.', en: 'Visa, getting to Djanet, best seasons, packing list, hotels and camps.' },
+  'f4.title': { ar: 'جواز الزائر', fr: 'Passeport du visiteur', en: 'Visitor passport' },
+  'f4.text': { ar: 'اجمع ختم كل موقع تزوره، واحفظ مفضلتك في حسابك على Google.', fr: 'Collectez le tampon de chaque site et gardez vos favoris dans votre compte Google.', en: 'Collect a stamp from every site and keep your favorites in your Google account.' },
+  'tours.eyebrow': { ar: 'كأنك هناك', fr: 'Comme si vous y étiez', en: 'As if you were there' },
+  'tours.title': { ar: 'امشِ بين الصخور قبل أن تصل', fr: 'Marchez entre les rochers avant d’arriver', en: 'Walk among the rocks before you arrive' },
+  'tours.p1': { ar: 'صور بانورامية كاملة تتحرك بإصبعك أو بحركة الهاتف.', fr: 'Des panoramas complets, au doigt ou en bougeant le téléphone.', en: 'Full panoramas you move with a finger or by turning your phone.' },
+  'tours.p2': { ar: 'أسهم للانتقال بين مشاهد الموقع، ونقاط تشرح كل رسم.', fr: 'Des flèches pour passer d’une scène à l’autre, des points qui expliquent chaque peinture.', en: 'Arrows to move between scenes, and hotspots that explain each painting.' },
+  'tours.p3': { ar: 'تعليق صوتي بالعربية والفرنسية والإنجليزية.', fr: 'Commentaire audio en arabe, français et anglais.', en: 'Audio commentary in Arabic, French and English.' },
+  'tours.p4': { ar: 'في التطبيق تُحمَّل الجولات مرة واحدة وتعمل في الصحراء دون إنترنت.', fr: 'Dans l’app, les visites se téléchargent une fois et marchent sans réseau dans le désert.', en: 'In the app, tours download once and work in the desert without a network.' },
+  'tours.cta': { ar: 'ابدأ جولة الآن', fr: 'Commencer une visite', en: 'Start a tour' },
+  'sites.eyebrow': { ar: 'المواقع', fr: 'Les sites', en: 'The sites' },
+  'sites.title': { ar: 'ستة مواقع، آلاف السنين', fr: 'Six sites, des millénaires', en: 'Six sites, thousands of years' },
+  'sites.lead': { ar: 'هضبة التاسيلي مسجّلة في التراث العالمي لليونسكو منذ 1982. اختر موقعًا وادخل جولته.', fr: 'Le plateau du Tassili est inscrit au patrimoine mondial de l’UNESCO depuis 1982. Choisissez un site et entrez dans sa visite.', en: 'The Tassili plateau has been a UNESCO World Heritage Site since 1982. Pick a site and step into its tour.' },
+  'sites.pill': { ar: 'جولة 360°', fr: 'Visite 360°', en: '360° tour' },
+  'trips.eyebrow': { ar: 'رحلات وإقامة', fr: 'Circuits et séjours', en: 'Trips and stays' },
+  'trips.title': { ar: 'مع وكالات جانت المعتمدة', fr: 'Avec les agences agréées de Djanet', en: 'With Djanet’s licensed agencies' },
+  'trips.text': { ar: 'زيارة الحظيرة تكون مع مرشد عبر وكالة معتمدة. قارن البرامج يومًا بيوم، والأسعار حسب عدد الأشخاص، ثم اطلب الحجز من الوكالة مباشرة، دون وسيط ودون عمولة.', fr: 'Le parc se visite avec un guide d’une agence agréée. Comparez les programmes jour par jour et les prix selon le groupe, puis réservez directement auprès de l’agence, sans intermédiaire ni commission.', en: 'The park is visited with a guide from a licensed agency. Compare day-by-day programs and prices by group size, then book directly with the agency, with no middleman and no commission.' },
+  'trips.cta': { ar: 'تصفّح الرحلات', fr: 'Voir les circuits', en: 'Browse trips' },
+  'trips.stays': { ar: 'الإقامة', fr: 'Séjours', en: 'Stays' },
+  'culture.eyebrow': { ar: 'ثقافة الطوارق', fr: 'Culture touarègue', en: 'Tuareg culture' },
+  'culture.title': { ar: 'ما وراء الرسوم', fr: 'Au-delà des peintures', en: 'Beyond the paintings' },
+  'c1.title': { ar: 'السبيبة', fr: 'La Sebeïba', en: 'Sebiba' },
+  'c1.text': { ar: 'رقصة جانت السنوية في عاشوراء، مسجّلة في التراث غير المادي لليونسكو.', fr: 'La danse annuelle de Djanet à l’Achoura, inscrite au patrimoine immatériel de l’UNESCO.', en: 'Djanet’s yearly dance at Ashura, on UNESCO’s intangible heritage list.' },
+  'c2.title': { ar: 'الإمزاد', fr: 'L’imzad', en: 'Imzad' },
+  'c2.text': { ar: 'كمان الطوارق ذو الوتر الواحد، تعزفه النساء.', fr: 'Le violon à une corde des Touaregs, joué par les femmes.', en: 'The Tuareg one-string fiddle, played by women.' },
+  'c3.title': { ar: 'الشاي', fr: 'Le thé', en: 'Tea' },
+  'c3.text': { ar: 'ثلاثة كؤوس حول النار: طقس الضيافة في الصحراء.', fr: 'Trois verres autour du feu : le rite de l’hospitalité au désert.', en: 'Three glasses around the fire: the desert’s ritual of welcome.' },
+  'dl.eyebrow': { ar: 'التطبيق', fr: 'L’application', en: 'The app' },
+  'dl.title': { ar: 'خذ التاسيلي في جيبك', fr: 'Le Tassili dans votre poche', en: 'The Tassili in your pocket' },
+  'dl.text': { ar: 'تطبيق أندرويد قريبًا على Google Play، يعمل دون إنترنت. إلى ذلك الحين، كل ما فيه متاح هنا في المتصفح.', fr: 'L’application Android arrive bientôt sur Google Play, et marche hors ligne. En attendant, tout est disponible ici dans le navigateur.', en: 'The Android app is coming soon to Google Play, and works offline. Until then, everything is here in your browser.' },
+  'dl.play': { ar: 'قريبًا على Google Play', fr: 'Bientôt sur Google Play', en: 'Coming to Google Play' },
+  'ag.eyebrow': { ar: 'للوكالات', fr: 'Pour les agences', en: 'For agencies' },
+  'ag.title': { ar: 'وكالة في جانت؟', fr: 'Une agence à Djanet ?', en: 'An agency in Djanet?' },
+  'ag.text': { ar: 'انشر رحلاتك وبرامجك وأسعارك مجانًا، واستقبل طلبات الحجز مباشرة على واتساب، من لوحة تحكم بسيطة.', fr: 'Publiez gratuitement vos circuits, programmes et prix, et recevez les demandes directement sur WhatsApp, depuis un tableau de bord simple.', en: 'Publish your trips, programs and prices for free, and get booking requests straight on WhatsApp, from a simple dashboard.' },
+  'ag.join': { ar: 'انضم إلينا', fr: 'Nous rejoindre', en: 'Join us' },
+  'ag.space': { ar: 'دخول الوكالات', fr: 'Espace agences', en: 'Agency sign-in' },
+  'foot.about': { ar: 'دليل الزائر إلى التاسيلي ناجر وجانت، الجزائر.', fr: 'Le guide du visiteur du Tassili n’Ajjer et de Djanet, Algérie.', en: 'The visitor’s guide to the Tassili n’Ajjer and Djanet, Algeria.' },
+  'foot.privacy': { ar: 'سياسة الخصوصية', fr: 'Confidentialité', en: 'Privacy' },
+  'foot.contact': { ar: 'تواصل معنا', fr: 'Contact', en: 'Contact' },
+  'foot.credits': { ar: 'مصادر الصور (ويكيميديا كومنز)', fr: 'Crédits photo (Wikimedia Commons)', en: 'Photo credits (Wikimedia Commons)' },
+};
+
+let CREDITS = {};
+const pick = () => {
+  const saved = localStorage.getItem('gotassili-lang');
+  if (saved) return saved;
+  const n = (navigator.language || 'ar').slice(0, 2);
+  return ['ar', 'fr', 'en'].includes(n) ? n : 'ar';
+};
+
+function render(lang) {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach((el) => { const v = T[el.dataset.t]; if (v) el.textContent = v[lang]; });
+  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  document.getElementById('sites').innerHTML = SITES.map((s) => `
+    <a class="site" href="/app/tour/${s.id}">
+      <img src="/site/img/${s.id}.webp" alt="" loading="lazy" />
+      <span class="label"><h3>${s.name[lang]}</h3><span class="pill">${T['sites.pill'][lang]}</span></span>
+    </a>`).join('');
+  document.title = lang === 'ar' ? 'GoTassili · روح التاسيلي — دليل زائر التاسيلي وجانت' : lang === 'fr' ? 'GoTassili · Guide du Tassili n’Ajjer et de Djanet' : 'GoTassili · Guide to the Tassili n’Ajjer and Djanet';
+}
+
+document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
+  localStorage.setItem('gotassili-lang', b.dataset.lang);
+  render(b.dataset.lang);
+}));
+
+const header = document.getElementById('top');
+const onScroll = () => header.classList.toggle('solid', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+render(pick());
+
+fetch('/site/credits.json').then((r) => r.json()).then((c) => {
+  CREDITS = c;
+  const h = c.hero;
+  if (h) document.querySelector('[data-credit="hero"]').textContent = `© ${h.author} · ${h.license}`;
+  document.getElementById('credits').innerHTML = Object.values(c)
+    .map((p) => `<li><a href="${p.page}" rel="noopener" target="_blank">${p.author}</a> · ${p.license}</li>`).join('');
+}).catch(() => {});
+</script>
+</body>
 </html>

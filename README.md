@@ -138,6 +138,15 @@ npx expo start
 - الرحلات المكتوبة من برامج الوكالات (PDF) في `src/data/offer-seeds.ts`؛ زر «استيراد الرحلات الجاهزة» يضيفها مخفية، ثم يفعّلها المشرف. في نسخة التطوير تظهر قبل استيرادها للمعاينة.
 - الأولى: «خمسة أيام في التادرارت الحمراء» لوكالة تورست (يناير–فبراير 2027، 600 € للشخص لأربعة أشخاص).
 
+## الموقع gotassili.com
+
+- **الصفحة التعريفية**: `hosting/index.html` (ثلاث لغات، صورها وخطوطها في `hosting/site/`؛ تُعاد الصور ومصادرها بـ `node scripts/build-site-assets.mjs`).
+- **التطبيق في المتصفح**: `gotassili.com/app`، نفس الكود ونفس Firestore. يُبنى بـ `npm run web:build` (إلى `hosting/app/`، غير محفوظ في git)، والنشر: `npm run web:deploy`.
+- **صور 360 للموقع**: `npm run panos:publish` يصنع نسخة أخف لكل صورة (`*.web.jpg`، نحو 400 ك.ب) يستعملها الموقع، لتوفير حصة النقل المجانية؛ التطبيق يبقى على الصور الكاملة.
+- **تجربة محلية**: `npm run site:serve` ثم http://localhost:5000 (الصفحة) و http://localhost:5000/app/ (التطبيق).
+- **الدومين**: مربوط في Firebase Hosting (`gotassili.com`، و`www` يحوّل إليه). سجلات DNS في Hostinger: `A @ 199.36.158.100`، `TXT @ hosting-site=rouh-tassili`، `CNAME www rouh-tassili.web.app`، مع حذف سجل A القديم `2.57.91.91`.
+- **Google على الويب**: يرجع إلى `https://gotassili.com/app` (مسجّل في عميل الويب مع `rouh-tassili.web.app/app`).
+
 ## التحديثات عن بُعد (EAS Update)
 
 - **المحتوى** (مواقع، قصص، رحلات، وكالات) يأتي من Firestore ويتحدّث وحده دون أي نشر.

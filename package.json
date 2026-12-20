@@ -65,7 +65,10 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "web:build": "node scripts/build-web.mjs",
+    "web:deploy": "node scripts/build-web.mjs && firebase deploy --only hosting --project rouh-tassili",
+    "site:serve": "firebase emulators:start --only hosting --project rouh-tassili"
   },
   "private": true
 }

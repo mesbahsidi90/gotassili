@@ -8,7 +8,8 @@
  * one to a file named after its content (sefar.3f9a1c2b7d.jpg), so a changed photo gets
  * a new address and phones download it again, while unchanged ones stay cached forever.
  * It also makes a small thumbnail of each one (the middle of the photo), shown in the scene
- * strip of a tour. It then writes panos/manifest.json, which the app reads, and deploys.
+ * strip of a tour, and a lighter copy for the website (3072 px wide), so web visitors use less of the
+ * free hosting transfer. It then writes panos/manifest.json, which the app reads, and deploys.
  */
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
@@ -46,7 +47,9 @@ for (const file of photos) {
     .resize(360, 300, { fit: 'cover' })
     .jpeg({ quality: 72 })
     .toFile(join(out, thumb));
-  panos[id] = { path: `panos/v/${name}`, bytes: data.length, thumb: `panos/v/${thumb}` };
+  const web = `${id}.${hash}.web.jpg`;
+  await sharp(data).resize({ width: Math.min(3072, meta.width) }).jpeg({ quality: 70, mozjpeg: true }).toFile(join(out, web));
+  panos[id] = { path: `panos/v/${name}`, bytes: data.length, thumb: `panos/v/${thumb}`, web: `panos/v/${web}` };
   console.log(`${id.padEnd(10)} ${(data.length / 1048576).toFixed(1).padStart(5)} MB  ${name}`);
 }
 
