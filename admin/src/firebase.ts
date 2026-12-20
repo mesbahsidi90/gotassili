@@ -18,4 +18,4 @@ export const db = getFirestore(app);
 export const google = new GoogleAuthProvider();
 google.setCustomParameters({ prompt: 'select_account' });
 
-export const PANOS_HOST = 'https://rouh-tassili.web.app';
+export const PANOS_HOST = 'https://go-tassili.web.app';

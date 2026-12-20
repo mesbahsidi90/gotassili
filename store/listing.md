@@ -2,7 +2,7 @@
 
 كل ما يُطلب عند نشر التطبيق في Google Play وApp Store، جاهز للنسخ.
 
-- **رابط سياسة الخصوصية:** https://rouh-tassili.web.app/privacy.html
+- **رابط سياسة الخصوصية:** https://go-tassili.web.app/privacy.html
 - **معرّف التطبيق (Android وiOS):** `com.gotassili.app`. لا يمكن تغييره بعد أول نشر.
 - **الفئة:** السفر والمحلية (Travel & Local / Travel).
 - **التقييم العمري:** للجميع (Everyone / 4+). لا عنف ولا محتوى للكبار ولا شراء داخل التطبيق ولا محادثات بين المستخدمين.

@@ -1,5 +1,5 @@
 /**
- * Builds the web app into hosting/app/, served at gotassili.com/app (and rouh-tassili.web.app/app).
+ * Builds the web app into hosting/app/, served at gotassili.com/app (and go-tassili.web.app/app).
  *
  *   npm run web:build          then   npx firebase deploy --only hosting --project rouh-tassili
  */

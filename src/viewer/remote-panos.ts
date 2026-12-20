@@ -1,12 +1,12 @@
 /**
- * Real 360° photos live on Firebase Hosting (https://rouh-tassili.web.app/panos/…), published with
+ * Real 360° photos live on Firebase Hosting (https://go-tassili.web.app/panos/…), published with
  * `npm run panos:publish`. The app downloads each one the first time its tour opens and keeps it
  * on the phone, so tours work offline on the plateau. The small photo bundled in the app is used
  * until a download has succeeded (first open without network, or a site with no photo online yet).
  */
 import { Directory, File, Paths } from 'expo-file-system';
 
-export const PANOS_HOST = 'https://rouh-tassili.web.app';
+export const PANOS_HOST = 'https://go-tassili.web.app';
 
 type Manifest = { panos: Record<string, { path: string; bytes: number; thumb?: string }> };
 

@@ -144,8 +144,9 @@ npx expo start
 - **التطبيق في المتصفح**: `gotassili.com/app`، نفس الكود ونفس Firestore. يُبنى بـ `npm run web:build` (إلى `hosting/app/`، غير محفوظ في git)، والنشر: `npm run web:deploy`.
 - **صور 360 للموقع**: `npm run panos:publish` يصنع نسخة أخف لكل صورة (`*.web.jpg`، نحو 400 ك.ب) يستعملها الموقع، لتوفير حصة النقل المجانية؛ التطبيق يبقى على الصور الكاملة.
 - **تجربة محلية**: `npm run site:serve` ثم http://localhost:5000 (الصفحة) و http://localhost:5000/app/ (التطبيق).
+- **عنوانان على Firebase**: `go-tassili.web.app` (الرئيسي، تستعمله التطبيقات) و`rouh-tassili.web.app` (القديم، يبقى للنسخ المثبتة قديمًا ويحمل الدومين `gotassili.com`). أمر النشر `firebase deploy --only hosting` ينشر نفس المحتوى إلى الاثنين (الأهداف `main` و`legacy` في `.firebaserc`).
 - **الدومين**: مربوط في Firebase Hosting (`gotassili.com`، و`www` يحوّل إليه). سجلات DNS في Hostinger: `A @ 199.36.158.100`، `TXT @ hosting-site=rouh-tassili`، `CNAME www rouh-tassili.web.app`، مع حذف سجل A القديم `2.57.91.91`.
-- **Google على الويب**: يرجع إلى `https://gotassili.com/app` (مسجّل في عميل الويب مع `rouh-tassili.web.app/app`).
+- **Google على الويب**: يرجع إلى `https://gotassili.com/app` (مسجّل في عميل الويب مع `go-tassili.web.app/app`).
 
 ## التحديثات عن بُعد (EAS Update)
 
@@ -167,7 +168,7 @@ npx expo start
 
 ## لوحة التحكم (للمشرفين)
 
-https://rouh-tassili.web.app/admin/ — الدخول بحساب Google مسجَّل في مجموعة `admins` في Firestore.
+https://go-tassili.web.app/admin/ — الدخول بحساب Google مسجَّل في مجموعة `admins` في Firestore.
 
 | القسم | ما يفعله |
 |---|---|
@@ -184,7 +185,7 @@ https://rouh-tassili.web.app/admin/ — الدخول بحساب Google مسجَ�
 ### حسابات الوكالات
 
 1. في «الوكالات السياحية» افتح الوكالة واكتب في خانة «بريد مسؤولي الوكالة» بريد Google لكل موظف، سطرًا لكل بريد.
-2. يدخل الموظف https://rouh-tassili.web.app/admin/ بذلك الحساب، فيرى وكالته فقط: طلبات الحجز، رحلاتي، الإحصاءات، ووكالتي (الهاتف، واتساب، الوصف…).
+2. يدخل الموظف https://go-tassili.web.app/admin/ بذلك الحساب، فيرى وكالته فقط: طلبات الحجز، رحلاتي، الإحصاءات، ووكالتي (الهاتف، واتساب، الوصف…).
 3. الوكالة **الموثّقة** تنشر رحلاتها مباشرة. غير الموثّقة تحفظها مخفية، وتظهر للمشرف بعلامة «بانتظار الموافقة» لينشرها.
 4. لا تستطيع الوكالة توثيق نفسها، ولا إضافة موظفين، ولا رؤية بيانات وكالة أخرى. القواعد في `firestore.rules`.
 
@@ -218,7 +219,7 @@ https://rouh-tassili.web.app/admin/ — الدخول بحساب Google مسجَ�
   - أجوبة نموذج «أمان البيانات» في Google Play ونموذج «خصوصية التطبيق» في App Store؛
   - مقاسات لقطات الشاشة؛
   - أوامر البناء والرفع عبر EAS.
-- **سياسة الخصوصية:** https://rouh-tassili.web.app/privacy.html، وملفها `hosting/privacy.html`. التطبيق يفتحها من الإعدادات. إن غيّرت ما يجمعه التطبيق، حدّثها وانشرها بـ `npx firebase deploy --only hosting --project rouh-tassili`.
+- **سياسة الخصوصية:** https://go-tassili.web.app/privacy.html، وملفها `hosting/privacy.html`. التطبيق يفتحها من الإعدادات. إن غيّرت ما يجمعه التطبيق، حدّثها وانشرها بـ `npx firebase deploy --only hosting --project rouh-tassili`.
 - **معرّف التطبيق:** `com.gotassili.app` لـAndroid وiOS.
 - **الصلاحيات:** حُجبت صلاحيتا الموقع في الخلفية والميكروفون، فالتطبيق يطلب الموقع أثناء الاستعمال فقط.
 - **ملفات البناء:** إعداداته في `eas.json`، وفيه ثلاث نسخ:

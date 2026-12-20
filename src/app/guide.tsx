@@ -16,7 +16,7 @@ import { colors, fonts } from '@/theme';
 
 const KEY = 'rouh-tassili/guide/v1';
 /** Opens the code for visitors who scan it with the phone camera (page on Firebase Hosting). */
-const joinUrl = (code: string) => `https://rouh-tassili.web.app/live/${code}`;
+const joinUrl = (code: string) => `https://go-tassili.web.app/live/${code}`;
 
 /**
  * Guide console: open a live session, show its code, and pick the site and the point that

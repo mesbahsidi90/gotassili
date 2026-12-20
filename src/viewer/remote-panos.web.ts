@@ -1,5 +1,5 @@
 /** Web: the browser caches the photos itself, so this only finds the published address of a site's photo. */
-export const PANOS_HOST = 'https://rouh-tassili.web.app';
+export const PANOS_HOST = 'https://go-tassili.web.app';
 
 type Manifest = { panos: Record<string, { path: string; bytes: number; thumb?: string; web?: string }> };
 

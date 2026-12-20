@@ -1,5 +1,18 @@
 {
   "projects": {
     "default": "rouh-tassili"
-  }
+  },
+  "targets": {
+    "rouh-tassili": {
+      "hosting": {
+        "main": [
+          "go-tassili"
+        ],
+        "legacy": [
+          "rouh-tassili"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
