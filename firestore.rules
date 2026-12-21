@@ -8,6 +8,7 @@ rules_version = '2';
 // - agencies/{id}.managers: Google e-mails of the agency's own staff. They sign in to the same
 //   dashboard and manage only their agency: profile text, offers (published at once when the
 //   agency is verified, otherwise waiting for an admin), booking requests and monthly stats.
+// - agencyApplications/{email}: an agency's sign-up request; an admin approves it by creating the agency.
 // - requests/{id}: booking requests sent from the app (anonymous sign-in), read by that agency.
 // - agencyStats/{agencyId}: monthly counters per agency (v_ views, c_ contacts, r_ requests).
 // - quotes, sharedQuotes, aiUsage: an agency's quotes, the customer's copy at /q/<id>, and the
@@ -89,6 +90,36 @@ service cloud.firestore {
         && request.resource.data.get('managers', []) is list
         && request.resource.data.get('managers', []).size() <= 10
         && signedInEmail() in request.resource.data.get('managers', []);
+      allow delete: if isAdmin();
+    }
+
+    // an agency's sign-up request, one per Google account (the document id is its e-mail).
+    // The applicant writes and edits it until it is approved; admins approve (creating the agency) or reject.
+    function applicationFields(d, email) {
+      return d.keys().hasOnly(['applicant', 'name', 'city', 'phone', 'whatsapp', 'email', 'website', 'license',
+          'description', 'message', 'status', 'note', 'agencyId', 'createdAt', 'updatedAt'])
+        && d.applicant == email
+        && str(d.name, 120) && d.name.size() > 0 && str(d.city, 60) && str(d.license, 60) && d.license.size() > 0
+        && str(d.phone, 40) && str(d.whatsapp, 40) && (d.phone.size() > 0 || d.whatsapp.size() > 0)
+        && str(d.email, 120) && str(d.website, 300) && str(d.description, 1500) && str(d.message, 1000)
+        && str(d.note, 500) && str(d.agencyId, 40);
+    }
+    match /agencyApplications/{email} {
+      allow read: if isAdmin() || signedInEmail() == email;
+      allow create: if signedInEmail() == email && stamped()
+        && applicationFields(request.resource.data, email)
+        && request.resource.data.status == 'pending' && request.resource.data.note == ''
+        && request.resource.data.agencyId == '' && request.resource.data.createdAt == request.time;
+      allow update: if signedInEmail() == email && stamped()
+        && resource.data.status in ['pending', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'city', 'phone', 'whatsapp', 'email', 'website', 'license', 'description', 'message', 'status', 'updatedAt'])
+        && request.resource.data.status == 'pending'
+        && applicationFields(request.resource.data, email);
+      allow update: if isAdmin() && stamped()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'agencyId', 'updatedAt'])
+        && request.resource.data.status in ['pending', 'approved', 'rejected']
+        && str(request.resource.data.note, 500) && str(request.resource.data.agencyId, 40);
       allow delete: if isAdmin();
     }
 

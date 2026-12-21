@@ -225,3 +225,8 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
 .cal-key.done { background: #b9aa9c; }
 .cal-key.quote { border: 1px dashed var(--accent); }
 .cal-key.follow { background: var(--good); width: 8px; height: 8px; border-radius: 99px; }
+
+/* agency sign-up, on the dark login screen */
+.login .box.wide { max-width: 720px; width: 100%; }
+.login .register { text-align: start; color: var(--text); width: 100%; }
+.login .register h2 { margin: 0; }

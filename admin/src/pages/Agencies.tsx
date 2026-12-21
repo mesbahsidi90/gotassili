@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { emptyL, remove, save, useCollection, useDoc, type AgencyDoc, type OfferDoc, type WithId } from '../model';
+import { ApplicationsSection } from './Register';
 import { Check, Drawer, errorText, LField, NumberField, TextField, toast } from '../ui';
 
 const blank = (): AgencyDoc => ({
@@ -36,6 +37,7 @@ export function AgenciesPage(_: { me: string }) {
         <button className="btn primary" onClick={() => setEdit('new')}>+ وكالة جديدة</button>
       </div>
       {error && <p className="notice error">{errorText(error)}</p>}
+      <ApplicationsSection />
       <input type="text" placeholder="بحث بالاسم أو المدينة…" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 320 }} aria-label="بحث" />
       <section className="card">
         <table className="list">

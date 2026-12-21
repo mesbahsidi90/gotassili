@@ -466,3 +466,28 @@ export const addDays = (iso: string, n: number) => {
 };
 
 export const digits = (s: string) => s.replace(/[^\d]/g, '');
+
+// ---- agency sign-up: an agency applies, an admin approves ----
+
+export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
+
+/** agencyApplications/{Google e-mail}: one sign-up request per account, until an admin approves it. */
+export type AgencyApplicationDoc = {
+  applicant: string;
+  name: string;
+  city: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  website: string;
+  license: string;
+  description: string;
+  message: string;
+  status: ApplicationStatus;
+  /** the admin's reason when rejected */
+  note: string;
+  /** the agency created on approval */
+  agencyId: string;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+};

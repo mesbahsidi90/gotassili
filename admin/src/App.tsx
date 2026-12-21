@@ -12,6 +12,7 @@ import { BookingsPage } from './pages/Bookings';
 import { CalendarPage } from './pages/Calendar';
 import { FollowUpPage } from './pages/FollowUp';
 import { QuotesPage } from './pages/Quotes';
+import { RegisterAgency } from './pages/Register';
 import { CrewPage } from './pages/Crew';
 import { DeparturesPage } from './pages/Departures';
 import { TeamPage } from './pages/Team';
@@ -80,27 +81,41 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  useEffect(
-    () =>
-      onAuthStateChanged(auth, async (user) => {
-        if (!user) return setGate({ state: 'out' });
-        if (!user.email || !user.emailVerified) return setGate({ state: 'denied', user });
-        try {
-          if ((await getDoc(doc(db, 'admins', user.email))).exists()) return setGate({ state: 'in', user });
-        } catch {
-          // not an admin: the rules refuse to read admins/ for other e-mails
-        }
-        try {
-          const agency = await findManagedAgency(user.email);
-          setGate(agency ? { state: 'in', user, agency } : { state: 'denied', user });
-        } catch {
-          setGate({ state: 'denied', user });
-        }
-      }),
-    [],
-  );
+  useEffect(() => {
+    // each sign-in change starts a new check; a slower, older check never overwrites a newer one
+    let seq = 0;
+    return onAuthStateChanged(auth, async (user) => {
+      const mine = ++seq;
+      const set = (g: Gate) => mine === seq && setGate(g);
+      if (!user) return set({ state: 'out' });
+      if (!user.email || !user.emailVerified) return set({ state: 'denied', user });
+      try {
+        if ((await getDoc(doc(db, 'admins', user.email))).exists()) return set({ state: 'in', user });
+      } catch {
+        // not an admin: the rules refuse to read admins/ for other e-mails
+      }
+      try {
+        const agency = await findManagedAgency(user.email);
+        set(agency ? { state: 'in', user, agency } : { state: 'denied', user });
+      } catch {
+        set({ state: 'denied', user });
+      }
+    });
+  }, []);
 
   if (gate.state === 'loading') return <div className="login"><p>جارٍ التحميل…</p></div>;
+
+  if (gate.state === 'denied') {
+    // a Google account with no role: an agency signing up (or following its request)
+    return (
+      <div className="login">
+        <div className="box wide">
+          <h1><img className="login-logo" src={logo} alt="روح التاسيلي · GoTassili" /></h1>
+          <RegisterAgency user={gate.user} />
+        </div>
+      </div>
+    );
+  }
 
   if (gate.state !== 'in') {
     return (
@@ -108,24 +123,16 @@ export function App() {
         <div className="box">
           <h1><img className="login-logo" src={logo} alt="روح التاسيلي · GoTassili" /></h1>
           <p>لوحة تحكم المشرفين والوكالات</p>
-          {gate.state === 'denied' ? (
-            <>
-              <p className="notice error">
-                الحساب <bdi>{gate.user.email}</bdi> ليس من المشرفين ولا مرتبطًا بوكالة. اطلب من إدارة روح التاسيلي (GoTassili) إضافته.
-              </p>
-              <button className="btn" onClick={() => signOut(auth)}>تسجيل الدخول بحساب آخر</button>
-            </>
-          ) : (
-            <>
-              <button
-                className="btn primary"
-                onClick={() => signInWithPopup(auth, google).catch((e) => setGate({ state: 'out', error: errorText(e) }))}
-              >
-                الدخول بحساب Google
-              </button>
-              {gate.error && <p className="notice error">{gate.error}</p>}
-            </>
-          )}
+          <button
+            className="btn primary"
+            onClick={() => signInWithPopup(auth, google).catch((e) => setGate({ state: 'out', error: errorText(e) }))}
+          >
+            الدخول بحساب Google
+          </button>
+          {gate.error && <p className="notice error">{gate.error}</p>}
+          <p className="small" style={{ opacity: 0.8 }}>
+            وكالة سياحية في تاسيلي ناجر؟ ادخل بحساب Google، ثم املأ طلب تسجيل وكالتك لتظهر رحلاتها في التطبيق.
+          </p>
         </div>
       </div>
     );
