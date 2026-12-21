@@ -122,17 +122,24 @@ export function App() {
       <div className="login">
         <div className="box">
           <h1><img className="login-logo" src={logo} alt="روح التاسيلي · GoTassili" /></h1>
-          <p>لوحة تحكم المشرفين والوكالات</p>
+          {page === 'join' ? (
+            <>
+              <h2 style={{ color: '#fff', margin: 0 }}>تسجيل وكالة سياحية</h2>
+              <p>انشر رحلاتك في تطبيق GoTassili مجانًا واستقبل طلبات الحجز. ادخل بحساب Google الذي ستدير به وكالتك، ثم املأ طلب التسجيل.</p>
+            </>
+          ) : (
+            <p>لوحة تحكم المشرفين والوكالات</p>
+          )}
           <button
             className="btn primary"
             onClick={() => signInWithPopup(auth, google).catch((e) => setGate({ state: 'out', error: errorText(e) }))}
           >
-            الدخول بحساب Google
+            {page === 'join' ? 'المتابعة بحساب Google' : 'الدخول بحساب Google'}
           </button>
           {gate.error && <p className="notice error">{gate.error}</p>}
-          <p className="small" style={{ opacity: 0.8 }}>
+          {page !== 'join' && <p className="small" style={{ opacity: 0.8 }}>
             وكالة سياحية في تاسيلي ناجر؟ ادخل بحساب Google، ثم املأ طلب تسجيل وكالتك لتظهر رحلاتها في التطبيق.
-          </p>
+          </p>}
         </div>
       </div>
     );
