@@ -39,10 +39,10 @@ function ChooseLanguage({ onChosen }: { onChosen: () => void }) {
       <SafeAreaView style={{ flex: 1, padding: 24, justifyContent: 'space-between' }}>
         <View />
         <Image
-          source={require('@/assets/images/logo-on-dark.png')}
-          accessibilityLabel="روح التاسيلي · GoTassili"
+          source={require('@/assets/images/logo-badge.png')}
+          accessibilityLabel="Go Tassili"
           contentFit="contain"
-          style={{ width: '100%', aspectRatio: 1000 / 490 }}
+          style={{ width: '64%', maxWidth: 320, aspectRatio: 1, alignSelf: 'center' }}
         />
         <View style={{ gap: 18 }}>
           <Text style={[styles.center, { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 26, color: colors.text }]}>{S.welcome.prompt}</Text>

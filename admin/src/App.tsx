@@ -25,7 +25,7 @@ import { OverviewPage } from './pages/Overview';
 import { SitesPage } from './pages/Sites';
 import { EssentialsPage } from './pages/Essentials';
 import { StoriesPage } from './pages/Stories';
-import logo from '../../store/logo/logo-on-dark.svg';
+import logo from '../../assets/brand/go-tassili-on-dark.svg';
 import { errorText, Toaster } from './ui';
 
 type PageProps = { me: string; agency?: WithId<AgencyDoc> };
