@@ -6,6 +6,7 @@ import { BackButton } from '@/components/back-button';
 import { NextCard } from '@/components/hub';
 import { PageHeader, Txt } from '@/components/kit';
 import { OfferCard } from '@/components/offer-card';
+import { useModeFilter } from '@/components/trip-modes';
 import { useContent } from '@/content';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
@@ -16,6 +17,7 @@ import { colors } from '@/theme';
 export default function Offers() {
   const { t } = useI18n();
   const { offers, agencies } = useContent();
+  const { shown, filter } = useModeFilter(offers);
 
   useEffect(() => track('offers'), []);
 
@@ -29,12 +31,13 @@ export default function Offers() {
         <Txt variant="body" style={{ marginTop: 6 }}>
           {t(S.offers.intro)}
         </Txt>
+        {filter}
         {offers.length === 0 ? (
           <Txt variant="body" color={colors.muted}>
             {t(S.offers.empty)}
           </Txt>
         ) : (
-          offers.map((o) => <OfferCard key={o.id} offer={o} agency={agencies.find((a) => a.id === o.agencyId)} />)
+          shown.map((o) => <OfferCard key={o.id} offer={o} agency={agencies.find((a) => a.id === o.agencyId)} />)
         )}
         <NextCard icon="tent" title={t(S.hub.next.stays)} hint={t(S.hub.next.staysHint)} to={{ pathname: '/trips', params: { view: 'stays' } }} />
       </ScrollView>

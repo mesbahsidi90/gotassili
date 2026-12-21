@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/back-button';
 import { Fade } from '@/components/fade';
 import { Button, Icon, Pill, Row, SectionTitle, Txt, type IconName } from '@/components/kit';
+import { ModePills } from '@/components/trip-modes';
 import { TabIcon } from '@/components/tab-icons';
 import { useContent, type Offer } from '@/content';
 import { PHOTOS } from '@/data/photos';
@@ -70,6 +71,7 @@ function TripView({ offer }: { offer: Offer }) {
           <View style={[{ position: 'absolute', left: 22, right: 22, bottom: 18, gap: 8 }, start]}>
             <Row style={{ gap: 8, flexWrap: 'wrap' }}>
               <Pill label={`${offer.days} ${t(offer.days === 1 ? S.offers.day : S.offers.days)}`} />
+              <ModePills offer={offer} />
               {camps ? <Pill tone="plain" label={n(S.trip.nights, camps)} /> : null}
               {agency?.verified ? <Pill tone="green" label={t(S.offers.verified)} /> : null}
             </Row>

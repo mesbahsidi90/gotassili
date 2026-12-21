@@ -103,7 +103,10 @@ export function OffersPage({ agency: mine }: { me: string; agency?: WithId<Agenc
                     <div className="small muted">{o.sites.map((s) => sites?.find((x) => x.id === s)?.name.ar ?? s).join('، ') || '—'}</div>
                   </td>
                   <td>{a?.name ?? <span className="pill bad">وكالة محذوفة</span>}</td>
-                  <td className="num">{o.days} أيام</td>
+                  <td className="num">
+                    {o.days} أيام
+                    {o.modes?.length ? <div className="small muted">{MODES.filter((m) => o.modes?.includes(m.id)).map((m) => m.short).join(' + ')}</div> : null}
+                  </td>
                   <td className="num">{priceLabel(o)}</td>
                   <td>
                     {shown ? (
@@ -224,6 +227,20 @@ function OfferEditor(props: {
         <NumberField label="الترتيب في القائمة" value={d.order} onChange={(v) => set('order', v ?? 10)} />
         <NumberField label="المدة (أيام)" value={d.days} min={1} onChange={(v) => set('days', v ?? 1)} />
       </div>
+      <div className="stack" style={{ gap: 6 }}>
+        <span className="small" style={{ fontWeight: 600, color: 'var(--muted)' }}>نوع الرحلة (يمكن اختيار الاثنين)</span>
+        <div className="row" style={{ gap: 18, flexWrap: 'wrap' }}>
+          {MODES.map((m) => (
+            <Check
+              key={m.id}
+              label={m.label}
+              checked={!!d.modes?.includes(m.id)}
+              onChange={(v) => setD((p) => ({ ...p, modes: MODES.map((x) => x.id).filter((x) => (x === m.id ? v : !!p.modes?.includes(x))) }))}
+            />
+          ))}
+        </div>
+        <span className="small muted">يظهر في بطاقة الرحلة، ويستطيع الزائر تصفية الرحلات حسب النوع.</span>
+      </div>
       <LField label="عنوان الباقة" value={d.title} onChange={(v) => set('title', v)} />
       <LField label="الوصف وما تشمله الباقة" value={d.description} onChange={(v) => set('description', v)} multiline />
       <LField label="الموسم" value={d.season} onChange={(v) => set('season', v)} />
@@ -320,6 +337,11 @@ function OfferEditor(props: {
 }
 
 /** The list's price column: one dinar price, the lowest tier, or on request. */
+const MODES: { id: 'car' | 'camel'; label: string; short: string }[] = [
+  { id: 'car', label: 'بالسيارات (4×4)', short: '4×4' },
+  { id: 'camel', label: 'مشيًا مع الجمال', short: 'مشي مع الجمال' },
+];
+
 function priceLabel(o: OfferDoc) {
   if (o.priceOnRequest) return 'عند الطلب';
   if (o.priceDzd) return `${price.format(o.priceDzd)} دج`;
@@ -340,7 +362,7 @@ const filled = (l?: L) => !!l && !!(l.ar.trim() || l.fr.trim());
 
 /** Drops the empty optional fields, so Firestore keeps no blank program parts. */
 function cleanOffer(o: OfferDoc): OfferDoc {
-  const { cover, stops, program, includes, excludes, bring, priceTiers, currency, dates, payment, priceOnRequest, ...rest } = o;
+  const { cover, stops, program, includes, excludes, bring, priceTiers, currency, dates, payment, priceOnRequest, modes, ...rest } = o;
   const list = (v?: L[]) => (v ?? []).filter(filled);
   const days = (program ?? []).filter((d) => filled(d.title) || filled(d.text)).map((d) => (filled(d.night) ? d : { title: d.title, text: d.text }));
   // on request: no price at all on the public trip
@@ -348,6 +370,7 @@ function cleanOffer(o: OfferDoc): OfferDoc {
   return {
     ...rest,
     ...(priceOnRequest ? { priceDzd: null, priceOnRequest: true } : {}),
+    ...(modes?.length ? { modes } : {}),
     ...(cover?.trim() ? { cover: cover.trim() } : {}),
     ...(list(stops).length ? { stops: list(stops) } : {}),
     ...(days.length ? { program: days } : {}),

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { Button, card, Pill, Row, Txt } from '@/components/kit';
+import { ModePills } from '@/components/trip-modes';
 import { useContent, type Agency, type Offer } from '@/content';
 import { S } from '@/data/strings';
 import { coverOf, fromPrice } from '@/data/trip-price';
@@ -39,6 +40,7 @@ export function OfferCard({ offer, agency: given }: { offer: Offer; agency?: Age
       ) : null}
       <Row style={{ gap: 8, flexWrap: 'wrap' }}>
         <Pill label={`${offer.days} ${t(offer.days === 1 ? S.offers.day : S.offers.days)}`} />
+        <ModePills offer={offer} />
         <Pill tone="plain" label={price ? `${t(S.offers.from)} ${price} ${t(S.offers.perPerson)}` : t(S.offers.onRequest)} />
         {agency?.verified ? <Pill tone="green" label={t(S.offers.verified)} /> : null}
       </Row>

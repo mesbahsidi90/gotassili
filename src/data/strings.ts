@@ -340,6 +340,11 @@ export const S = {
     perPerson: { ar: 'للشخص', fr: '/ pers.', en: '/ person' },
     from: { ar: 'من', fr: 'dès', en: 'from' },
     program: { ar: 'البرنامج الكامل', fr: 'Le programme complet', en: 'Full program' },
+    modes: {
+      all: { ar: 'كل الرحلات', fr: 'Tous les circuits', en: 'All trips' },
+      car: { ar: 'بالسيارات 4×4', fr: 'En 4x4', en: 'By 4x4' },
+      camel: { ar: 'مشيًا مع الجمال', fr: 'À pied avec dromadaires', en: 'On foot with camels' },
+    },
   },
   trip: {
     days: { ar: 'المدة', fr: 'Durée', en: 'Length' },

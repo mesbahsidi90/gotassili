@@ -9,6 +9,7 @@ import { OfferCard } from '@/components/offer-card';
 import { Slider } from '@/components/slider';
 import { AgencySlide } from '@/components/slides';
 import { StaysList } from '@/components/stays-list';
+import { useModeFilter } from '@/components/trip-modes';
 import { useContent } from '@/content';
 import { VISIT } from '@/data/sites';
 import { S } from '@/data/strings';
@@ -25,6 +26,7 @@ type View2 = 'trips' | 'stays';
 export default function Trips() {
   const { t, rtl, start } = useI18n();
   const { offers, agencies } = useContent();
+  const { shown, filter } = useModeFilter(offers);
 
   const { view } = useLocalSearchParams<{ view?: string }>();
   // a link with ?view= picks the section; a tap on the switch overrides it until the next link
@@ -74,13 +76,14 @@ export default function Trips() {
           </Row>
         </Pressable>
 
-        <SectionTitle>{`${t(S.visit.offers)}${offers.length ? ` · ${offers.length}` : ''}`}</SectionTitle>
+        <SectionTitle>{`${t(S.visit.offers)}${shown.length ? ` · ${shown.length}` : ''}`}</SectionTitle>
+        {filter}
         {offers.length === 0 ? (
           <Txt variant="body" color={colors.muted}>
             {t(S.hub.trips.empty)}
           </Txt>
         ) : (
-          offers.map((o) => <OfferCard key={o.id} offer={o} agency={agencies.find((a) => a.id === o.agencyId)} />)
+          shown.map((o) => <OfferCard key={o.id} offer={o} agency={agencies.find((a) => a.id === o.agencyId)} />)
         )}
 
         {agencies.length > 0 ? (

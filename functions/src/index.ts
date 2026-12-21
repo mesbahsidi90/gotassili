@@ -90,7 +90,8 @@ function describeOffer(o: Offer, lang: 'ar' | 'fr' | 'en', full: boolean) {
     typeof o.priceDzd === 'number' ? `${o.priceDzd} DZD per person`
     : tiers.length ? tiers.map((t) => `${t.perPerson} ${o.currency ?? 'EUR'} per person from ${t.people} people`).join('; ')
     : 'price not published';
-  const lines = [`Trip "${pick(o.title, lang)}" (id ${o.id}), ${o.days} days. Price: ${price}.`];
+  const modes = Array.isArray(o.modes) ? (o.modes as string[]).map((m) => ({ car: 'by 4x4', camel: 'on foot with camels' })[m]).filter(Boolean) : [];
+  const lines = [`Trip "${pick(o.title, lang)}" (id ${o.id}), ${o.days} days${modes.length ? `, ${modes.join(' and ')}` : ''}. Price: ${price}.`];
   if (full) {
     lines.push(`Description: ${pick(o.description, lang)}`);
     const program = Array.isArray(o.program) ? (o.program as Record<string, unknown>[]) : [];

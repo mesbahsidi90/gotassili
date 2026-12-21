@@ -121,6 +121,8 @@ export type OfferDoc = {
   priceTiers?: PriceTier[];
   /** the agency shows no price: visitors ask for one (no price is stored on the public trip) */
   priceOnRequest?: boolean;
+  /** how the group travels: by 4x4, on foot with camels, or both */
+  modes?: ('car' | 'camel')[];
   currency?: 'EUR' | 'USD' | 'DZD';
   dates?: L;
   payment?: L;
