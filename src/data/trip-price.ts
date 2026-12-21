@@ -11,6 +11,7 @@ export function money(amount: number, currency: Offer['currency'] = 'DZD') {
 
 /** Lowest price per person: from the dinar price, else from the price tiers. Null: on request. */
 export function fromPrice(o: Offer): string | null {
+  if (o.priceOnRequest) return null;
   if (o.priceDzd) return money(o.priceDzd, 'DZD');
   const tiers = o.priceTiers?.filter((p) => p.perPerson > 0) ?? [];
   if (!tiers.length) return null;

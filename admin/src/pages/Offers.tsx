@@ -104,7 +104,7 @@ export function OffersPage({ agency: mine }: { me: string; agency?: WithId<Agenc
                   </td>
                   <td>{a?.name ?? <span className="pill bad">وكالة محذوفة</span>}</td>
                   <td className="num">{o.days} أيام</td>
-                  <td className="num">{o.priceDzd ? `${price.format(o.priceDzd)} دج` : 'حسب الطلب'}</td>
+                  <td className="num">{priceLabel(o)}</td>
                   <td>
                     {shown ? (
                       <span className="pill good">معروضة</span>
@@ -223,7 +223,6 @@ function OfferEditor(props: {
         </label>
         <NumberField label="الترتيب في القائمة" value={d.order} onChange={(v) => set('order', v ?? 10)} />
         <NumberField label="المدة (أيام)" value={d.days} min={1} onChange={(v) => set('days', v ?? 1)} />
-        <NumberField label="السعر للشخص (دج) — اتركه فارغًا: حسب الطلب" value={d.priceDzd} min={0} step={500} onChange={(v) => set('priceDzd', v)} />
       </div>
       <LField label="عنوان الباقة" value={d.title} onChange={(v) => set('title', v)} />
       <LField label="الوصف وما تشمله الباقة" value={d.description} onChange={(v) => set('description', v)} multiline />
@@ -269,9 +268,25 @@ function OfferEditor(props: {
         ))}
       </div>
 
-      <div className="stack" style={{ gap: 8 }}>
+      <div className="card stack" style={{ gap: 8 }}>
+        <strong>السعر</strong>
+        <Check
+          label="السعر عند الطلب: لا يُعرض أي سعر للزوار"
+          checked={!!d.priceOnRequest}
+          onChange={(v) => setD((p) => ({ ...p, priceOnRequest: v }))}
+        />
+        {d.priceOnRequest ? (
+          <p className="small muted" style={{ margin: 0 }}>
+            يظهر في التطبيق «السعر عند الطلب»، ويطلب الزائر السعر بطلب حجز أو على واتساب. لا يُحفظ أي سعر في الرحلة لأن صفحتها عامة؛ أرسل
+            السعر لكل زبون من «عروض الأسعار».
+          </p>
+        ) : (
+          <>
+        <div style={{ maxWidth: 320 }}>
+          <NumberField label="سعر واحد للشخص (دج)" value={d.priceDzd} min={0} step={500} onChange={(v) => set('priceDzd', v)} />
+        </div>
         <div className="row">
-          <span className="small" style={{ fontWeight: 600 }}>السعر حسب عدد الأشخاص (حين لا يُكتب السعر بالدينار)</span>
+          <span className="small" style={{ fontWeight: 600 }}>أو السعر حسب عدد الأشخاص (حين لا يُكتب السعر بالدينار)</span>
           <span className="spacer" />
           <select value={d.currency ?? 'EUR'} onChange={(e) => set('currency', e.target.value as OfferDoc['currency'])}>
             <option value="EUR">€ يورو</option>
@@ -287,6 +302,11 @@ function OfferEditor(props: {
             <button className="btn danger" onClick={() => set('priceTiers', all.filter((_, j) => j !== i))}>حذف</button>
           </div>
         ))}
+        {!d.priceDzd && !(d.priceTiers ?? []).some((p) => p.perPerson > 0) && (
+          <p className="small muted" style={{ margin: 0 }}>بلا سعر، يظهر في التطبيق «السعر عند الطلب».</p>
+        )}
+          </>
+        )}
       </div>
 
       <LinesField label="محطات الرحلة (سطر لكل محطة)" value={d.stops} onChange={(v) => set('stops', v)} />
@@ -297,6 +317,16 @@ function OfferEditor(props: {
       <LField label="طريقة الدفع" value={d.payment ?? emptyL()} onChange={(v) => set('payment', v)} multiline />
     </Drawer>
   );
+}
+
+/** The list's price column: one dinar price, the lowest tier, or on request. */
+function priceLabel(o: OfferDoc) {
+  if (o.priceOnRequest) return 'عند الطلب';
+  if (o.priceDzd) return `${price.format(o.priceDzd)} دج`;
+  const tiers = (o.priceTiers ?? []).filter((p) => p.perPerson > 0);
+  if (!tiers.length) return 'عند الطلب';
+  const sign = { EUR: '€', USD: '$', DZD: 'دج' }[o.currency ?? 'EUR'];
+  return `من ${price.format(Math.min(...tiers.map((p) => p.perPerson)))} ${sign}`;
 }
 
 const move = <T,>(list: T[], i: number, by: number) => {
@@ -310,12 +340,14 @@ const filled = (l?: L) => !!l && !!(l.ar.trim() || l.fr.trim());
 
 /** Drops the empty optional fields, so Firestore keeps no blank program parts. */
 function cleanOffer(o: OfferDoc): OfferDoc {
-  const { cover, stops, program, includes, excludes, bring, priceTiers, currency, dates, payment, ...rest } = o;
+  const { cover, stops, program, includes, excludes, bring, priceTiers, currency, dates, payment, priceOnRequest, ...rest } = o;
   const list = (v?: L[]) => (v ?? []).filter(filled);
   const days = (program ?? []).filter((d) => filled(d.title) || filled(d.text)).map((d) => (filled(d.night) ? d : { title: d.title, text: d.text }));
-  const tiers: PriceTier[] = (priceTiers ?? []).filter((p) => p.people > 0 && p.perPerson > 0);
+  // on request: no price at all on the public trip
+  const tiers: PriceTier[] = priceOnRequest ? [] : (priceTiers ?? []).filter((p) => p.people > 0 && p.perPerson > 0);
   return {
     ...rest,
+    ...(priceOnRequest ? { priceDzd: null, priceOnRequest: true } : {}),
     ...(cover?.trim() ? { cover: cover.trim() } : {}),
     ...(list(stops).length ? { stops: list(stops) } : {}),
     ...(days.length ? { program: days } : {}),

@@ -23,6 +23,8 @@ export type Offer = {
   bring?: L[];
   /** price per person by group size, in `currency` (when priceDzd is not set) */
   priceTiers?: PriceTier[];
+  /** the agency shows no price: visitors ask for one (no price is stored on the public trip) */
+  priceOnRequest?: boolean;
   currency?: 'EUR' | 'USD' | 'DZD';
   dates?: L;
   payment?: L;

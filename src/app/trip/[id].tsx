@@ -196,7 +196,7 @@ function TripView({ offer }: { offer: Offer }) {
           ) : null}
 
           {/* prices by group size */}
-          {!offer.priceDzd && offer.priceTiers?.length ? (
+          {!offer.priceOnRequest && !offer.priceDzd && offer.priceTiers?.length ? (
             <View style={{ backgroundColor: colors.sandBtn, borderRadius: 14, padding: 18, gap: 10 }}>
               <Txt variant="heading" color={colors.ink}>
                 {t(S.trip.prices)}
