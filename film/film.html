@@ -1,0 +1,330 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>جبرين، الدليل الذي عرف الطريق</title>
+<style>
+  body { margin: 0; background: #16100d; display: grid; place-items: center; min-height: 100vh }
+  canvas { width: min(100vw, 177.7vh); display: block }
+</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+/* A short film painted like Tassili rock art. film.html?lang=ar|fr|en ; made into mp4 by make-film.mjs */
+const W = 1280, H = 720, Q = new URLSearchParams(location.search);
+const lang = Q.get('lang') || 'ar', rtl = lang === 'ar';
+const main = document.getElementById('c').getContext('2d');
+const mk = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d'); };
+const ink = mk();
+const RED = '#8A2F1A', OCHRE = '#C0622E', WHITE = '#F6E9D0', DARK = '#2B1A14', BLUE = '#2D3F63', SAND = '#E9CDAB';
+
+/* ---------- script ---------- */
+const TEXT = {
+  ar: {
+    title: 'جبرين', sub: 'الدليل الذي عرف الطريق',
+    c: ['قبل آلاف السنين، كانت الصحراء خضراء.\nورسم أهلها حياتهم على الصخر.',
+      'عرف الطوارق هذه الرسوم قبل غيرهم.\nومنهم جبرين أق محمد مشار، المولود نحو 1890.',
+      'في الثلاثينيات، رافق جبرين\nالضابط الفرنسي شارل برينان في التاسيلي.',
+      'فبراير 1956. وصل هنري لوط إلى جانت\nمع رسّامين ومصوّرين، وكان جبرين دليلهم.',
+      'على الهضبة، بين أعمدة الصخر في سيفار،\nقادهم إلى عالم كامل من الرسوم.',
+      'ستة عشر شهرًا من العمل، ونحو 800 رسم.\nثم رأت باريس النسخ في معرض كبير.',
+      'ويقول باحثون إن البعثة أضرّت برسوم كثيرة،\nوإن بعض ما نشرته كان مزيّفًا.',
+      'نال لوط الشهرة، وبقي جبرين «الدليل» فقط.\nتوفي سنة 1981، ويحمل متحف في جانت اسمه.'],
+    end: 'قبل كل مكتشف، كان هناك من يعرف الطريق.', note: 'رسوم تخيّلية مبنية على مصادر تاريخية',
+  },
+  fr: {
+    title: 'Jebrine', sub: 'Le guide qui connaissait le chemin',
+    c: ['Il y a des milliers d’années, le Sahara était vert.\nSes habitants ont peint leur vie sur la roche.',
+      'Les Touaregs connaissaient ces peintures avant tous.\nParmi eux, Jebrine ag Mohamed Machar, né vers 1890.',
+      'Dans les années 1930, Jebrine accompagne\nl’officier français Charles Brenans au Tassili.',
+      'Février 1956. Henri Lhote arrive à Djanet avec\ndes peintres et des photographes. Jebrine les guide.',
+      'Sur le plateau, entre les piliers de Sefar,\nil les mène à tout un monde de peintures.',
+      'Seize mois de travail, environ 800 peintures.\nPuis Paris découvre les copies, exposées en grand.',
+      'Des chercheurs disent que la mission a abîmé des\npeintures, et que certaines, publiées, étaient fausses.',
+      'Lhote devint célèbre ; Jebrine resta « le guide ».\nMort en 1981, il a donné son nom à un musée de Djanet.'],
+    end: 'Avant chaque découvreur, quelqu’un connaissait le chemin.', note: 'Dessins imaginés d’après des sources historiques',
+  },
+  en: {
+    title: 'Jebrine', sub: 'The guide who knew the way',
+    c: ['Thousands of years ago, the Sahara was green.\nIts people painted their lives on the rock.',
+      'The Tuareg knew these paintings before anyone else.\nAmong them: Jebrine ag Mohamed Machar, born around 1890.',
+      'In the 1930s, Jebrine travelled the Tassili\nwith the French officer Charles Brenans.',
+      'February 1956. Henri Lhote reaches Djanet with\npainters and photographers. Jebrine is their guide.',
+      'Up on the plateau, among the pillars of Sefar,\nhe leads them to a whole world of paintings.',
+      'Sixteen months of work, about 800 paintings.\nThen Paris saw the copies in a great exhibition.',
+      'Researchers say the expedition damaged paintings,\nand that some of those it published were fakes.',
+      'Lhote became famous; Jebrine stayed “the guide”.\nHe died in 1981. A museum in Djanet bears his name.'],
+    end: 'Before every discoverer, someone knew the way.', note: 'Imagined drawings, based on historical sources',
+  },
+}[lang];
+const LEN = [7, 11, 11, 10, 12, 13, 12, 10, 13, 8]; // title, 8 scenes, end
+const STARTS = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0));
+const TOTAL = LEN.reduce((a, b) => a + b, 0);
+
+/* ---------- helpers ---------- */
+const rng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const { sin, cos, PI } = Math;
+let boil = 0; // the line "boils" a little, a few times a second
+const jit = (i) => sin(i * 12.9898 + boil * 78.233) * 1.1;
+
+function stoneTex(seed, base, spots) {
+  const g = mk(), r = rng(seed);
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) {
+    const x = r() * W, y = r() * H, a = 90 + r() * 330, b = 8 + r() * 46;
+    g.globalAlpha = 0.03 + r() * 0.06; g.fillStyle = spots[Math.floor(r() * spots.length)];
+    g.beginPath(); g.ellipse(x, y, a, b, (r() - 0.5) * 0.35, 0, 7); g.fill();
+  }
+  g.lineWidth = 1.2; g.strokeStyle = spots[0];
+  for (let i = 0; i < 9; i++) { // cracks
+    let x = r() * W, y = r() * H; g.globalAlpha = 0.22; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 12; k++) g.lineTo((x += (r() - 0.35) * 46), (y += (r() - 0.4) * 30)); g.stroke();
+  }
+  const d = g.getImageData(0, 0, W, H);
+  for (let i = 0; i < d.data.length; i += 4) { const n = (r() - 0.5) * 18; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; }
+  g.putImageData(d, 0, 0); g.globalAlpha = 1;
+  const v = g.createRadialGradient(W / 2, H / 2, 260, W / 2, H / 2, 800);
+  v.addColorStop(0, 'rgba(40,15,5,0)'); v.addColorStop(1, 'rgba(40,15,5,.5)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  return g.canvas;
+}
+const BG = {
+  day: stoneTex(11, '#E4C08C', ['#A8693A', '#F6DFB4', '#C98B55']),
+  red: stoneTex(23, '#D79A68', ['#8E4524', '#F0C492', '#B9683B']),
+  pale: stoneTex(37, '#EAD3AA', ['#B98A58', '#FFF1D2', '#D3A877']),
+  night: stoneTex(51, '#2A1B1C', ['#4B2D2A', '#141016', '#5A3428']),
+};
+const wear = (() => { // worn pigment: small holes punched in the ink
+  const g = mk(), r = rng(5);
+  for (let i = 0; i < 15000; i++) { g.globalAlpha = 0.25 + r() * 0.6; g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 1.6); }
+  return g.canvas;
+})();
+
+/* ---------- drawing on the ink layer ---------- */
+const g = ink;
+const at = (x, y, s, fn, flip = false) => { g.save(); g.translate(x, y); g.scale(flip ? -s : s, s); fn(); g.restore(); };
+function poly(pts, col) {
+  g.fillStyle = col; g.beginPath();
+  pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x + jit(i), y + jit(i + 40))); g.closePath(); g.fill();
+}
+function line(pts, w, col) {
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath();
+  pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x + jit(i) * 0.6, y + jit(i + 9) * 0.6)); g.stroke();
+}
+const dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x + jit(x) * 0.3, y, r, r * 0.95, 0, 0, 7); g.fill(); };
+
+/** Walking person, feet at 0, about 100 high, facing right. */
+function person({ p = 0, walk = true, kind = 'lhote', arm = null, col = RED }) {
+  const s = walk ? sin(p) : 0.35, b = walk ? Math.abs(cos(p)) * 2 : 0;
+  g.save(); g.translate(0, -b);
+  if (kind === 'jebrine') { // white robe, indigo veil, long staff
+    line([[-5, -34], [-5 - s * 11, -2 + b]], 5, DARK); line([[5, -34], [5 + s * 11, -2 + b]], 5, DARK);
+    poly([[-9, -76], [9, -76], [13, -50], [17 + s * 3, -17], [-17 + s * 3, -17], [-13, -50]], WHITE);
+    line([[7, -70], [17, -56], arm || [27, -60]], 5, WHITE);
+    const h = arm || [27, -60]; if (!arm) line([[h[0] + 1, -98], [h[0] - 1, b]], 3.2, '#9A5A34');
+    dot(1, -87, 9.5, BLUE); poly([[-9, -92], [-3, -101], [9, -100], [13, -92], [8, -88], [-8, -87]], BLUE);
+    poly([[-8, -84], [-12, -58], [-5, -60], [-1, -80]], BLUE); line([[4, -89], [10, -89]], 3, SAND);
+  } else {
+    line([[-3, -42], [-4 - s * 13, -2 + b]], 6, col); line([[3, -42], [4 + s * 13, -2 + b]], 6, col);
+    poly([[-12, -76], [12, -76], [7, -40], [-7, -40]], col);
+    line([[10, -73], [16, -58], arm || [20 + s * 6, -46]], 5, col); line([[-10, -73], [-14, -58], [-12 - s * 6, -45]], 5, col);
+    dot(0, -87, 8.5, col);
+    if (kind === 'lhote') { poly([[-17, -91], [18, -91], [15, -95], [8, -96], [6, -103], [-7, -103], [-9, -96], [-15, -95]], DARK); poly([[-12, -74], [-24, -70], [-24, -48], [-10, -46]], DARK); }
+    if (kind === 'officer') { poly([[-9, -91], [15, -90], [8, -94], [8, -104], [-9, -104]], BLUE); }
+    if (kind === 'painter') { poly([[-9, -92], [10, -92], [12, -98], [-2, -101], [-11, -97]], DARK); }
+  }
+  g.restore();
+}
+/** Dromedary, feet at 0, about 130 high, facing right. */
+function camel({ p = 0, load = false, col = OCHRE, walk = true }) {
+  const l = (x, k) => { const s = walk ? sin(p + k) * 11 : 0; line([[x, -62], [x + s * 0.5, -32], [x + s, -1]], 6, col); };
+  l(-34, 0); l(-26, PI); l(24, PI * 0.5); l(32, PI * 1.5);
+  const n = walk ? sin(p) * 2 : 0;
+  poly([[-46, -70], [-38, -84], [-20, -90], [-8, -110], [4, -112], [14, -92], [34, -88], [46, -76], [56, -74], [64, -92], [68 + n, -120], [78 + n, -128], [96 + n, -122], [98 + n, -115], [80 + n, -112], [74, -88], [64, -62], [44, -58], [10, -52], [-30, -56], [-44, -60]], col);
+  line([[-45, -72], [-54, -54], [-52, -44]], 3, col); line([[75 + n, -127], [73 + n, -134]], 3, col);
+  if (load) { poly([[-26, -98], [-10, -114], [8, -115], [20, -98], [22, -70], [-26, -70]], DARK); line([[-26, -84], [21, -84]], 3, SAND); poly([[-20, -112], [12, -118], [14, -126], [-18, -122]], WHITE); }
+}
+/** The great round-headed figure, painted large (in the spirit of Sefar). */
+function giant(col = WHITE) {
+  poly([[-34, -150], [34, -150], [46, -96], [38, -40], [52, 0], [22, 0], [4, -46], [-4, -46], [-22, 0], [-52, 0], [-38, -40], [-46, -96]], col);
+  for (const k of [-1, 1]) { line([[k * 34, -140], [k * 72, -150], [k * 84, -204]], 16, col); for (let i = -1; i < 2; i++) line([[k * 84, -204], [k * (84 + i * 9), -224]], 5, col); }
+  dot(0, -186, 34, col); for (const k of [-1, 1]) line([[k * 24, -210], [k * 34, -226]], 9, col);
+  g.globalCompositeOperation = 'destination-out'; line([[-28, -122], [28, -122]], 4, '#000'); line([[-32, -98], [32, -98]], 4, '#000');
+  g.globalCompositeOperation = 'source-over';
+}
+const GIR = [[10, 62], [16, 52], [42, 40], [58, 12], [57, 4], [60, 2], [62, 6], [64, 2], [67, 4], [66, 8], [74, 8], [79, 13], [70, 16], [60, 46], [59, 96], [55, 96], [53, 62], [51, 62], [50, 96], [46, 96], [45, 62], [32, 63], [31, 96], [27, 96], [26, 64], [24, 64], [23, 96], [19, 96], [18, 62], [14, 60]];
+const COW = [[18, 46], [26, 42], [76, 40], [90, 46], [94, 60], [88, 62], [87, 96], [82, 96], [80, 72], [72, 72], [70, 96], [65, 96], [63, 74], [44, 74], [42, 96], [37, 96], [35, 74], [31, 72], [29, 96], [24, 96], [23, 66], [18, 60], [8, 62], [3, 55], [10, 44]];
+const giraffe = (col) => { g.save(); g.translate(0, -96); g.lineWidth = 1; const j = boil; boil *= 1; poly(GIR.map(([x, y]) => [x * 1, y]), col); boil = j; g.restore(); };
+const cow = (col) => { g.save(); g.translate(0, -96); poly(COW, col); line([[11, 45], [4, 34], [5, 22], [12, 13]], 3.5, col); line([[17, 44], [25, 35], [26, 24], [20, 14]], 3.5, col); g.restore(); };
+function archer(col) {
+  dot(0, -92, 7, col); poly([[-7, -84], [9, -84], [4, -50], [-5, -50]], col);
+  line([[0, -52], [22, -30], [38, -4]], 6, col); line([[0, -52], [-16, -30], [-36, -10]], 6, col);
+  line([[4, -80], [28, -78]], 5, col); line([[-4, -80], [-16, -72], [12, -78]], 4, col);
+  g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(14, -78, 26, -1.1, 1.1); g.stroke(); line([[2, -78], [48, -78]], 2, col);
+}
+/** Eroded sandstone towers; x positions scroll with `off`. */
+function pillars(off, base, scale, col, seed, n = 9, gap = 230) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const h = (150 + r() * 190) * scale, w = (56 + r() * 52) * scale, x = i * gap * scale - off + r() * 60, a = r() * 12, b = r() * 12;
+    poly([[x - w * 0.6, base], [x - w * 0.42, base - h * 0.5], [x - w * 0.54, base - h * 0.62], [x - w * 0.4, base - h * 0.8], [x - w * 0.62 - a, base - h * 0.86], [x - w * 0.5, base - h], [x + w * 0.42, base - h - b], [x + w * 0.62, base - h * 0.88], [x + w * 0.42, base - h * 0.78], [x + w * 0.5, base - h * 0.55], [x + w * 0.4, base - h * 0.4], [x + w * 0.62, base]], col);
+  }
+}
+function ground(y, col, amp = 8) {
+  const pts = [[-20, H + 20]]; for (let x = -20; x <= W + 20; x += 65) pts.push([x, y + sin(x * 0.011 + y) * amp]); pts.push([W + 20, H + 20]); poly(pts, col);
+}
+/** Draws fn gradually, as if painted from left to right. */
+function reveal(k, x, y, w, h, fn) {
+  if (k <= 0) return; g.save(); g.beginPath(); const e = x + w * k;
+  g.moveTo(x, y); for (let i = 0; i <= 8; i++) g.lineTo(e + (k < 1 ? sin(i * 2.4) * 12 : 60), y + (h * i) / 8); g.lineTo(x, y + h); g.closePath(); g.clip(); fn(); g.restore();
+}
+const sun = (x, y, r, col, t) => { dot(x, y, r, col); for (let i = 0; i < 10; i++) { const a = i * PI / 5 + t * 0.12; line([[x + cos(a) * r * 1.45, y + sin(a) * r * 1.45], [x + cos(a) * r * 1.85, y + sin(a) * r * 1.85]], r * 0.2, col); } };
+
+/* ---------- scenes: t = seconds in the scene, d = its length ---------- */
+const GY = 540; // ground line for walkers (captions sit below)
+const SCENES = [
+  { bg: 'red', draw(t) { // title
+    reveal(ease(t / 2.6), 90, 120, 1100, 420, () => { at(1010, 520, 2.1, giraffe.bind(0, RED)); at(80, 520, 1.7, cow.bind(0, RED)); });
+    at(330 + t * 5, 520, 1.25, () => person({ kind: 'jebrine', p: t * 3 }));
+  } },
+  { bg: 'pale', draw(t) { // green Sahara, painted before our eyes
+    line([[40, 548], [330, 540], [700, 550], [1240, 542]], 5, RED);
+    reveal(ease(t / 2.4), 60, 150, 340, 420, () => at(70, 540, 3.1, giraffe.bind(0, RED)));
+    reveal(ease((t - 1.8) / 2.4), 360, 260, 520, 300, () => { at(390, 540, 2, cow.bind(0, OCHRE)); at(590, 540, 1.6, cow.bind(0, WHITE)); at(760, 540, 1.2, cow.bind(0, RED)); });
+    reveal(ease((t - 4) / 2.2), 900, 260, 340, 300, () => at(1050, 540, 2, archer.bind(0, DARK), true));
+    for (let i = 0; i < 7; i++) { const k = ease((t - 5.5 - i * 0.25) / 0.8), x = 340 + i * 118; if (k > 0) { line([[x, 540], [x, 540 - 46 * k]], 4, '#5E6B3A'); for (const s of [-1, 1]) line([[x, 540 - 30 * k], [x + s * 15 * k, 540 - 50 * k]], 4, '#5E6B3A'); } }
+    sun(640, 160, 32 * ease((t - 3) / 2) + 0.01, OCHRE, t);
+  } },
+  { bg: 'night', draw(t) { // Jebrine alone with his camel under the stars
+    const r = rng(9); for (let i = 0; i < 90; i++) { const x = r() * W, y = r() * 380, z = 0.8 + r() * 1.8; g.globalAlpha = 0.45 + 0.5 * sin(t * 1.4 + i); if (g.globalAlpha > 0) dot(x, y, z, SAND); } g.globalAlpha = 1;
+    dot(1040, 130, 40, SAND); g.globalCompositeOperation = 'destination-out'; dot(1058, 120, 36, '#000'); g.globalCompositeOperation = 'source-over';
+    pillars(60 + t * 6, GY, 0.8, '#6B3A26', 14, 9, 210); ground(GY, '#8E5030');
+    at(620 + t * 16, GY + 6, 1.9, () => person({ kind: 'jebrine', p: t * 3.4 })); at(380 + t * 16, GY + 6, 1.55, () => camel({ p: t * 3.4, col: SAND }));
+  } },
+  { bg: 'day', draw(t) { // with Brenans
+    sun(210, 150, 36, OCHRE, t); pillars(t * 9, GY, 0.62, '#C48A58', 33, 11, 240); ground(GY, '#B9713F');
+    const x = 260 + t * 26; at(x + 420, GY + 6, 1.75, () => person({ kind: 'jebrine', p: t * 4 })); at(x + 250, GY + 6, 1.7, () => person({ kind: 'officer', p: t * 4 + 1 })); at(x, GY + 6, 1.45, () => camel({ p: t * 4, load: true, col: RED }));
+  } },
+  { bg: 'red', draw(t) { // the 1956 caravan
+    sun(1060, 140, 40, WHITE, t); pillars(t * 7, GY - 50, 0.5, '#B9683B', 71, 13, 250);
+    poly([[-20, 720], [-20, 560], [300, 545], [700, 500], [1000, 470], [1300, 440], [1300, 720]], '#9A4E2A');
+    const y = (x) => x < 300 ? 552 : x < 700 ? 545 - (x - 300) * 0.1125 : 500 - (x - 700) * 0.1;
+    const put = (o, s, fn) => { const x = t * 44 + o; at(x, y(x) + 6, s, fn); };
+    put(560, 1.45, () => person({ kind: 'jebrine', p: t * 4.4 })); put(455, 1.4, () => person({ kind: 'lhote', p: t * 4.4 + 1 }));
+    put(300, 1.15, () => camel({ p: t * 4.4, load: true, col: RED })); put(185, 1.3, () => person({ kind: 'painter', p: t * 4.4 + 2, col: DARK }));
+    put(30, 1.15, () => camel({ p: t * 4.4 + 1, load: true, col: OCHRE })); put(-90, 1.3, () => person({ kind: 'painter', p: t * 4.4 })); put(-240, 1.15, () => camel({ p: t * 4.4 + 2, load: true, col: RED }));
+  } },
+  { bg: 'day', draw(t) { // Sefar: the stone forest opens on the great figure
+    const k = ease((t - 3) / 5);
+    pillars(-40, GY, 0.75, '#CB935F', 5, 9, 190);
+    g.save(); g.globalAlpha = 1; poly([[430, GY + 10], [410, 330], [440, 120], [560, 70], [760, 64], [890, 110], [930, 300], [905, GY + 10]], '#A85A33'); g.restore();
+    reveal(ease((t - 4.5) / 3.6), 480, 90, 370, 460, () => { at(665, 520, 1.65, giant.bind(0, WHITE)); at(480, 526, 0.75, () => archer(DARK)); at(800, 524, 0.6, cow.bind(0, '#F0B27A')); });
+    ground(GY, '#B9713F');
+    pillars(-k * -360 + 40, GY + 40, 1.35, '#7E3A20', 8, 2, 200); pillars(-(1010 + k * 260), GY + 40, 1.35, '#7E3A20', 19, 3, 200);
+    const w = clamp(t / 4), m = t < 4;
+    at(170 + w * 150, GY + 14, 1.6, () => person({ kind: 'jebrine', p: t * 4, walk: m, arm: m ? null : [36, -84] })); at(60 + w * 150, GY + 14, 1.5, () => person({ kind: 'lhote', p: t * 4 + 1, walk: m }));
+  } },
+  { bg: 'pale', draw(t) { // copying the paintings; the copies fly to Paris
+    poly([[40, 545], [60, 130], [240, 90], [470, 110], [520, 300], [500, 545]], '#C98B55');
+    at(270, 520, 1.5, giant.bind(0, RED)); ground(548, '#B9713F', 4);
+    const k = ease(t / 6);
+    line([[700, 548], [748, 200], [800, 548]], 6, DARK); poly([[640, 220], [860, 220], [860, 470], [640, 470]], WHITE);
+    reveal(k, 650, 225, 205, 240, () => at(750, 460, 0.95, giant.bind(0, RED)));
+    at(600, 552, 1.6, () => person({ kind: 'painter', walk: false, col: DARK, arm: [30 + sin(t * 5) * 4 + k * 12, -78 + cos(t * 4) * 10] }));
+    const q = ease((t - 6) / 3); if (q > 0) { g.globalAlpha = q; line([[985, 548], [1040, 390], [1062, 180], [1084, 390], [1139, 548]], 7, BLUE); line([[1012, 470], [1112, 470]], 6, BLUE); line([[1036, 400], [1088, 400]], 6, BLUE); g.beginPath(); g.lineWidth = 5; g.arc(1062, 548, 40, PI, 0); g.stroke();
+      for (let i = 0; i < 4; i++) { const u = clamp((t - 6.5 - i * 0.8) / 2.6); if (u > 0 && u < 1) { const x = 860 + u * 200, yy = 330 - sin(u * PI) * 170; poly([[x - 17, yy - 22], [x + 17, yy - 20], [x + 15, yy + 22], [x - 18, yy + 20]], WHITE); dot(x, yy - 6, 5, RED); line([[x, yy], [x, yy + 13]], 5, RED); } } g.globalAlpha = 1; }
+  } },
+  { bg: 'red', draw(t) { // the damage: the painting pales where water runs over it
+    const f = ease((t - 1.5) / 6.5);
+    g.save(); g.globalAlpha = 1 - f * 0.78; at(640, 535, 2, giant.bind(0, WHITE)); g.restore();
+    g.save(); g.globalAlpha = 1 - f * 0.55; at(180, 535, 2, cow.bind(0, RED)); at(1080, 535, 1.9, archer.bind(0, RED), true); g.restore();
+    const r = rng(77); for (let i = 0; i < 34; i++) { const x = 150 + r() * 980, y0 = 90 + r() * 120, v = clamp((t - 1 - r() * 4) / 3.2), l = 60 + r() * 280; if (v > 0) { g.globalAlpha = 0.34; line([[x, y0], [x + 3, y0 + l * v * 0.5], [x - 2, y0 + l * v]], 3 + r() * 3, '#6A3018'); } } g.globalAlpha = 1;
+  } },
+  { bg: 'night', draw(t) { // sunset, Jebrine on the ridge; his footprints stay
+    sun(880, 250 + t * 13, 74, '#D9773F', t * 0.4); pillars(20, GY, 0.7, '#5C2F20', 14, 10, 200);
+    poly([[-20, 720], [-20, 520], [330, 470], [640, 440], [900, 470], [1300, 545], [1300, 720]], '#8E5030');
+    const x = 250 + Math.min(t, 8) * 44, y = x < 330 ? 482 : 470 - (x - 330) * 0.097;
+    for (let i = 0; i < (x - 120) / 26; i++) { const fx = 120 + i * 26; dot(fx, (fx < 330 ? 504 - (fx - 0) * 0.1 + 0 : 474 - (fx - 330) * 0.097) + 14 + (i % 2) * 7, 3.6, '#4A2416'); }
+    at(x, y + 4, 2, () => person({ kind: 'jebrine', p: t * 3.2, walk: t < 8 }));
+  } },
+  { bg: 'red', draw(t) { reveal(ease(t / 2), 60, 420, 1160, 160, () => { line([[120, 560], [420, 552], [820, 562], [1160, 554]], 4, RED); for (let i = 0; i < 5; i++) at(330 + i * 120, 556, 0.72, () => i === 4 ? person({ kind: 'jebrine', p: t * 4 }) : camel({ p: t * 4 + i, load: i % 2 > 0, col: RED })); }); } },
+];
+
+/* ---------- frame ---------- */
+const FONT = '"RK", "Segoe UI", sans-serif', BODY = '"PX", "Segoe UI", sans-serif'; // display, captions
+function text(str, y, size, col, alpha, weight = 700, font = FONT) {
+  main.save(); main.globalAlpha = clamp(alpha); main.direction = rtl ? 'rtl' : 'ltr'; main.textAlign = 'center'; main.fillStyle = col;
+  main.font = `${weight} ${size}px ${font}`; str.split('\n').forEach((l, i) => main.fillText(l, W / 2, y + i * size * 1.42)); main.restore();
+}
+let logo = null;
+function render(T) {
+  T = clamp(T, 0, TOTAL - 0.001); let i = STARTS.length - 1; while (STARTS[i] > T) i--;
+  const t = T - STARTS[i], d = LEN[i], s = SCENES[i]; boil = Math.floor(T * 7) % 97;
+  const z = 1.02 + 0.035 * (t / d);
+  main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
+  main.save(); main.translate(W / 2, H / 2); main.scale(z, z); main.translate(-W / 2, -H / 2);
+  main.drawImage(BG[s.bg], 0, 0);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+  s.draw(t, d);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.6; g.globalCompositeOperation = 'destination-out'; g.drawImage(wear, 0, 0);
+  main.globalAlpha = 0.94; main.drawImage(ink.canvas, 0, 0); main.restore();
+  const inn = clamp((t - 0.5) / 0.9), out = clamp((d - t - 0.3) / 0.7), a = Math.min(inn, out);
+  if (i === 0) { text(TEXT.title, 215, 128, '#5A1B0D', a); text(TEXT.sub, 300, 42, '#5A1B0D', Math.min(clamp((t - 1.6) / 1), out)); }
+  else if (i === 9) {
+    if (logo) { main.globalAlpha = clamp((t - 0.6) / 1); main.drawImage(logo, W / 2 - 180, 60, 360, 120); main.globalAlpha = 1; }
+    text(TEXT.end, 300, 42, '#4A160A', clamp((t - 1) / 1)); text(TEXT.note, 672, 22, '#4A160A', clamp((t - 2) / 1), 600, BODY);
+  } else {
+    const v = main.createLinearGradient(0, 560, 0, H); v.addColorStop(0, 'rgba(22,16,13,0)'); v.addColorStop(0.35, 'rgba(22,16,13,.8)'); v.addColorStop(1, 'rgba(22,16,13,.92)');
+    main.fillStyle = v; main.fillRect(0, 560, W, H - 560); text(TEXT.c[i - 1], 636, 31, '#F7F1E8', a, 600, BODY);
+  }
+  const fade = Math.max(1 - t / 0.6, 1 - (d - t) / (i === 9 ? 1.4 : 0.5)); // dip between scenes
+  if (fade > 0) { main.globalAlpha = clamp(fade); main.fillStyle = '#16100D'; main.fillRect(0, 0, W, H); main.globalAlpha = 1; }
+}
+
+/* ---------- music, made from scratch: wind, a low drone, a hand drum and a plucked lute ---------- */
+async function music() {
+  const sr = 44100, o = new OfflineAudioContext(2, sr * TOTAL, sr), r = rng(2024);
+  const out = o.createGain(); out.gain.setValueAtTime(0, 0); out.gain.linearRampToValueAtTime(0.85, 2.5); out.gain.setValueAtTime(0.85, TOTAL - 4); out.gain.linearRampToValueAtTime(0, TOTAL - 0.2);
+  const lim = o.createDynamicsCompressor(); out.connect(lim); lim.connect(o.destination);
+  const nb = o.createBuffer(1, sr * 6, sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
+  const wind = o.createBufferSource(); wind.buffer = nb; wind.loop = true; const wf = o.createBiquadFilter(); wf.type = 'bandpass'; wf.Q.value = 1.4; const wg = o.createGain(); wg.gain.value = 0.07;
+  for (let t = 0; t <= TOTAL; t += 4) wf.frequency.linearRampToValueAtTime(260 + r() * 420, t + 0.01); wind.connect(wf).connect(wg).connect(out); wind.start();
+  for (const [f, v] of [[73.42, 0.12], [110, 0.06], [146.83, 0.03]]) { const s = o.createOscillator(), a = o.createGain(); s.type = 'triangle'; s.frequency.value = f; a.gain.value = v; s.connect(a).connect(out); s.start(); }
+  const pluck = (t, f, v) => { // Karplus-Strong string
+    const n = Math.floor(sr * 2.2), b = o.createBuffer(1, n, sr), x = b.getChannelData(0), p = Math.round(sr / f); for (let i = 0; i < p; i++) x[i] = r() * 2 - 1;
+    for (let i = p; i < n; i++) x[i] = 0.4975 * (x[i - p] + x[i - p + 1 > i ? i - p : i - p + 1]); const s = o.createBufferSource(), a = o.createGain(); s.buffer = b; a.gain.value = v; s.connect(a).connect(out); if (t < TOTAL - 2.3) s.start(t); };
+  const drum = (t, hi, v) => { const s = o.createOscillator(), a = o.createGain(); s.frequency.setValueAtTime(hi ? 210 : 105, t); s.frequency.exponentialRampToValueAtTime(hi ? 140 : 52, t + 0.14); a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(0.001, t + (hi ? 0.14 : 0.42)); s.connect(a).connect(out); s.start(t); s.stop(t + 0.5); };
+  const scale = [146.83, 174.61, 196, 220, 261.63, 293.66, 349.23], beat = 0.62; let n = 3;
+  for (let t = 1.5, k = 0; t < TOTAL - 3; t += beat / 2, k++) {
+    let i = STARTS.length - 1; while (STARTS[i] > t) i--; const quiet = i === 2 || i === 7 || i === 8 || i === 9;
+    if (k % 2 === 0 ? r() < 0.72 : r() < (quiet ? 0.1 : 0.4)) { n = clamp(n + Math.floor(r() * 5) - 2, 0, 6); if (k % 16 === 0) n = 0; pluck(t, scale[n], quiet ? 0.24 : 0.32); }
+    if (!quiet && t > 7) { const m = k % 8; if (m === 0 || m === 5) drum(t, false, 0.5); if (m === 2 || m === 3 || m === 6) drum(t, true, 0.2); } else if (t > 7 && k % 8 === 0) drum(t, false, 0.25);
+  }
+  return o.startRendering();
+}
+
+/* ---------- play, stills, record ---------- */
+(async () => {
+  for (const [w, f] of [['RK', 'reem-kufi/700Bold/ReemKufi_700Bold'], ['PX', 'ibm-plex-sans-arabic/600SemiBold/IBMPlexSansArabic_600SemiBold']]) { const ff = new FontFace(w, `url(/fonts/${f}.ttf)`); await ff.load().then(() => document.fonts.add(ff)).catch(() => {}); }
+  logo = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = '/logo.png'; });
+  const send = (name, body) => fetch('/save/' + name, { method: 'POST', body });
+  const blobOf = () => new Promise((ok) => main.canvas.toBlob(ok, 'image/jpeg', 0.88));
+  if (Q.has('stills')) {
+    for (let i = 0; i < LEN.length; i++) { render(STARTS[i] + LEN[i] * 0.72); await send(`still-${lang}-${i}.jpg`, await blobOf()); }
+    return send('done', '');
+  }
+  const buf = await music(), ac = new AudioContext(), src = ac.createBufferSource(); src.buffer = buf;
+  if (!Q.has('rec')) { render(3); main.canvas.onclick = () => { src.connect(ac.destination); ac.resume(); const t0 = ac.currentTime; src.start(); (function f() { render(ac.currentTime - t0); if (ac.currentTime - t0 < TOTAL) requestAnimationFrame(f); })(); main.canvas.onclick = null; }; return; }
+  await ac.resume(); const dst = ac.createMediaStreamDestination(); src.connect(dst); render(0);
+  const stream = new MediaStream([...main.canvas.captureStream(25).getVideoTracks(), ...dst.stream.getAudioTracks()]);
+  const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus'].find((m) => MediaRecorder.isTypeSupported(m));
+  const opts = { mimeType: mime, videoBitsPerSecond: 2600000, audioBitsPerSecond: 128000 }, end = Math.min(TOTAL, +Q.get('max') || TOTAL);
+  // warm up: starting the encoder can freeze everything for seconds, so a first recording is thrown away
+  const warm = new MediaRecorder(stream, opts), beat = setInterval(() => render(0), 40); let chunks = 0;
+  await new Promise((ok) => { warm.ondataavailable = () => { if (++chunks === 6) ok(); }; warm.start(500); });
+  const stopped = new Promise((ok) => (warm.onstop = ok)); warm.stop(); await stopped; clearInterval(beat);
+  const rec = new MediaRecorder(stream, opts), parts = [];
+  rec.ondataavailable = (e) => parts.push(e.data);
+  rec.onstop = async () => { await send(`jebrine-${lang}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, new Blob(parts)); await send('done', JSON.stringify({ mime, frames, seconds: end })); };
+  let frames = 0; rec.start(); const t0 = ac.currentTime; src.start();
+  const tick = setInterval(() => { const T = ac.currentTime - t0; render(T); frames++; if (T >= end) { clearInterval(tick); rec.stop(); } }, 40);
+})().catch((e) => fetch('/save/error', { method: 'POST', body: String(e.stack || e) }));
+</script>

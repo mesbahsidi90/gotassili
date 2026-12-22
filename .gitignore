@@ -59,3 +59,6 @@ hosting/app/
 
 # emulator logs
 *-debug.log
+
+# recorded films (film/make-film.mjs)
+film/out/
