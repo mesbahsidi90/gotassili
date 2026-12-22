@@ -55,8 +55,23 @@ const TEXT = {
   },
 }[lang];
 const LEN = [7, 11, 11, 10, 12, 13, 12, 10, 13, 8]; // title, 8 scenes, end
-const STARTS = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0));
-const TOTAL = LEN.reduce((a, b) => a + b, 0);
+let STARTS, TOTAL;
+const layout = () => { STARTS = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)); TOTAL = LEN.reduce((a, b) => a + b, 0); };
+layout();
+
+/* ---------- narrator: voice/<lang>-<scene>.mp3; a scene grows when its line is longer ---------- */
+const VOICE_AT = 1; // seconds into the scene
+let VOICE = [];
+async function loadVoice() {
+  const ac = new OfflineAudioContext(1, 1, 44100);
+  VOICE = await Promise.all(LEN.map(async (_, i) => {
+    const res = await fetch(`/voice/${lang}-${i}.mp3`); if (!res.ok) return null;
+    const buf = await ac.decodeAudioData(await res.arrayBuffer()), x = buf.getChannelData(0);
+    let peak = 0, sum = 0, n = 0, last = 0; for (let k = 0; k < x.length; k++) { const v = Math.abs(x[k]); if (v > peak) peak = v; if (v > 0.02) { sum += v * v; n++; last = k; } }
+    return { buf, dur: last / buf.sampleRate, gain: Math.min(0.17 / Math.sqrt(sum / n), 0.85 / peak) }; // every line equally loud
+  }));
+  VOICE.forEach((v, i) => { if (v) LEN[i] = Math.max(LEN[i], Math.ceil((VOICE_AT + v.dur + (i === 9 ? 3 : 1.3)) * 10) / 10); }); layout();
+}
 
 /* ---------- helpers ---------- */
 const rng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -283,7 +298,11 @@ function render(T) {
 async function music() {
   const sr = 44100, o = new OfflineAudioContext(2, sr * TOTAL, sr), r = rng(2024);
   const out = o.createGain(); out.gain.setValueAtTime(0, 0); out.gain.linearRampToValueAtTime(0.85, 2.5); out.gain.setValueAtTime(0.85, TOTAL - 4); out.gain.linearRampToValueAtTime(0, TOTAL - 0.2);
-  const lim = o.createDynamicsCompressor(); out.connect(lim); lim.connect(o.destination);
+  const lim = o.createDynamicsCompressor(), duck = o.createGain(); out.connect(lim); lim.connect(duck); duck.connect(o.destination);
+  VOICE.forEach((v, i) => { // the music steps back while the narrator speaks
+    if (!v) return; const at = STARTS[i] + VOICE_AT, s = o.createBufferSource(), a = o.createGain(); s.buffer = v.buf; a.gain.value = v.gain; s.connect(a).connect(o.destination); s.start(at);
+    duck.gain.setValueAtTime(1, at - 0.5); duck.gain.linearRampToValueAtTime(0.32, at); duck.gain.setValueAtTime(0.32, at + v.dur); duck.gain.linearRampToValueAtTime(1, at + v.dur + 0.9);
+  });
   const nb = o.createBuffer(1, sr * 6, sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
   const wind = o.createBufferSource(); wind.buffer = nb; wind.loop = true; const wf = o.createBiquadFilter(); wf.type = 'bandpass'; wf.Q.value = 1.4; const wg = o.createGain(); wg.gain.value = 0.07;
   for (let t = 0; t <= TOTAL; t += 4) wf.frequency.linearRampToValueAtTime(260 + r() * 420, t + 0.01); wind.connect(wf).connect(wg).connect(out); wind.start();
@@ -307,6 +326,7 @@ async function music() {
   logo = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = '/logo.png'; });
   const send = (name, body) => fetch('/save/' + name, { method: 'POST', body });
   const blobOf = () => new Promise((ok) => main.canvas.toBlob(ok, 'image/jpeg', 0.88));
+  await loadVoice();
   if (Q.has('stills')) {
     for (let i = 0; i < LEN.length; i++) { render(STARTS[i] + LEN[i] * 0.72); await send(`still-${lang}-${i}.jpg`, await blobOf()); }
     return send('done', '');
@@ -316,14 +336,14 @@ async function music() {
   await ac.resume(); const dst = ac.createMediaStreamDestination(); src.connect(dst); render(0);
   const stream = new MediaStream([...main.canvas.captureStream(25).getVideoTracks(), ...dst.stream.getAudioTracks()]);
   const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus'].find((m) => MediaRecorder.isTypeSupported(m));
-  const opts = { mimeType: mime, videoBitsPerSecond: 2600000, audioBitsPerSecond: 128000 }, end = Math.min(TOTAL, +Q.get('max') || TOTAL);
+  const opts = { mimeType: mime, videoBitsPerSecond: Q.has('web') ? 700000 : 2600000, audioBitsPerSecond: 128000 }, end = Math.min(TOTAL, +Q.get('max') || TOTAL);
   // warm up: starting the encoder can freeze everything for seconds, so a first recording is thrown away
   const warm = new MediaRecorder(stream, opts), beat = setInterval(() => render(0), 40); let chunks = 0;
   await new Promise((ok) => { warm.ondataavailable = () => { if (++chunks === 6) ok(); }; warm.start(500); });
   const stopped = new Promise((ok) => (warm.onstop = ok)); warm.stop(); await stopped; clearInterval(beat);
   const rec = new MediaRecorder(stream, opts), parts = [];
   rec.ondataavailable = (e) => parts.push(e.data);
-  rec.onstop = async () => { await send(`jebrine-${lang}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, new Blob(parts)); await send('done', JSON.stringify({ mime, frames, seconds: end })); };
+  rec.onstop = async () => { await send(`jebrine-${lang}${Q.has('web') ? '-web' : ''}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, new Blob(parts)); await send('done', JSON.stringify({ mime, frames, seconds: end, voice: VOICE.map((v, i) => v && [+(STARTS[i] + VOICE_AT).toFixed(1), +v.dur.toFixed(1), +v.gain.toFixed(2)]) })); };
   let frames = 0; rec.start(); const t0 = ac.currentTime; src.start();
   const tick = setInterval(() => { const T = ac.currentTime - t0; render(T); frames++; if (T >= end) { clearInterval(tick); rec.stop(); } }, 40);
 })().catch((e) => fetch('/save/error', { method: 'POST', body: String(e.stack || e) }));

@@ -1,7 +1,9 @@
 /**
  * Turns film.html into a video with the installed Chrome or Edge (no other tool needed).
  *   node film/make-film.mjs ar          records film/out/jebrine-ar.mp4 (takes as long as the film)
+ *   node film/make-film.mjs ar web      the light copy for the website (hosting/site/film/)
  *   node film/make-film.mjs ar stills   one picture per scene
+ * The narrator's lines are film/voice/<lang>-<scene>.mp3; without them the film has music only.
  * MAX=10 records only the first 10 seconds.
  */
 import { spawn } from 'node:child_process';
@@ -10,9 +12,10 @@ import http from 'node:http';
 import os from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withDuration } from './mp4-duration.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'film/out');
-const lang = process.argv[2] ?? 'ar', mode = process.argv[3] === 'stills' ? 'stills' : 'rec';
+const lang = process.argv[2] ?? 'ar', mode = process.argv[3] === 'stills' ? 'stills' : process.argv[3] === 'web' ? 'rec&web' : 'rec';
 const browser = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 if (!browser) throw new Error('Chrome or Edge not found');
 fs.mkdirSync(out, { recursive: true });
@@ -28,12 +31,12 @@ const server = http.createServer((req, res) => {
       const body = Buffer.concat(parts); res.end('ok');
       if (name === 'done') { console.log('done', body.toString()); finish(0); }
       else if (name === 'error') { console.error(body.toString()); finish(1); }
-      else { fs.writeFileSync(join(out, name), body); console.log(name, Math.round(body.length / 1024) + ' KB'); }
+      else { fs.writeFileSync(join(out, name), name.endsWith('.mp4') ? withDuration(body) : body); console.log(name, Math.round(body.length / 1024) + ' KB'); }
     });
     return;
   }
   const font = path.match(/^\/fonts\/([\w-]+)\/(\w+)\/(\w+)\.ttf$/);
-  const file = path === '/' ? join(root, 'film/film.html') : path === '/logo.png' ? join(root, 'assets/brand/go-tassili-on-light.png') : font ? join(root, 'node_modules/@expo-google-fonts', font[1], font[2], font[3] + '.ttf') : null;
+  const file = path === '/' ? join(root, 'film/film.html') : path === '/logo.png' ? join(root, 'assets/brand/go-tassili-on-light.png') : /^\/voice\/\w+-\d\.mp3$/.test(path) ? join(root, 'film', path) : font ? join(root, 'node_modules/@expo-google-fonts', font[1], font[2], font[3] + '.ttf') : null;
   if (!file || !fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
   if (path === '/') res.setHeader('content-type', 'text/html; charset=utf-8');
   res.end(fs.readFileSync(file));

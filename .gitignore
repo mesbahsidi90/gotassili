@@ -62,3 +62,6 @@ hosting/app/
 
 # recorded films (film/make-film.mjs)
 film/out/
+
+# the film copies served by the site: large, recorded with film/make-film.mjs <lang> web
+hosting/site/film/*.mp4
