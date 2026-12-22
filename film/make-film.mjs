@@ -13,7 +13,7 @@ import http from 'node:http';
 import os from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { withDuration } from './mp4-duration.mjs';
+import { flatten } from './mp4-flat.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'film/out');
 const lang = process.argv[2] ?? 'ar', mode = process.argv[3] === 'stills' ? 'stills' : ['web', 'phone'].includes(process.argv[3]) ? `rec&${process.argv[3]}` : 'rec';
@@ -32,7 +32,7 @@ const server = http.createServer((req, res) => {
       const body = Buffer.concat(parts); res.end('ok');
       if (name === 'done') { console.log('done', body.toString()); finish(0); }
       else if (name === 'error') { console.error(body.toString()); finish(1); }
-      else { fs.writeFileSync(join(out, name), name.endsWith('.mp4') ? withDuration(body) : body); console.log(name, Math.round(body.length / 1024) + ' KB'); }
+      else { fs.writeFileSync(join(out, name), name.endsWith('.mp4') ? flatten(body) : body); console.log(name, Math.round(body.length / 1024) + ' KB'); }
     });
     return;
   }
