@@ -334,17 +334,20 @@ async function music() {
   const buf = await music(), ac = new AudioContext(), src = ac.createBufferSource(); src.buffer = buf;
   if (!Q.has('rec')) { render(3); main.canvas.onclick = () => { src.connect(ac.destination); ac.resume(); const t0 = ac.currentTime; src.start(); (function f() { render(ac.currentTime - t0); if (ac.currentTime - t0 < TOTAL) requestAnimationFrame(f); })(); main.canvas.onclick = null; }; return; }
   await ac.resume(); const dst = ac.createMediaStreamDestination(); src.connect(dst); render(0);
-  const stream = new MediaStream([...main.canvas.captureStream(25).getVideoTracks(), ...dst.stream.getAudioTracks()]);
+  // the phone copy is 854x480: the big picture is drawn small on a second canvas
+  const kind = Q.has('web') ? 'web' : Q.has('phone') ? 'phone' : '', small = kind === 'phone' ? Object.assign(document.createElement('canvas'), { width: 854, height: 480 }).getContext('2d', { alpha: false }) : null, shown = small ? small.canvas : main.canvas;
+  if (small) small.imageSmoothingQuality = 'high'; const show = (T) => { render(T); if (small) small.drawImage(main.canvas, 0, 0, 854, 480); };
+  const stream = new MediaStream([...shown.captureStream(25).getVideoTracks(), ...dst.stream.getAudioTracks()]);
   const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus'].find((m) => MediaRecorder.isTypeSupported(m));
-  const opts = { mimeType: mime, videoBitsPerSecond: Q.has('web') ? 700000 : 2600000, audioBitsPerSecond: 128000 }, end = Math.min(TOTAL, +Q.get('max') || TOTAL);
+  const opts = { mimeType: mime, videoBitsPerSecond: { web: 700000, phone: 330000 }[kind] ?? 2600000, audioBitsPerSecond: small ? 64000 : 128000 }, end = Math.min(TOTAL, +Q.get('max') || TOTAL);
   // warm up: starting the encoder can freeze everything for seconds, so a first recording is thrown away
-  const warm = new MediaRecorder(stream, opts), beat = setInterval(() => render(0), 40); let chunks = 0;
+  const warm = new MediaRecorder(stream, opts), beat = setInterval(() => show(0), 40); let chunks = 0;
   await new Promise((ok) => { warm.ondataavailable = () => { if (++chunks === 6) ok(); }; warm.start(500); });
   const stopped = new Promise((ok) => (warm.onstop = ok)); warm.stop(); await stopped; clearInterval(beat);
   const rec = new MediaRecorder(stream, opts), parts = [];
   rec.ondataavailable = (e) => parts.push(e.data);
-  rec.onstop = async () => { await send(`jebrine-${lang}${Q.has('web') ? '-web' : ''}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, new Blob(parts)); await send('done', JSON.stringify({ mime, frames, seconds: end, voice: VOICE.map((v, i) => v && [+(STARTS[i] + VOICE_AT).toFixed(1), +v.dur.toFixed(1), +v.gain.toFixed(2)]) })); };
+  rec.onstop = async () => { await send(`jebrine-${lang}${kind && '-' + kind}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, new Blob(parts)); await send('done', JSON.stringify({ mime, frames, seconds: end, voice: VOICE.map((v, i) => v && [+(STARTS[i] + VOICE_AT).toFixed(1), +v.dur.toFixed(1), +v.gain.toFixed(2)]) })); };
   let frames = 0; rec.start(); const t0 = ac.currentTime; src.start();
-  const tick = setInterval(() => { const T = ac.currentTime - t0; render(T); frames++; if (T >= end) { clearInterval(tick); rec.stop(); } }, 40);
+  const tick = setInterval(() => { const T = ac.currentTime - t0; show(T); frames++; if (T >= end) { clearInterval(tick); rec.stop(); } }, 40);
 })().catch((e) => fetch('/save/error', { method: 'POST', body: String(e.stack || e) }));
 </script>

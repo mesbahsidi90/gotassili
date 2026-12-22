@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, Easing, FadeIn, FadeInDown, interpolate, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,8 @@ import { storyImage, type StoryGroup } from '@/data/stories';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { colors, fonts } from '@/theme';
+import { FilmView, type FilmMessage } from '@/viewer/film-view';
+import { useLandscape } from '@/viewer/orientation';
 
 const DURATION = 6500;
 
@@ -37,11 +39,13 @@ function follow(to: string) {
 
 /**
  * Full-screen stories: each slide plays for a few seconds with a slow zoom on the photo.
+ * A slide with a film lasts as long as the film, and can turn the phone to landscape.
  * Tap the end side for next, the start side for back, hold to pause, swipe down to close.
  */
 export default function StoryViewer() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, rtl, row } = useI18n();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { stories: STORIES } = useContent();
   const forward = forwardIn(STORIES);
@@ -52,17 +56,34 @@ export default function StoryViewer() {
   const slide = group.slides[si] ?? group.slides[0];
   const photo = storyImage(slide.photo);
 
+  const [filmState, setFilmState] = useState<'loading' | 'playing' | 'failed'>('loading');
+  const [held, setHeld] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [wide, setWide] = useState(false);
+  const src = slide.video ? t(slide.video) : null;
+  const playsFilm = !!src && filmState !== 'failed'; // offline: the picture and the text, like any other slide
+  const sideways = playsFilm && width > height && height < 600; // a phone on its side: only the film
+  useLandscape(playsFilm && wide);
+
   const progress = useSharedValue(0);
   const zoom = useSharedValue(0);
   const drag = useSharedValue(0);
 
+  /** Changes slide, ready for the next film if there is one. */
+  const go = (to: (p: Pos) => Pos) => {
+    setFilmState('loading');
+    setHeld(false);
+    setMuted(false);
+    setWide(false);
+    setPos(to);
+  };
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const next = () => setPos(forward);
+  const next = () => go(forward);
   const prev = () => {
     if (gi === 0 && si === 0) {
       progress.set(0);
       play();
-    } else setPos(backward);
+    } else go(backward);
   };
 
   useEffect(() => {
@@ -70,14 +91,35 @@ export default function StoryViewer() {
   }, [pos.closed]);
 
   const play = () => {
+    setHeld(false);
+    if (playsFilm) return;
     const left = DURATION * (1 - progress.get());
     progress.set(
       withTiming(1, { duration: left, easing: Easing.linear }, (finished) => {
-        if (finished) scheduleOnRN(setPos, forward);
+        if (finished) scheduleOnRN(go, forward);
       }),
     );
   };
-  const pause = () => cancelAnimation(progress);
+  const pause = () => {
+    cancelAnimation(progress);
+    setHeld(true);
+  };
+  const onFilm = (m: FilmMessage) => {
+    if (m.type === 'end') next();
+    else if (m.type === 'error') setFilmState('failed');
+    else if (m.type === 'muted') setMuted(true);
+    else if (m.duration > 0 && m.time > 0) {
+      setFilmState('playing');
+      progress.set(withTiming(m.time / m.duration, { duration: 250, easing: Easing.linear }));
+    }
+  };
+
+  // the film stops with the app (a call, the home button) and goes on when it is back
+  useEffect(() => {
+    if (!playsFilm) return;
+    const sub = AppState.addEventListener('change', (s) => setHeld(s !== 'active'));
+    return () => sub.remove();
+  }, [playsFilm]);
 
   useEffect(() => {
     markStorySeen(group.id);
@@ -90,12 +132,12 @@ export default function StoryViewer() {
     play();
     return pause;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gi, si]);
+  }, [gi, si, playsFilm]);
 
   const swipe = Gesture.Pan()
     .activeOffsetY(18)
     .onStart(() => {
-      cancelAnimation(progress);
+      scheduleOnRN(pause);
     })
     .onUpdate((e) => {
       drag.set(Math.max(0, e.translationY));
@@ -131,12 +173,23 @@ export default function StoryViewer() {
         <Animated.View style={[{ flex: 1, overflow: 'hidden', backgroundColor: colors.viewerBg }, sheet]}>
           <Animated.View key={`${gi}-${si}`} entering={FadeIn.duration(350)} style={StyleSheet.absoluteFill}>
             <Animated.View style={[StyleSheet.absoluteFill, kenBurns]}>
-              <Image source={photo.source} contentFit="cover" style={StyleSheet.absoluteFill} />
+              <Image source={photo.source} contentFit="cover" blurRadius={playsFilm ? 24 : 0} style={[StyleSheet.absoluteFill, playsFilm && { opacity: sideways ? 0 : 0.35 }]} />
             </Animated.View>
           </Animated.View>
 
+          {playsFilm ? (
+            <View pointerEvents="none" style={sideways ? StyleSheet.absoluteFill : { position: 'absolute', left: 0, right: 0, top: Math.max(insets.top + 76, (height - (width * 9) / 16) * 0.36), aspectRatio: 16 / 9 }}>
+              <FilmView key={src} src={src} paused={held} muted={muted} onMessage={onFilm} />
+              {filmState === 'loading' ? (
+                <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+                  <ActivityIndicator size="large" color={colors.sandBtn} />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
           <Fade from="top" max={0.6} style={{ height: 150 + insets.top }} />
-          <Fade max={0.85} style={{ height: 380 }} />
+          {sideways ? null : <Fade max={0.85} style={{ height: playsFilm ? 260 : 380 }} />}
 
           <View style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]}>{rtl ? [fwd, back] : [back, fwd]}</View>
 
@@ -153,18 +206,20 @@ export default function StoryViewer() {
                 {si + 1}/{group.slides.length}
               </Txt>
               <View style={{ flex: 1 }} pointerEvents="none" />
+              {playsFilm && muted ? <Chip icon="headphones" label={t(S.stories.sound)} onPress={() => setMuted(false)} /> : null}
+              {playsFilm && Platform.OS !== 'web' ? <Chip icon="phone" label={t(S.stories.wide)} on={wide} onPress={() => setWide((w) => !w)} /> : null}
               <Pressable accessibilityRole="button" accessibilityLabel={t(S.stories.close)} hitSlop={12} onPress={close} style={{ padding: 6 }}>
                 <Icon name="close" size={24} color="#fff" />
               </Pressable>
             </View>
           </View>
 
-          <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 22, paddingBottom: insets.bottom + 22, gap: 10 }}>
+          {sideways ? null : <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 22, paddingBottom: insets.bottom + 22, gap: 10 }}>
             <Animated.View key={`t-${gi}-${si}`} entering={FadeInDown.duration(500).delay(120)} pointerEvents="box-none" style={{ gap: 10 }}>
               <Txt style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 42, color: '#fff', textShadowColor: 'rgba(0,0,0,.5)', textShadowRadius: 8, textAlign: rtl ? 'right' : 'left' }}>
                 {t(slide.title)}
               </Txt>
-              <Txt style={{ fontSize: 16, lineHeight: 27, color: 'rgba(255,255,255,.92)', textAlign: rtl ? 'right' : 'left' }}>{t(slide.text)}</Txt>
+              <Txt style={{ fontSize: 16, lineHeight: 27, color: 'rgba(255,255,255,.92)', textAlign: rtl ? 'right' : 'left' }}>{src && filmState === 'failed' ? `${t(S.stories.offline)} ${t(slide.text)}` : t(slide.text)}</Txt>
               {slide.link ? (
                 <Pressable
                   accessibilityRole="button"
@@ -178,10 +233,21 @@ export default function StoryViewer() {
             <Txt style={{ fontSize: 9, lineHeight: 12, color: 'rgba(255,255,255,.55)', writingDirection: 'ltr', textAlign: rtl ? 'right' : 'left' }}>
               {slide.credit ? `© ${slide.credit}` : photo.credit}
             </Txt>
-          </View>
+          </View>}
         </Animated.View>
       </GestureDetector>
     </GestureHandlerRootView>
+  );
+}
+
+/** A small button in the top bar of a film. */
+function Chip({ icon, label, on, onPress }: { icon: 'headphones' | 'phone'; label: string; on?: boolean; onPress: () => void }) {
+  const { row } = useI18n();
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: !!on }} hitSlop={8} onPress={onPress} style={[row, { alignItems: 'center', gap: 6, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: 'rgba(0,0,0,.45)', borderWidth: 1, borderColor: 'rgba(255,255,255,.35)' }]}>
+      <Icon name={icon} size={16} color="#fff" />
+      <Txt style={{ fontSize: 12, lineHeight: 18, color: '#fff' }}>{label}</Txt>
+    </Pressable>
   );
 }
 

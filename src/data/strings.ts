@@ -133,6 +133,9 @@ export const S = {
     next: { ar: 'القصة التالية', fr: 'Story suivante', en: 'Next story' },
     previous: { ar: 'القصة السابقة', fr: 'Story précédente', en: 'Previous story' },
     close: { ar: 'إغلاق', fr: 'Fermer', en: 'Close' },
+    wide: { ar: 'ملء الشاشة', fr: 'Plein écran', en: 'Full screen' },
+    sound: { ar: 'تشغيل الصوت', fr: 'Activer le son', en: 'Turn sound on' },
+    offline: { ar: 'الفيلم يحتاج اتصالًا بالإنترنت.', fr: 'Le film a besoin d’Internet.', en: 'The film needs an internet connection.' },
   },
   greeting: {
     morning: { ar: 'صباح الخير', fr: 'Bonjour', en: 'Good morning' },

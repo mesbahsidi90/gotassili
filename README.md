@@ -90,6 +90,7 @@ npx expo start
 - الدوائر في أعلى الصفحة الرئيسية مع التحية. كل قصة شرائح بملء الشاشة: تنتقل وحدها، اللمس يقدّم أو يرجع، الضغط المطوّل يوقف، السحب للأسفل يغلق.
 - تُدار من صفحة «القصص» في لوحة التحكم (`stories/{id}` في Firestore). ما دامت لا توجد قصة منشورة، يعرض التطبيق القصص الخمس المضمّنة في `src/data/stories.ts`. زر «استيراد القصص الحالية» ينسخها إلى اللوحة لتعديلها.
 - صور الشرائح: إحدى صور التطبيق، أو رابط https لصورة منشورة على الإنترنت (مع ذكر مصدرها). رفع الصور مباشرة يحتاج Firebase Storage (الخطة المدفوعة).
+- **فيلم جبرين** أول دائرة دائمًا (`FILM_STORY` في `src/data/stories.ts`)، قبل قصص اللوحة، ولا يُدار منها. يُبث من `go-tassili.web.app/site/film/` فيحتاج إنترنت؛ دونه تظهر الصورة والنص فقط.
 
 ## الخريطة دون إنترنت
 
@@ -145,7 +146,7 @@ npx expo start
 - **صور 360 للموقع**: `npm run panos:publish` يصنع نسخة أخف لكل صورة (`*.web.jpg`، نحو 400 ك.ب) يستعملها الموقع، لتوفير حصة النقل المجانية؛ التطبيق يبقى على الصور الكاملة.
 - **تجربة محلية**: `npm run site:serve` ثم http://localhost:5000 (الصفحة) و http://localhost:5000/app/ (التطبيق).
 - **معاينة سريعة دون Firebase**: `node scripts/serve-site.mjs` ثم http://localhost:5055
-- **فيلم جبرين**: يُسجَّل بـ `node film/make-film.mjs ar` (النسخة الكاملة) و `node film/make-film.mjs ar web` (النسخة الخفيفة)، ثم يُنسخ `film/out/jebrine-ar-web.mp4` إلى `hosting/site/film/jebrine-ar.mp4`، ومثله `fr` و `en`. ملفات الفيديو خارج git، فتأكد من وجودها قبل النشر من جهاز آخر، وإلا اختفى الفيلم من الموقع.
+- **فيلم جبرين**: يُسجَّل بـ `node film/make-film.mjs ar` (النسخة الكاملة) و `node film/make-film.mjs ar web` (النسخة الخفيفة)، و `node film/make-film.mjs ar phone` (الأخف، لستوري التطبيق، وتُنسخ باسمها `jebrine-ar-phone.mp4`)، ثم يُنسخ `film/out/jebrine-ar-web.mp4` إلى `hosting/site/film/jebrine-ar.mp4`، ومثله `fr` و `en`. ملفات الفيديو خارج git، فتأكد من وجودها قبل النشر من جهاز آخر، وإلا اختفى الفيلم من الموقع.
 - **عنوانان على Firebase**: `go-tassili.web.app` (الرئيسي، تستعمله التطبيقات) و`rouh-tassili.web.app` (القديم، يبقى للنسخ المثبتة قديمًا ويحمل الدومين `gotassili.com`). أمر النشر `firebase deploy --only hosting` ينشر نفس المحتوى إلى الاثنين (الأهداف `main` و`legacy` في `.firebaserc`).
 - **الدومين**: مربوط في Firebase Hosting (`gotassili.com`، و`www` يحوّل إليه). سجلات DNS في Hostinger: `A @ 199.36.158.100`، `TXT @ hosting-site=rouh-tassili`، `CNAME www rouh-tassili.web.app`، مع حذف سجل A القديم `2.57.91.91`.
 - **Google على الويب**: يرجع إلى `https://gotassili.com/app` (مسجّل في عميل الويب مع `go-tassili.web.app/app`).

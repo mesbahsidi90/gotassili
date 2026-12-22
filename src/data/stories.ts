@@ -7,13 +7,14 @@ import type { L } from '@/i18n';
  */
 export type StoryLink = { label: L; to: string };
 /** One full-screen story: a photo (an app photo key or an https:// image), a short line, an optional button. */
-export type StorySlide = { photo: string; title: L; text: L; link?: StoryLink; credit?: string };
+export type StorySlide = { photo: string; title: L; text: L; link?: StoryLink; credit?: string; /** a film (one https:// address per language) played instead of the photo */ video?: L };
 /** A bubble in the stories row at the top of the home screen. */
 export type StoryGroup = { id: string; label: L; cover: string; slides: StorySlide[] };
 
 /** The picture behind a story photo value, with its credit line. Unknown values fall back to the hero photo. */
 export function storyImage(photo: string): { source: number | { uri: string }; credit: string } {
   if (/^https:\/\//.test(photo)) return { source: { uri: photo }, credit: '' };
+  if (photo === 'film') return { source: require('@/assets/film/jebrine.jpg'), credit: '' };
   const p: Photo = PHOTOS[photo as PhotoKey] ?? PHOTOS.hero;
   return { source: p.src, credit: `© ${p.author} · ${p.license}` };
 }
@@ -22,6 +23,28 @@ const site = (id: string): StoryLink => ({
   label: { ar: 'اكتشف الموقع', fr: 'Découvrir le site', en: 'Explore the site' },
   to: `site:${id}`,
 });
+
+const filmUrl = (lang: string) => `https://go-tassili.web.app/site/film/jebrine-${lang}-phone.mp4`;
+/** The short film about Jebrine (film/). Always first in the row, before the bundled or the dashboard's stories. */
+export const FILM_STORY: StoryGroup = {
+  id: 'jebrine',
+  label: { ar: 'فيلم جبرين', fr: 'Le film', en: 'The film' },
+  cover: 'film',
+  slides: [
+    {
+      photo: 'film',
+      video: { ar: filmUrl('ar'), fr: filmUrl('fr'), en: filmUrl('en') },
+      title: { ar: 'جبرين، الدليل الذي عرف الطريق', fr: 'Jebrine, le guide qui connaissait le chemin', en: 'Jebrine, the guide who knew the way' },
+      text: {
+        ar: 'قصة الدليل الطارقي الذي رافق بعثة هنري لوط إلى رسوم التاسيلي سنة 1956.',
+        fr: 'L’histoire du guide touareg qui accompagna la mission d’Henri Lhote vers les peintures du Tassili en 1956.',
+        en: 'The story of the Tuareg guide who accompanied Henri Lhote’s expedition to the Tassili paintings in 1956.',
+      },
+      link: site('sefar'),
+      credit: 'GoTassili',
+    },
+  ],
+};
 
 export const STORIES: StoryGroup[] = [
   {

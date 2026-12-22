@@ -2,6 +2,7 @@
  * Turns film.html into a video with the installed Chrome or Edge (no other tool needed).
  *   node film/make-film.mjs ar          records film/out/jebrine-ar.mp4 (takes as long as the film)
  *   node film/make-film.mjs ar web      the light copy for the website (hosting/site/film/)
+ *   node film/make-film.mjs ar phone    the lightest copy, for the app's story (jebrine-ar-phone.mp4 there)
  *   node film/make-film.mjs ar stills   one picture per scene
  * The narrator's lines are film/voice/<lang>-<scene>.mp3; without them the film has music only.
  * MAX=10 records only the first 10 seconds.
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { withDuration } from './mp4-duration.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'film/out');
-const lang = process.argv[2] ?? 'ar', mode = process.argv[3] === 'stills' ? 'stills' : process.argv[3] === 'web' ? 'rec&web' : 'rec';
+const lang = process.argv[2] ?? 'ar', mode = process.argv[3] === 'stills' ? 'stills' : ['web', 'phone'].includes(process.argv[3]) ? `rec&${process.argv[3]}` : 'rec';
 const browser = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 if (!browser) throw new Error('Chrome or Edge not found');
 fs.mkdirSync(out, { recursive: true });
