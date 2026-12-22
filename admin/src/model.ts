@@ -132,7 +132,7 @@ export type OfferDoc = {
 };
 
 /** stories/{id}: a round story at the top of the app's home screen, and its full-screen slides. */
-export type StorySlideDoc = { photo: string; title: L; text: L; link?: { label: L; to: string }; credit?: string };
+export type StorySlideDoc = { photo: string; title: L; text: L; link?: { label: L; to: string }; credit?: string; video?: L };
 export type StoryDoc = { label: L; cover: string; slides: StorySlideDoc[]; order: number; published: boolean };
 
 /** essentials/{arrive|guide|visa|about}: the text of one "Essentials" page (its drawing stays in the app). */

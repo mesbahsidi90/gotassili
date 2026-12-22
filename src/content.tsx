@@ -7,7 +7,7 @@ import { SITES, type Hotspot, type Scene, type SceneLink, type Site } from '@/da
 import { SEED_OFFERS } from '@/data/offer-seeds';
 import type { Offer } from '@/data/offer-types';
 import { STAYS, type Stay } from '@/data/stays';
-import { FILM_STORY, STORIES, type StoryGroup } from '@/data/stories';
+import { OLD_STORY, STORIES, type StoryGroup } from '@/data/stories';
 import { ESSENTIALS, type Essential } from '@/data/essentials';
 import type { L } from '@/i18n';
 
@@ -122,8 +122,9 @@ function cleanStories(remote: RemoteStory[]): StoryGroup[] {
     .map((g) => ({ ...g, slides: g.slides.filter((x) => x && x.photo && x.title) }))
     .filter((g) => g.slides.length > 0)
     .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-  const list = ok.length ? ok : STORIES;
-  return list.some((g) => g.id === FILM_STORY.id) ? list : [FILM_STORY, ...list];
+  if (!ok.length) return STORIES;
+  const [tales] = STORIES;
+  return ok.some((g) => g.id === OLD_STORY) && !ok.some((g) => g.id === tales.id) ? [tales, ...ok] : ok;
 }
 
 /** The four essentials pages, each with the dashboard's text when it published one (the drawing stays the app's). */
@@ -155,7 +156,7 @@ function currentNews(all: News[]): { events: News[]; posts: News[] } {
 
 type Content = { sites: Site[]; agencies: Agency[]; offers: Offer[]; departures: Departure[]; events: News[]; posts: News[]; highlight: News | null; stays: Stay[]; stories: StoryGroup[]; essentials: Essential[] };
 
-const EMPTY: Content = { sites: SITES, agencies: [], offers: [], departures: [], events: [], posts: [], highlight: null, stays: STAYS, stories: [FILM_STORY, ...STORIES], essentials: ESSENTIALS };
+const EMPTY: Content = { sites: SITES, agencies: [], offers: [], departures: [], events: [], posts: [], highlight: null, stays: STAYS, stories: STORIES, essentials: ESSENTIALS };
 const Ctx = createContext<Content>(EMPTY);
 
 export function ContentProvider({ children }: { children: ReactNode }) {

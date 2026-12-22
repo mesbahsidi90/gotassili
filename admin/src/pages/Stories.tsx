@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { SITES } from '@/data/sites';
-import { STORIES } from '@/data/stories';
+import { OLD_STORY, STORIES } from '@/data/stories';
 
 import { emptyL, remove, save, useCollection, type L, type StoryDoc, type StorySlideDoc, type WithId } from '../model';
 import { APP_PHOTOS, isUrl, photoUrl } from '../photos';
@@ -33,7 +33,8 @@ function clean(d: StoryDoc): StoryDoc {
       title: s.title,
       text: s.text,
       ...(s.link ? { link: s.link } : {}),
-      ...(isUrl(s.photo) && s.credit?.trim() ? { credit: s.credit.trim() } : {}),
+      ...(s.video ? { video: s.video } : {}),
+      ...((isUrl(s.photo) || s.video) && s.credit?.trim() ? { credit: s.credit.trim() } : {}),
     })),
   };
 }
@@ -62,6 +63,28 @@ export function StoriesPage(_: { me: string }) {
     }
   };
 
+  /** The first arrangement (rock art, dunes, Djanet, culture, tips) is still published. */
+  const old = rows?.find((r) => r.id === OLD_STORY && r.published && !rows.some((x) => x.id === STORIES[0].id));
+  const [sure, setSure] = useState(false);
+  const rearrange = async () => {
+    if (!old) return;
+    if (!sure) return setSure(true);
+    setBusy(true);
+    try {
+      for (const [i, g] of STORIES.entries()) {
+        await save('stories', g.id, clean({ label: g.label, cover: g.cover, slides: g.slides, order: i + 1, published: true }));
+      }
+      const { id, updatedAt: _u, ...rest } = old as WithId<StoryDoc> & { updatedAt?: unknown };
+      await save('stories', id, clean({ ...rest, order: STORIES.length + 1, published: false }));
+      toast('اعتُمد التقسيم الجديد، وسيظهر في التطبيق');
+    } catch (e) {
+      toast(errorText(e));
+    } finally {
+      setBusy(false);
+      setSure(false);
+    }
+  };
+
   return (
     <div className="stack" style={{ gap: 20 }}>
       <div className="page-head">
@@ -80,6 +103,12 @@ export function StoriesPage(_: { me: string }) {
               استيراد القصص الحالية ({STORIES.length}) لتعديلها
             </button>
           )}
+        </p>
+      )}
+      {old && (
+        <p className="notice">
+          التقسيم الجديد جاهز: {STORIES.map((g) => g.label.ar).join('، ')}. تُوزَّع عليه الشرائح الأصلية كلها، وتُستبدل نصوص القصص الحالية بنصوص التطبيق الأصلية، وتُخفى قصة «{old.label.ar}» دون حذفها.{' '}
+          <button className="btn" disabled={busy} onClick={rearrange}>{sure ? 'تأكيد: اعتمد التقسيم الآن' : 'اعتماد التقسيم الجديد'}</button>
         </p>
       )}
       <section className="story-grid">
@@ -182,7 +211,7 @@ export function StoryEditor({ story, order, onClose }: { story: WithId<StoryDoc>
       {d.slides.map((s, i) => (
         <section key={i} className="card stack slide-card">
           <div className="row">
-            <strong>الشريحة {i + 1}</strong>
+            <strong>الشريحة {i + 1}{s.video ? ' · فيلم' : ''}</strong>
             <span className="spacer" />
             <button className="btn ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label="تقديم الشريحة">↑</button>
             <button className="btn ghost" disabled={i === d.slides.length - 1} onClick={() => move(i, 1)} aria-label="تأخير الشريحة">↓</button>

@@ -25,31 +25,33 @@ const site = (id: string): StoryLink => ({
 });
 
 const filmUrl = (lang: string) => `https://go-tassili.web.app/site/film/jebrine-${lang}-phone.mp4`;
-/** The short film about Jebrine (film/). Always first in the row, before the bundled or the dashboard's stories. */
-export const FILM_STORY: StoryGroup = {
-  id: 'jebrine',
-  label: { ar: 'فيلم جبرين', fr: 'Le film', en: 'The film' },
-  cover: 'film',
-  slides: [
-    {
-      photo: 'film',
-      video: { ar: filmUrl('ar'), fr: filmUrl('fr'), en: filmUrl('en') },
-      title: { ar: 'جبرين، الدليل الذي عرف الطريق', fr: 'Jebrine, le guide qui connaissait le chemin', en: 'Jebrine, the guide who knew the way' },
-      text: {
-        ar: 'قصة الدليل الطارقي الذي رافق بعثة هنري لوط إلى رسوم التاسيلي سنة 1956.',
-        fr: 'L’histoire du guide touareg qui accompagna la mission d’Henri Lhote vers les peintures du Tassili en 1956.',
-        en: 'The story of the Tuareg guide who accompanied Henri Lhote’s expedition to the Tassili paintings in 1956.',
-      },
-      link: site('sefar'),
-      credit: 'GoTassili',
-    },
-  ],
-};
-
+/**
+ * The five bubbles, each one broad enough to take more slides: tales (films), rock art, nature, people, the trip.
+ * The ids are older than the names: installed apps and the dashboard's documents already use them.
+ */
 export const STORIES: StoryGroup[] = [
   {
+    id: 'jebrine',
+    label: { ar: 'حكايات', fr: 'Récits', en: 'Stories' },
+    cover: 'film',
+    slides: [
+      {
+        photo: 'film',
+        video: { ar: filmUrl('ar'), fr: filmUrl('fr'), en: filmUrl('en') },
+        title: { ar: 'جبرين، الدليل الذي عرف الطريق', fr: 'Jebrine, le guide qui connaissait le chemin', en: 'Jebrine, the guide who knew the way' },
+        text: {
+          ar: 'قصة الدليل الطارقي الذي رافق بعثة هنري لوط إلى رسوم التاسيلي سنة 1956.',
+          fr: 'L’histoire du guide touareg qui accompagna la mission d’Henri Lhote vers les peintures du Tassili en 1956.',
+          en: 'The story of the Tuareg guide who accompanied Henri Lhote’s expedition to the Tassili paintings in 1956.',
+        },
+        link: site('sefar'),
+        credit: 'GoTassili',
+      },
+    ],
+  },
+  {
     id: 'art',
-    label: { ar: 'الرسوم', fr: 'Peintures', en: 'Rock art' },
+    label: { ar: 'نقوش', fr: 'Gravures', en: 'Rock art' },
     cover: 'sefar',
     slides: [
       {
@@ -96,7 +98,7 @@ export const STORIES: StoryGroup[] = [
   },
   {
     id: 'dunes',
-    label: { ar: 'الكثبان', fr: 'Dunes', en: 'Dunes' },
+    label: { ar: 'طبيعة', fr: 'Nature', en: 'Nature' },
     cover: 'admer',
     slides: [
       {
@@ -116,40 +118,6 @@ export const STORIES: StoryGroup[] = [
           ar: 'رمال حمراء وأقواس صخرية عملاقة جنوب شرق جانت، من أجمل مناظر الصحراء الكبرى.',
           fr: 'Sables rouges et arches géantes au sud-est de Djanet, parmi les plus beaux paysages du Sahara.',
           en: 'Red sands and giant rock arches south-east of Djanet, among the finest landscapes of the Sahara.',
-        },
-      },
-      {
-        photo: 'hero',
-        title: { ar: 'ليلة تحت النجوم', fr: 'Une nuit sous les étoiles', en: 'A night under the stars' },
-        text: {
-          ar: 'بعيدًا عن أضواء المدن تظهر مجرة درب التبانة بوضوح. خذ غطاءً دافئًا، فليالي الشتاء باردة.',
-          fr: 'Loin des villes, la Voie lactée se voit à l’œil nu. Prenez une couverture : les nuits d’hiver sont froides.',
-          en: 'Far from city lights the Milky Way is clear to the eye. Bring a warm blanket: winter nights are cold.',
-        },
-      },
-    ],
-  },
-  {
-    id: 'djanet',
-    label: { ar: 'جانت', fr: 'Djanet', en: 'Djanet' },
-    cover: 'ksour',
-    slides: [
-      {
-        photo: 'ksour',
-        title: { ar: 'القصور الثلاثة', fr: 'Les trois ksour', en: 'The three ksour' },
-        text: {
-          ar: 'أزلواز والميهان وأجاهيل: قرى من الطين والحجر. من أعلى الميهان تطل على الواحة كلها.',
-          fr: 'Azelouaz, El Mihan et Adjahil : des villages de terre et de pierre. Du haut d’El Mihan, toute l’oasis.',
-          en: 'Azelouaz, El Mihan and Adjahil: villages of earth and stone. From the top of El Mihan, the whole oasis.',
-        },
-      },
-      {
-        photo: 'oasis',
-        title: { ar: 'واحة وادي إجريو', fr: 'L’oasis de l’oued Idjeriou', en: 'The Oued Idjeriou oasis' },
-        text: {
-          ar: 'نخيل وبساتين في قلب الصحراء. تمشَّ في الصباح الباكر حين يكون الظل باردًا.',
-          fr: 'Palmiers et jardins au cœur du désert. Promenez-vous tôt le matin, à l’ombre fraîche.',
-          en: 'Palms and gardens in the heart of the desert. Walk early in the morning, in the cool shade.',
         },
       },
       {
@@ -175,9 +143,27 @@ export const STORIES: StoryGroup[] = [
   },
   {
     id: 'culture',
-    label: { ar: 'الثقافة', fr: 'Culture', en: 'Culture' },
+    label: { ar: 'أهلنا', fr: 'Les gens', en: 'People' },
     cover: 'sebiba',
     slides: [
+      {
+        photo: 'ksour',
+        title: { ar: 'القصور الثلاثة', fr: 'Les trois ksour', en: 'The three ksour' },
+        text: {
+          ar: 'أزلواز والميهان وأجاهيل: قرى من الطين والحجر. من أعلى الميهان تطل على الواحة كلها.',
+          fr: 'Azelouaz, El Mihan et Adjahil : des villages de terre et de pierre. Du haut d’El Mihan, toute l’oasis.',
+          en: 'Azelouaz, El Mihan and Adjahil: villages of earth and stone. From the top of El Mihan, the whole oasis.',
+        },
+      },
+      {
+        photo: 'oasis',
+        title: { ar: 'واحة وادي إجريو', fr: 'L’oasis de l’oued Idjeriou', en: 'The Oued Idjeriou oasis' },
+        text: {
+          ar: 'نخيل وبساتين في قلب الصحراء. تمشَّ في الصباح الباكر حين يكون الظل باردًا.',
+          fr: 'Palmiers et jardins au cœur du désert. Promenez-vous tôt le matin, à l’ombre fraîche.',
+          en: 'Palms and gardens in the heart of the desert. Walk early in the morning, in the cool shade.',
+        },
+      },
       {
         photo: 'sebiba',
         title: { ar: 'السبيبة', fr: 'La Sebiba', en: 'The Sebiba' },
@@ -209,7 +195,7 @@ export const STORIES: StoryGroup[] = [
   },
   {
     id: 'tips',
-    label: { ar: 'نصائح', fr: 'Conseils', en: 'Tips' },
+    label: { ar: 'رحلتك', fr: 'Votre voyage', en: 'Your trip' },
     cover: 'hero',
     slides: [
       {
@@ -241,6 +227,18 @@ export const STORIES: StoryGroup[] = [
           en: 'Do not touch the paintings or wet them for a photo: water and skin erase them.',
         },
       },
+      {
+        photo: 'hero',
+        title: { ar: 'ليلة تحت النجوم', fr: 'Une nuit sous les étoiles', en: 'A night under the stars' },
+        text: {
+          ar: 'بعيدًا عن أضواء المدن تظهر مجرة درب التبانة بوضوح. خذ غطاءً دافئًا، فليالي الشتاء باردة.',
+          fr: 'Loin des villes, la Voie lactée se voit à l’œil nu. Prenez une couverture : les nuits d’hiver sont froides.',
+          en: 'Far from city lights the Milky Way is clear to the eye. Bring a warm blanket: winter nights are cold.',
+        },
+      },
     ],
   },
 ];
+
+/** The former "Djanet" bubble: its slides are now under nature and people. While the dashboard still publishes it, the tales are added in front. */
+export const OLD_STORY = 'djanet';
