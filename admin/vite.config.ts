@@ -9,7 +9,7 @@ const stripImages: Plugin = {
   name: 'strip-app-images',
   transform(code, id) {
     const f = id.replace(/\\/g, '/');
-    if (f.endsWith('/src/data/sites.ts') || f.endsWith('/src/data/photos.ts')) return code.replace(/require\([^)]*\)/g, '0');
+    if (/\/src\/data\/(sites|photos|stories)\.ts$/.test(f)) return code.replace(/require\([^)]*\)/g, '0');
   },
 };
 
