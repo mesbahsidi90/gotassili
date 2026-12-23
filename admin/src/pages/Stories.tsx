@@ -85,6 +85,23 @@ export function StoriesPage(_: { me: string }) {
     }
   };
 
+  /** Films that came with a newer app and are not in the published tales yet. */
+  const tales = rows?.find((r) => r.id === STORIES[0].id);
+  const newFilms = tales ? STORIES[0].slides.filter((f) => f.video && !tales.slides.some((x) => x.video?.ar === f.video!.ar)) : [];
+  const addFilms = async () => {
+    if (!tales) return;
+    setBusy(true);
+    try {
+      const { id, updatedAt: _u, ...rest } = tales as WithId<StoryDoc> & { updatedAt?: unknown };
+      await save('stories', id, clean({ ...rest, slides: [...rest.slides, ...newFilms] }));
+      toast('أُضيفت الأفلام، وستظهر في التطبيق');
+    } catch (e) {
+      toast(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="stack" style={{ gap: 20 }}>
       <div className="page-head">
@@ -109,6 +126,12 @@ export function StoriesPage(_: { me: string }) {
         <p className="notice">
           التقسيم الجديد جاهز: {STORIES.map((g) => g.label.ar).join('، ')}. تُوزَّع عليه الشرائح الأصلية كلها، وتُستبدل نصوص القصص الحالية بنصوص التطبيق الأصلية، وتُخفى قصة «{old.label.ar}» دون حذفها.{' '}
           <button className="btn" disabled={busy} onClick={rearrange}>{sure ? 'تأكيد: اعتمد التقسيم الآن' : 'اعتماد التقسيم الجديد'}</button>
+        </p>
+      )}
+      {tales && newFilms.length > 0 && (
+        <p className="notice">
+          أفلام جديدة لم تُضف بعد إلى قصة «{tales.label.ar}»: {newFilms.map((f) => `«${f.title.ar}»`).join('، ')}.{' '}
+          <button className="btn" disabled={busy} onClick={addFilms}>إضافة الأفلام</button>
         </p>
       )}
       <section className="story-grid">

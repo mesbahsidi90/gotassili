@@ -7,7 +7,12 @@
 </style>
 <canvas id="c" width="1280" height="720"></canvas>
 <script>
-/* A short film painted like Tassili rock art. film.html?lang=ar|fr|en ; made into mp4 by make-film.mjs */
+/* film.html?film=<name>&lang=ar|fr|en : Jebrine is written below; every other film is stories/<name>.js (text, lengths, scenes). */
+const FILM = (new URLSearchParams(location.search).get('film') || 'jebrine').replace(/[^\w-]/g, '');
+let STORY = null; if (FILM !== 'jebrine') document.write(`<script src="/story/${FILM}.js"><\/script>`);
+</script>
+<script>
+/* A short film painted like Tassili rock art; made into mp4 by make-film.mjs */
 const W = 1280, H = 720, Q = new URLSearchParams(location.search);
 const lang = Q.get('lang') || 'ar', rtl = lang === 'ar';
 const main = document.getElementById('c').getContext('2d');
@@ -16,7 +21,7 @@ const ink = mk();
 const RED = '#8A2F1A', OCHRE = '#C0622E', WHITE = '#F6E9D0', DARK = '#2B1A14', BLUE = '#2D3F63', SAND = '#E9CDAB';
 
 /* ---------- script ---------- */
-const TEXT = {
+const TEXT = (STORY ? STORY.text : {
   ar: {
     title: 'جبرين', sub: 'الدليل الذي عرف الطريق',
     c: ['قبل آلاف السنين، كانت الصحراء خضراء.\nورسم أهلها حياتهم على الصخر.',
@@ -53,8 +58,9 @@ const TEXT = {
       'Lhote became famous; Jebrine stayed “the guide”.\nHe died in 1981. A museum in Djanet bears his name.'],
     end: 'Before every discoverer, someone knew the way.', note: 'Imagined drawings, based on historical sources',
   },
-}[lang];
-const LEN = [7, 11, 11, 10, 12, 13, 12, 10, 13, 8]; // title, 8 scenes, end
+})[lang];
+const LEN = STORY ? STORY.len : [7, 11, 11, 10, 12, 13, 12, 10, 13, 8], END = LEN.length - 1; // title, scenes, end
+const QUIET = STORY ? STORY.quiet : [2, 7, 8, 9]; // scenes with softer music
 let STARTS, TOTAL;
 const layout = () => { STARTS = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)); TOTAL = LEN.reduce((a, b) => a + b, 0); };
 layout();
@@ -65,12 +71,12 @@ let VOICE = [];
 async function loadVoice() {
   const ac = new OfflineAudioContext(1, 1, 44100);
   VOICE = await Promise.all(LEN.map(async (_, i) => {
-    const res = await fetch(`/voice/${lang}-${i}.mp3`); if (!res.ok) return null;
+    const res = await fetch(`/voice/${STORY ? FILM + '/' : ''}${lang}-${i}.mp3`); if (!res.ok) return null;
     const buf = await ac.decodeAudioData(await res.arrayBuffer()), x = buf.getChannelData(0);
     let peak = 0, sum = 0, n = 0, last = 0; for (let k = 0; k < x.length; k++) { const v = Math.abs(x[k]); if (v > peak) peak = v; if (v > 0.02) { sum += v * v; n++; last = k; } }
     return { buf, dur: last / buf.sampleRate, gain: Math.min(0.17 / Math.sqrt(sum / n), 0.85 / peak) }; // every line equally loud
   }));
-  VOICE.forEach((v, i) => { if (v) LEN[i] = Math.max(LEN[i], Math.ceil((VOICE_AT + v.dur + (i === 9 ? 3 : 1.3)) * 10) / 10); }); layout();
+  VOICE.forEach((v, i) => { if (v) LEN[i] = Math.max(LEN[i], Math.ceil((VOICE_AT + v.dur + (i === END ? 3 : 1.3)) * 10) / 10); }); layout();
 }
 
 /* ---------- helpers ---------- */
@@ -175,6 +181,51 @@ function archer(col) {
   line([[4, -80], [28, -78]], 5, col); line([[-4, -80], [-16, -72], [12, -78]], 4, col);
   g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(14, -78, 26, -1.1, 1.1); g.stroke(); line([[2, -78], [48, -78]], 2, col);
 }
+/** A Tuareg man, feet at 0, about 100 high, facing right. hold: 'staff' | 'sword' | null; arm = hand position. */
+function tuareg({ p = 0, walk = true, robe = WHITE, veil = BLUE, arm = null, hold = null, shield = false }) {
+  const s = walk ? sin(p) : 0.35, b = walk ? Math.abs(cos(p)) * 2 : 0, h = arm || [27, -60];
+  g.save(); g.translate(0, -b);
+  line([[-5, -34], [-5 - s * 11, -2 + b]], 5, DARK); line([[5, -34], [5 + s * 11, -2 + b]], 5, DARK);
+  poly([[-9, -76], [9, -76], [13, -50], [17 + s * 3, -17], [-17 + s * 3, -17], [-13, -50]], robe);
+  if (hold === 'staff') line([[h[0] + 1, -98], [h[0] - 1, b]], 3.2, '#9A5A34');
+  if (hold === 'sword') { const a = -0.9 - (h[1] + 60) * 0.004; line([h, [h[0] + cos(a) * 46, h[1] + sin(a) * 46]], 4, SAND); line([[h[0] - 5, h[1] - 6], [h[0] + 7, h[1] + 3]], 3, DARK); }
+  line([[7, -70], [(h[0] + 9) / 2 + 2, (h[1] - 66) / 2 + 6], h], 5, robe);
+  if (shield) { poly([[-2, -72], [-10, -76], [-24, -73], [-27, -45], [-23, -18], [-9, -16], [-3, -42]], '#E8D3A6'); for (const y of [-60, -47, -34]) line([[-22, y], [-14, y + 6], [-6, y]], 2.2, '#8A5A34'); }
+  dot(1, -87, 9.5, veil); poly([[-9, -92], [-3, -101], [9, -100], [13, -92], [8, -88], [-8, -87]], veil);
+  poly([[-8, -84], [-12, -58], [-5, -60], [-1, -80]], veil); line([[4, -89], [10, -89]], 3, SAND);
+  g.restore();
+}
+/** A seated woman facing right, about 70 high; with imzad: it lies on her lap and the bow moves with `p`. */
+function woman({ p = 0, robe = '#3A2340', imzad = false, drum = false }) {
+  poly([[-30, 0], [-26, -16], [-14, -46], [-6, -52], [8, -52], [15, -40], [22, -18], [40, -12], [44, 0]], robe);
+  dot(2, -61, 9, '#B9794E'); poly([[-10, -48], [-12, -64], [-4, -74], [8, -73], [11, -66], [3, -68], [-4, -62], [-3, -48]], robe); line([[6, -53], [2, -46]], 3, SAND);
+  if (imzad) { // half a calabash, a long neck, one string, a curved bow
+    const m = sin(p) * 9; line([[14, -20], [66, -46]], 4, '#8A5A34'); dot(20, -23, 13, '#E8D3A6'); line([[12, -19], [66, -47]], 1.4, DARK);
+    line([[-2, -44], [16, -34], [30 + m * 0.5, -22 + m * 0.3]], 5, robe); g.strokeStyle = DARK; g.lineWidth = 2.6; g.beginPath(); g.moveTo(22 + m * 0.4, -52 + m); g.quadraticCurveTo(48 + m * 0.5, -34 + m, 34 + m * 0.4, -6 + m); g.stroke();
+    line([[6, -46], [34, -44], [54, -41]], 4.5, robe);
+  }
+  if (drum) { const m = Math.abs(sin(p)) * 9; poly([[24, -24], [52, -24], [48, 0], [28, 0]], OCHRE); line([[24, -24], [52, -24]], 4, '#E8D3A6'); line([[2, -46], [22, -40 - m], [36, -28 - m]], 5, robe); }
+}
+/** Date palm, foot at 0. */
+function palm(h, t = 0, seed = 1, col = '#5E6B3A') {
+  const s = sin(t * 0.9 + seed) * 5; line([[0, 0], [4, -h * 0.5], [s * 0.6, -h]], 9, '#7E4A2A');
+  for (let i = 0; i < 8; i++) { const a = -PI / 2 + (i - 3.5) * 0.62, l = 58 + (i % 3) * 9; line([[s * 0.6, -h], [s + cos(a) * l * 0.6, -h + sin(a) * l * 0.6 - 10], [s * 1.4 + cos(a) * l, -h + sin(a) * l * 0.55 + 14]], 6, col); }
+  for (const k of [-1, 1]) dot(s * 0.6 + k * 8, -h + 13, 6, OCHRE);
+}
+/** An earth house: battered walls, small door, raised corners. x,y = middle of its foot. broken: 0..1 of its height is gone. */
+function house(x, y, w, h, col, broken = 0) {
+  const a = w / 2; h *= 1 - broken * 0.6;
+  if (broken) poly([[x - a, y], [x - a * 0.92, y - h], [x - a * 0.5, y - h * 0.72], [x - a * 0.1, y - h * 0.9], [x + a * 0.3, y - h * 0.45], [x + a * 0.7, y - h * 0.6], [x + a, y]], col);
+  else poly([[x - a, y], [x - a * 0.92, y - h - 8], [x - a * 0.72, y - h], [x + a * 0.72, y - h], [x + a * 0.92, y - h - 8], [x + a, y]], col);
+  line([[x + a, y], [x + a * 0.92, y - h * (broken ? 0.5 : 1)]], 2.5, '#5C2F20');
+  poly([[x - 8, y], [x - 7, y - h * 0.42], [x + 5, y - h * 0.44], [x + 7, y]], '#4A2416'); if (!broken) dot(x + a * 0.5, y - h * 0.68, 3.2, '#4A2416');
+}
+/** A ksar stepping down from one room at the top. k = how much is built (0..1, from the top), ruin = share of broken houses. */
+function ksar({ rows = 5, k = 1, ruin = 0, seed = 3, tone = ['#C98B55', '#B9713F', '#D49C66'] }) {
+  const r = rng(seed), all = []; for (let i = 0; i < rows; i++) for (let j = 0; j <= i * 2; j++) all.push([i, (j - i) * 62 + (r() - 0.5) * 14, 48 + r() * 18, r(), Math.floor(r() * 3)]);
+  const total = rows * 62; poly([[-rows * 74, 0], [-rows * 48, -total * 0.45], [-46, -total - 2], [46, -total - 2], [rows * 48, -total * 0.45], [rows * 74, 0]], '#9A4E2A');
+  all.forEach(([i, x, h, q, c], n) => { const u = ease(k * (all.length + 3) - n); if (u > 0.02) house(x, -(rows - i - 1) * 62, 66, h * u, i ? tone[c] : '#E4B983', i && q < ruin ? 0.55 + q : 0); });
+}
 /** Eroded sandstone towers; x positions scroll with `off`. */
 function pillars(off, base, scale, col, seed, n = 9, gap = 230) {
   const r = rng(seed);
@@ -195,7 +246,7 @@ const sun = (x, y, r, col, t) => { dot(x, y, r, col); for (let i = 0; i < 10; i+
 
 /* ---------- scenes: t = seconds in the scene, d = its length ---------- */
 const GY = 540; // ground line for walkers (captions sit below)
-const SCENES = [
+const SCENES = STORY ? STORY.scenes() : [
   { bg: 'red', draw(t) { // title
     reveal(ease(t / 2.6), 90, 120, 1100, 420, () => { at(1010, 520, 2.1, giraffe.bind(0, RED)); at(80, 520, 1.7, cow.bind(0, RED)); });
     at(330 + t * 5, 520, 1.25, () => person({ kind: 'jebrine', p: t * 3 }));
@@ -282,15 +333,15 @@ function render(T) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.6; g.globalCompositeOperation = 'destination-out'; g.drawImage(wear, 0, 0);
   main.globalAlpha = 0.94; main.drawImage(ink.canvas, 0, 0); main.restore();
   const inn = clamp((t - 0.5) / 0.9), out = clamp((d - t - 0.3) / 0.7), a = Math.min(inn, out);
-  if (i === 0) { text(TEXT.title, 215, 128, '#5A1B0D', a); text(TEXT.sub, 300, 42, '#5A1B0D', Math.min(clamp((t - 1.6) / 1), out)); }
-  else if (i === 9) {
+  if (i === 0) { text(TEXT.title, 215, TEXT.size || 128, '#5A1B0D', a); text(TEXT.sub, 300, 42, '#5A1B0D', Math.min(clamp((t - 1.6) / 1), out)); }
+  else if (i === END) {
     if (logo) { main.globalAlpha = clamp((t - 0.6) / 1); main.drawImage(logo, W / 2 - 180, 60, 360, 120); main.globalAlpha = 1; }
     text(TEXT.end, 300, 42, '#4A160A', clamp((t - 1) / 1)); text(TEXT.note, 672, 22, '#4A160A', clamp((t - 2) / 1), 600, BODY);
   } else {
     const v = main.createLinearGradient(0, 560, 0, H); v.addColorStop(0, 'rgba(22,16,13,0)'); v.addColorStop(0.35, 'rgba(22,16,13,.8)'); v.addColorStop(1, 'rgba(22,16,13,.92)');
     main.fillStyle = v; main.fillRect(0, 560, W, H - 560); text(TEXT.c[i - 1], 636, 31, '#F7F1E8', a, 600, BODY);
   }
-  const fade = Math.max(1 - t / 0.6, 1 - (d - t) / (i === 9 ? 1.4 : 0.5)); // dip between scenes
+  const fade = Math.max(1 - t / 0.6, 1 - (d - t) / (i === END ? 1.4 : 0.5)); // dip between scenes
   if (fade > 0) { main.globalAlpha = clamp(fade); main.fillStyle = '#16100D'; main.fillRect(0, 0, W, H); main.globalAlpha = 1; }
 }
 
@@ -313,9 +364,16 @@ async function music() {
   const drum = (t, hi, v) => { const s = o.createOscillator(), a = o.createGain(); s.frequency.setValueAtTime(hi ? 210 : 105, t); s.frequency.exponentialRampToValueAtTime(hi ? 140 : 52, t + 0.14); a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(0.001, t + (hi ? 0.14 : 0.42)); s.connect(a).connect(out); s.start(t); s.stop(t + 0.5); };
   const scale = [146.83, 174.61, 196, 220, 261.63, 293.66, 349.23], beat = 0.62; let n = 3;
   for (let t = 1.5, k = 0; t < TOTAL - 3; t += beat / 2, k++) {
-    let i = STARTS.length - 1; while (STARTS[i] > t) i--; const quiet = i === 2 || i === 7 || i === 8 || i === 9;
+    let i = STARTS.length - 1; while (STARTS[i] > t) i--; const quiet = QUIET.includes(i);
     if (k % 2 === 0 ? r() < 0.72 : r() < (quiet ? 0.1 : 0.4)) { n = clamp(n + Math.floor(r() * 5) - 2, 0, 6); if (k % 16 === 0) n = 0; pluck(t, scale[n], quiet ? 0.24 : 0.32); }
     if (!quiet && t > 7) { const m = k % 8; if (m === 0 || m === 5) drum(t, false, 0.5); if (m === 2 || m === 3 || m === 6) drum(t, true, 0.2); } else if (t > 7 && k % 8 === 0) drum(t, false, 0.25);
+  }
+  for (const [i, from] of STORY?.bowed ?? []) { // the imzad: one bowed string, sliding between notes
+    const a = STARTS[i] + from, b = STARTS[i] + LEN[i] - 0.4, s = o.createOscillator(), v = o.createOscillator(), vg = o.createGain(), f = o.createBiquadFilter(), q = o.createGain();
+    s.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.7; v.frequency.value = 5.6; vg.gain.value = 3.2; v.connect(vg).connect(s.frequency); s.connect(f).connect(q).connect(out);
+    q.gain.setValueAtTime(0, a); s.frequency.setValueAtTime(293.66, a); let m = 3;
+    for (let t = a; t < b - 0.5; ) { const l = [0.35, 0.5, 0.7, 1.05][Math.floor(r() * 4)]; m = clamp(m + Math.floor(r() * 5) - 2, 0, 5); s.frequency.setTargetAtTime([220, 261.63, 293.66, 349.23, 392, 440][m], t, 0.045); q.gain.setTargetAtTime(0.2, t, 0.06); q.gain.setTargetAtTime(0.1, t + l * 0.75, 0.05); t += l; }
+    q.gain.setTargetAtTime(0, b - 0.5, 0.15); s.start(a); v.start(a); s.stop(b + 0.4); v.stop(b + 0.4);
   }
   return o.startRendering();
 }
@@ -328,7 +386,7 @@ async function music() {
   const blobOf = () => new Promise((ok) => main.canvas.toBlob(ok, 'image/jpeg', 0.88));
   await loadVoice();
   if (Q.has('stills')) {
-    for (let i = 0; i < LEN.length; i++) { render(STARTS[i] + LEN[i] * 0.72); await send(`still-${lang}-${i}.jpg`, await blobOf()); }
+    for (let i = 0; i < LEN.length; i++) { render(STARTS[i] + LEN[i] * 0.72); await send(`still-${FILM}-${lang}-${i}.jpg`, await blobOf()); }
     return send('done', '');
   }
   const buf = await music(), ac = new AudioContext(), src = ac.createBufferSource(); src.buffer = buf;
@@ -346,7 +404,7 @@ async function music() {
   const stopped = new Promise((ok) => (warm.onstop = ok)); warm.stop(); await stopped; clearInterval(beat);
   const rec = new MediaRecorder(stream, opts), parts = [];
   rec.ondataavailable = (e) => parts.push(e.data);
-  rec.onstop = async () => { await send(`jebrine-${lang}${kind && '-' + kind}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, new Blob(parts)); await send('done', JSON.stringify({ mime, frames, seconds: end, voice: VOICE.map((v, i) => v && [+(STARTS[i] + VOICE_AT).toFixed(1), +v.dur.toFixed(1), +v.gain.toFixed(2)]) })); };
+  rec.onstop = async () => { await send(`${FILM}-${lang}${kind && '-' + kind}.${mime.includes('mp4') ? 'mp4' : 'webm'}`, new Blob(parts)); await send('done', JSON.stringify({ mime, frames, seconds: end, voice: VOICE.map((v, i) => v && [+(STARTS[i] + VOICE_AT).toFixed(1), +v.dur.toFixed(1), +v.gain.toFixed(2)]) })); };
   let frames = 0; rec.start(); const t0 = ac.currentTime; src.start();
   const tick = setInterval(() => { const T = ac.currentTime - t0; show(T); frames++; if (T >= end) { clearInterval(tick); rec.stop(); } }, 40);
 })().catch((e) => fetch('/save/error', { method: 'POST', body: String(e.stack || e) }));

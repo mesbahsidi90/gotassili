@@ -121,6 +121,12 @@ section { padding: 96px 0; }
 .film p { color: var(--soft); margin: 12px 0 0; }
 .film p.eyebrow { color: var(--ochre); margin: 0 0 10px; }
 .film p.note { color: var(--muted); font-size: 14px; }
+.films { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.films button { all: unset; align-self: start; cursor: pointer; font-size: 15px; line-height: 1.5; color: var(--soft); }
+.films button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 4px; border-radius: 12px; }
+.films img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 2px solid transparent; margin-bottom: 8px; box-sizing: border-box; }
+.films button[aria-pressed='true'] { color: var(--text); }
+.films button[aria-pressed='true'] img { border-color: var(--ochre); }
 
 /* agencies + download */
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -144,6 +150,7 @@ footer ul { columns: 2; font-size: 12.5px; padding-inline-start: 18px; }
   .features { grid-template-columns: 1fr 1fr; }
   .showcase { grid-template-columns: 1fr; }
   .film { grid-template-columns: 1fr; gap: 26px; }
+  .films { grid-template-columns: 1fr 1fr; }
   .sites, .culture { grid-template-columns: 1fr 1fr; }
   .split { grid-template-columns: 1fr; }
   .bar nav { display: none; }
@@ -287,10 +294,11 @@ footer ul { columns: 2; font-size: 12.5px; padding-inline-start: 18px; }
       <video id="film-video" controls playsinline preload="none"></video>
       <div>
         <p class="eyebrow" data-t="film.eyebrow"></p>
-        <h2 data-t="film.title"></h2>
-        <p data-t="film.text"></p>
+        <h2 id="film-title"></h2>
+        <p id="film-text"></p>
         <p class="note" data-t="film.note"></p>
       </div>
+      <div class="films" id="films"></div>
     </div>
   </section>
 
@@ -365,7 +373,7 @@ const SITES = [
 const T = {
   'nav.tours': { ar: 'جولات 360°', fr: 'Visites 360°', en: '360° tours' },
   'nav.trips': { ar: 'الرحلات', fr: 'Circuits', en: 'Trips' },
-  'nav.film': { ar: 'الفيلم', fr: 'Le film', en: 'Film' },
+  'nav.film': { ar: 'أفلام', fr: 'Films', en: 'Films' },
   'nav.culture': { ar: 'الثقافة', fr: 'Culture', en: 'Culture' },
   'nav.agencies': { ar: 'للوكالات', fr: 'Agences', en: 'Agencies' },
   'cta.open': { ar: 'افتح التطبيق', fr: 'Ouvrir l’application', en: 'Open the app' },
@@ -404,10 +412,8 @@ const T = {
   'trips.text': { ar: 'زيارة الحظيرة تكون مع مرشد عبر وكالة معتمدة. قارن البرامج يومًا بيوم، والأسعار حسب عدد الأشخاص، ثم اطلب الحجز من الوكالة مباشرة، دون وسيط ودون عمولة.', fr: 'Le parc se visite avec un guide d’une agence agréée. Comparez les programmes jour par jour et les prix selon le groupe, puis réservez directement auprès de l’agence, sans intermédiaire ni commission.', en: 'The park is visited with a guide from a licensed agency. Compare day-by-day programs and prices by group size, then book directly with the agency, with no middleman and no commission.' },
   'trips.cta': { ar: 'تصفّح الرحلات', fr: 'Voir les circuits', en: 'Browse trips' },
   'trips.stays': { ar: 'الإقامة', fr: 'Séjours', en: 'Stays' },
-  'film.eyebrow': { ar: 'فيلم قصير · دقيقتان', fr: 'Court métrage · 2 minutes', en: 'Short film · 2 minutes' },
-  'film.title': { ar: 'جبرين، الدليل الذي عرف الطريق', fr: 'Jebrine, le guide qui connaissait le chemin', en: 'Jebrine, the guide who knew the way' },
-  'film.text': { ar: 'قصة جبرين أق محمد مشار، الدليل الطارقي الذي رافق بعثة هنري لوط إلى رسوم التاسيلي سنة 1956.', fr: 'L’histoire de Jebrine ag Mohamed Machar, le guide touareg qui accompagna la mission d’Henri Lhote vers les peintures du Tassili en 1956.', en: 'The story of Jebrine ag Mohamed Machar, the Tuareg guide who accompanied Henri Lhote’s expedition to the Tassili paintings in 1956.' },
-  'film.note': { ar: 'رسوم تخيّلية مبنية على مصادر تاريخية، وصوت الراوي مولّد بالحاسوب.', fr: 'Dessins imaginés d’après des sources historiques ; voix du narrateur générée par ordinateur.', en: 'Imagined drawings based on historical sources; the narrator’s voice is computer-generated.' },
+  'film.eyebrow': { ar: 'أفلام قصيرة', fr: 'Courts métrages', en: 'Short films' },
+  'film.note': { ar: 'رسوم تخيّلية مبنية على مصادر تاريخية وروايات محلية، وصوت الراوي مولّد بالحاسوب.', fr: 'Dessins imaginés d’après des sources historiques et des récits locaux ; voix du narrateur générée par ordinateur.', en: 'Imagined drawings based on historical sources and local tales; the narrator’s voice is computer-generated.' },
   'culture.eyebrow': { ar: 'ثقافة الطوارق', fr: 'Culture touarègue', en: 'Tuareg culture' },
   'culture.title': { ar: 'ما وراء الرسوم', fr: 'Au-delà des peintures', en: 'Beyond the paintings' },
   'c1.title': { ar: 'السبيبة', fr: 'La Sebeïba', en: 'Sebiba' },
@@ -439,13 +445,38 @@ const pick = () => {
   return ['ar', 'fr', 'en'].includes(n) ? n : 'ar';
 };
 
+/** The films of film/make-film.mjs: /site/film/<id>-<lang>.mp4 and .jpg */
+const FILMS = [
+  { id: 'jebrine', title: { ar: 'جبرين، الدليل الذي عرف الطريق', fr: 'Jebrine, le guide qui connaissait le chemin', en: 'Jebrine, the guide who knew the way' }, text: { ar: 'قصة جبرين أق محمد مشار، الدليل الطارقي الذي رافق بعثة هنري لوط إلى رسوم التاسيلي سنة 1956.', fr: 'L’histoire de Jebrine ag Mohamed Machar, le guide touareg qui accompagna la mission d’Henri Lhote vers les peintures du Tassili en 1956.', en: 'The story of Jebrine ag Mohamed Machar, the Tuareg guide who accompanied Henri Lhote’s expedition to the Tassili paintings in 1956.' } },
+  { id: 'ksour', title: { ar: 'قصور جانت، بدأت بغرفة واحدة', fr: 'Les ksour de Djanet, nés d’une seule pièce', en: 'The ksour of Djanet, begun with a single room' }, text: { ar: 'كيف كبرت غرفة على مرتفع حتى صارت ثلاثة قصور، كما يروي أهل جانت.', fr: 'Comment une pièce bâtie sur une hauteur devint trois ksour, selon les gens de Djanet.', en: 'How one room on a height grew into three ksour, as the people of Djanet tell it.' } },
+  { id: 'imzad', title: { ar: 'الإمزاد، اللحن الذي أوقف الحرب', fr: 'L’imzad, la mélodie qui arrêta la guerre', en: 'The imzad, the melody that stopped a war' }, text: { ar: 'أسطورة طارقية عن امرأة عزفت بين جيشين، فسقطت السيوف.', fr: 'Une légende touarègue : une femme joua entre deux armées, et les épées tombèrent.', en: 'A Tuareg legend: a woman played between two armies, and the swords fell.' } },
+  { id: 'crocodile', title: { ar: 'آخر تمساح في قلب الصحراء', fr: 'Le dernier crocodile du Sahara central', en: 'The last crocodile in the heart of the Sahara' }, text: { ar: 'عاشت التماسيح في برك إهرير حتى القرن العشرين. هذه قصتها.', fr: 'Des crocodiles vécurent dans les vasques d’Iherir jusqu’au XXe siècle. Voici leur histoire.', en: 'Crocodiles lived in the pools of Iherir until the 20th century. This is their story.' } },
+];
+let film = FILMS[0];
+function showFilm(lang) {
+  const video = document.getElementById('film-video'), src = `/site/film/${film.id}-${lang}.mp4`;
+  if (video.getAttribute('src') !== src) { video.poster = `/site/film/${film.id}-${lang}.jpg`; video.src = src; video.setAttribute('aria-label', film.title[lang]); }
+  document.getElementById('film-title').textContent = film.title[lang];
+  document.getElementById('film-text').textContent = film.text[lang];
+  document.getElementById('films').innerHTML = FILMS.map((f) => `
+    <button type="button" data-film="${f.id}" aria-pressed="${f === film}"><img src="/site/film/${f.id}-${lang}.jpg" alt="" loading="lazy" />${f.title[lang]}</button>`).join('');
+}
+document.getElementById('films').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-film]');
+  if (!b) return;
+  film = FILMS.find((f) => f.id === b.dataset.film);
+  showFilm(document.documentElement.lang);
+  document.querySelector(`[data-film="${film.id}"]`).focus({ preventScroll: true });
+  document.getElementById('film').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('film-video').play().catch(() => {});
+});
+
 function render(lang) {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T[el.dataset.t]; if (v) el.textContent = v[lang]; });
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  const film = document.getElementById('film-video'), src = `/site/film/jebrine-${lang}.mp4`;
-  if (film.getAttribute('src') !== src) { film.poster = `/site/film/jebrine-${lang}.jpg`; film.src = src; film.setAttribute('aria-label', T['film.title'][lang]); }
+  showFilm(lang);
   document.getElementById('sites').innerHTML = SITES.map((s) => `
     <a class="site" href="/app/tour/${s.id}">
       <img src="/site/img/${s.id}.webp" alt="" loading="lazy" />

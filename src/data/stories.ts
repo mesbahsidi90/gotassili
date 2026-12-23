@@ -11,10 +11,18 @@ export type StorySlide = { photo: string; title: L; text: L; link?: StoryLink; c
 /** A bubble in the stories row at the top of the home screen. */
 export type StoryGroup = { id: string; label: L; cover: string; slides: StorySlide[] };
 
+/** The films' own pictures, by story photo value (the dashboard's copy of this list is admin/src/photos.ts). */
+const FILMS: Record<string, number> = {
+  film: require('@/assets/film/jebrine.jpg'),
+  'film-ksour': require('@/assets/film/ksour.jpg'),
+  'film-imzad': require('@/assets/film/imzad.jpg'),
+  'film-crocodile': require('@/assets/film/crocodile.jpg'),
+};
+
 /** The picture behind a story photo value, with its credit line. Unknown values fall back to the hero photo. */
 export function storyImage(photo: string): { source: number | { uri: string }; credit: string } {
   if (/^https:\/\//.test(photo)) return { source: { uri: photo }, credit: '' };
-  if (photo === 'film') return { source: require('@/assets/film/jebrine.jpg'), credit: '' };
+  if (photo in FILMS) return { source: FILMS[photo], credit: '' };
   const p: Photo = PHOTOS[photo as PhotoKey] ?? PHOTOS.hero;
   return { source: p.src, credit: `© ${p.author} · ${p.license}` };
 }
@@ -24,7 +32,11 @@ const site = (id: string): StoryLink => ({
   to: `site:${id}`,
 });
 
-const filmUrl = (lang: string) => `https://go-tassili.web.app/site/film/jebrine-${lang}-phone.mp4`;
+/** A film of film/make-film.mjs, one copy per language. */
+const film = (name: string): L => {
+  const url = (lang: string) => `https://go-tassili.web.app/site/film/${name}-${lang}-phone.mp4`;
+  return { ar: url('ar'), fr: url('fr'), en: url('en') };
+};
 /**
  * The five bubbles, each one broad enough to take more slides: tales (films), rock art, nature, people, the trip.
  * The ids are older than the names: installed apps and the dashboard's documents already use them.
@@ -37,7 +49,7 @@ export const STORIES: StoryGroup[] = [
     slides: [
       {
         photo: 'film',
-        video: { ar: filmUrl('ar'), fr: filmUrl('fr'), en: filmUrl('en') },
+        video: film('jebrine'),
         title: { ar: 'جبرين، الدليل الذي عرف الطريق', fr: 'Jebrine, le guide qui connaissait le chemin', en: 'Jebrine, the guide who knew the way' },
         text: {
           ar: 'قصة الدليل الطارقي الذي رافق بعثة هنري لوط إلى رسوم التاسيلي سنة 1956.',
@@ -45,6 +57,41 @@ export const STORIES: StoryGroup[] = [
           en: 'The story of the Tuareg guide who accompanied Henri Lhote’s expedition to the Tassili paintings in 1956.',
         },
         link: site('sefar'),
+        credit: 'GoTassili',
+      },
+      {
+        photo: 'film-ksour',
+        video: film('ksour'),
+        title: { ar: 'قصور جانت، بدأت بغرفة واحدة', fr: 'Les ksour de Djanet, nés d’une seule pièce', en: 'The ksour of Djanet, begun with a single room' },
+        text: {
+          ar: 'كيف كبرت غرفة على مرتفع حتى صارت ثلاثة قصور، كما يروي أهل جانت.',
+          fr: 'Comment une pièce bâtie sur une hauteur devint trois ksour, selon les gens de Djanet.',
+          en: 'How one room on a height grew into three ksour, as the people of Djanet tell it.',
+        },
+        link: { label: { ar: 'خطط رحلتك', fr: 'Préparer le voyage', en: 'Plan your trip' }, to: 'planner' },
+        credit: 'GoTassili',
+      },
+      {
+        photo: 'film-imzad',
+        video: film('imzad'),
+        title: { ar: 'الإمزاد، اللحن الذي أوقف الحرب', fr: 'L’imzad, la mélodie qui arrêta la guerre', en: 'The imzad, the melody that stopped a war' },
+        text: {
+          ar: 'أسطورة طارقية عن امرأة عزفت بين جيشين، فسقطت السيوف.',
+          fr: 'Une légende touarègue : une femme joua entre deux armées, et les épées tombèrent.',
+          en: 'A Tuareg legend: a woman played between two armies, and the swords fell.',
+        },
+        credit: 'GoTassili',
+      },
+      {
+        photo: 'film-crocodile',
+        video: film('crocodile'),
+        title: { ar: 'آخر تمساح في قلب الصحراء', fr: 'Le dernier crocodile du Sahara central', en: 'The last crocodile in the heart of the Sahara' },
+        text: {
+          ar: 'عاشت التماسيح في برك إهرير حتى القرن العشرين. هذه قصتها.',
+          fr: 'Des crocodiles vécurent dans les vasques d’Iherir jusqu’au XXe siècle. Voici leur histoire.',
+          en: 'Crocodiles lived in the pools of Iherir until the 20th century. This is their story.',
+        },
+        link: site('iherir'),
         credit: 'GoTassili',
       },
     ],
