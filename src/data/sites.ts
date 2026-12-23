@@ -42,6 +42,8 @@ export type Site = {
 export type Scene = { id: string; name: L; hotspots: Hotspot[]; links?: SceneLink[]; narration?: L };
 
 const TODO: L = { ar: '[للإضافة]', fr: '[à compléter]', en: '[to be completed]' };
+/** Whether a fact is known: neither empty nor still marked [للإضافة], here or in the dashboard. */
+export const isKnown = (l: L | undefined): l is L => !!l?.ar && !l.ar.startsWith('[');
 const PLATEAU: L = { ar: 'هضبة التاسيلي', fr: 'Plateau du Tassili', en: 'Tassili plateau' };
 const NEAR_DJANET: L = { ar: 'قرب جانت', fr: 'Près de Djanet', en: 'Near Djanet' };
 const ROCK_ART: L = { ar: 'فن صخري', fr: 'Art rupestre', en: 'Rock art' };

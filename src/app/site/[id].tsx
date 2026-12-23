@@ -11,6 +11,7 @@ import { Button, card, Icon, Pill, Row, Txt } from '@/components/kit';
 import { useSite } from '@/content';
 import { PHOTOS, type PhotoKey } from '@/data/photos';
 import { tourScenes } from '@/data/scenes';
+import { isKnown } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { useFavorites } from '@/favorites';
@@ -48,8 +49,8 @@ export default function SiteScreen() {
   const facts = [
     { k: S.site.season, v: S.site.seasonValue },
     { k: S.site.guide, v: S.site.guideValue },
-    { k: S.site.duration, v: site.durationFromDjanet },
-    { k: S.site.difficulty, v: site.difficulty },
+    ...(isKnown(site.durationFromDjanet) ? [{ k: S.site.duration, v: site.durationFromDjanet }] : []),
+    ...(isKnown(site.difficulty) ? [{ k: S.site.difficulty, v: site.difficulty }] : []),
     ...(site.era ? [{ k: S.site.era, v: site.era }] : []),
   ];
   const n = tourScenes(site).length;

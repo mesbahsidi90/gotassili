@@ -87,12 +87,30 @@ async function fetchRemote(): Promise<Remote> {
   return { sites, agencies, offers, news, hotels, stories, essentials, departures, media };
 }
 
+const isL = (o: object): o is L => typeof (o as L).ar === 'string';
+
+/** The app's own English for each Arabic text of its sites. */
+const ENGLISH = new Map<string, string>();
+(function collect(o: unknown) {
+  if (!o || typeof o !== 'object') return;
+  if (isL(o)) ENGLISH.set(o.ar, o.en);
+  else Object.values(o).forEach(collect);
+})(SITES);
+
+/** The dashboard's sites were saved before the app had English: a text still as in the app takes the app's English. */
+function withEnglish<T>(o: T): T {
+  if (!o || typeof o !== 'object') return o;
+  if (Array.isArray(o)) return o.map(withEnglish) as T;
+  if (isL(o)) return o.en ? o : { ...o, en: ENGLISH.get(o.ar) ?? o.en };
+  return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, withEnglish(v)])) as T;
+}
+
 /** Bundled sites with the dashboard's text. Once the dashboard holds sites, it decides which are shown. */
 function mergeSites(remote: RemoteSite[]): Site[] {
   if (remote.length === 0) return SITES;
   const out: (Site & { order: number })[] = [];
   for (const base of SITES) {
-    const r = remote.find((x) => x.id === base.id);
+    const r = withEnglish(remote.find((x) => x.id === base.id));
     if (!r) continue; // hidden in the dashboard
     out.push({
       ...base,
