@@ -5,6 +5,7 @@ import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-nati
 import { colors } from '@/theme';
 
 import { usePanoSrc } from './pano-src';
+import { PANOS_HOST } from './remote-panos';
 import { buildVrHtml, type VrMessage, type VrOptions } from './vr-html';
 
 const WebViewView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
@@ -40,7 +41,8 @@ export const VrView = forwardRef<VrHandle, VrProps>(function VrView({ siteId, im
     <WebViewView
       ref={web}
       originWhitelist={['*']}
-      source={{ html }}
+      // an https address (nothing is fetched from it): browsers give motion sensors to secure pages only
+      source={{ html, baseUrl: PANOS_HOST }}
       style={{ flex: 1, backgroundColor: '#000' }}
       javaScriptEnabled
       scrollEnabled={false}

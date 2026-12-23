@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Pressable, View } from 'react-native';
 
 import { Icon, Txt } from '@/components/kit';
-import type { TourScene } from '@/data/scenes';
+import { tourScenes, type TourScene } from '@/data/scenes';
 import type { Site } from '@/data/sites';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
@@ -22,13 +22,17 @@ type Props = {
   /** point the guide is showing, -1 for none */
   guide: number;
   onClose: () => void;
+  /** walks to another scene through the arrows; no arrows when not given (the guide leads a live tour) */
+  onGo?: (sceneId: string) => void;
+  /** the photo of the scene could not be opened */
+  onError?: () => void;
   /** small status line over the view (live tours) */
   status?: ReactNode;
 };
 
 /** Full-screen 360 view for a phone headset or a hand-held phone, following the guide's point. */
-export function VrScreen({ site, scene, stereo, guide, onClose, status }: Props) {
-  const shown = scene ?? { id: site.id, hotspots: site.hotspots, image: site.pano };
+export function VrScreen({ site, scene, stereo, guide, onClose, onGo, onError, status }: Props) {
+  const shown = scene ?? tourScenes(site)[0];
   const { t, lang, rtl } = useI18n();
   useLandscape(stereo);
   useAwake();
@@ -53,7 +57,9 @@ export function VrScreen({ site, scene, stereo, guide, onClose, status }: Props)
     if (m.type === 'ready') view.current?.guide(guideNow.current);
     else if (m.type === 'started') setStarted(true);
     else if (m.type === 'nosensor') setNosensor(true);
-  }, []);
+    else if (m.type === 'go') onGo?.(m.to);
+    else if (m.type === 'error') onError?.();
+  }, [onGo, onError]);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
@@ -64,6 +70,7 @@ export function VrScreen({ site, scene, stereo, guide, onClose, status }: Props)
         siteId={shown.id}
         image={shown.image}
         spots={spots}
+        links={onGo ? shown.links : []}
         stereo={stereo}
         rtl={rtl}
         guide={guide}

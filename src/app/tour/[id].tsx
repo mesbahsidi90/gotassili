@@ -105,7 +105,7 @@ function TourView({ site }: { site: Site }) {
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 26, backgroundColor: 'rgba(17,12,10,.38)' }}>
         <Row style={{ alignItems: 'flex-start', gap: 12 }}>
           <Pressable accessibilityRole="button" accessibilityLabel={t(S.tour.close)} onPress={close} hitSlop={10} style={{ paddingTop: 4 }}>
-            <Icon name={rtl ? 'forward' : 'back'} size={24} color="#fff" />
+            <Icon name={rtl ? 'back' : 'forward'} size={24} color="#fff" />
           </Pressable>
           <View style={[{ flex: 1 }, start]}>
             <Txt variant="title" color="#fff" style={{ fontSize: 20, lineHeight: 28, textShadowColor: 'rgba(0,0,0,.5)', textShadowRadius: 4 }}>
@@ -189,7 +189,7 @@ function TourView({ site }: { site: Site }) {
           </Row>
         ) : (
           <View style={[row, { alignSelf: 'center', gap: 18 }]}>
-            <RoundAction label={t(S.vr.open)} onPress={() => { narration.stop(); router.push({ pathname: '/vr/[id]', params: { id: site.id, scene: scene.id } }); }}>
+            <RoundAction label={t(S.vr.open)} named onPress={() => { narration.stop(); router.push({ pathname: '/vr/[id]', params: { id: site.id, scene: scene.id } }); }}>
               <Icon name="vr" size={24} color={colors.ochreDeep} />
             </RoundAction>
             <RoundAction label={t(liked ? S.tour.unfavorite : S.tour.favorite)} onPress={() => toggle(site.id)}>
@@ -230,15 +230,18 @@ function TourView({ site }: { site: Site }) {
   );
 }
 
-function RoundAction({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
+/** A round button; `named` shows its label too, for an icon that does not speak for itself. */
+function RoundAction({ label, named, onPress, children }: { label: string; named?: boolean; onPress: () => void; children: ReactNode }) {
+  const { row } = useI18n();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={6}
-      style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF8EE', opacity: pressed ? 0.8 : 1, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 })}>
+      style={({ pressed }) => ({ ...row, gap: 8, ...(named ? { paddingHorizontal: 18 } : { width: 56 }), height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF8EE', opacity: pressed ? 0.8 : 1, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 })}>
       {children}
+      {named ? <Txt variant="heading" color={colors.ink} style={{ fontSize: 15 }}>{label}</Txt> : null}
     </Pressable>
   );
 }

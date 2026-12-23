@@ -174,9 +174,9 @@ export const S = {
     open: { ar: 'نظارة VR', fr: 'Casque VR', en: 'VR headset' },
     start: { ar: 'ابدأ', fr: 'Commencer', en: 'Start' },
     hint: {
-      ar: 'ضع الهاتف في النظارة والشاشة أفقية. ثبّت نظرك على نقطة لتفتحها، واضغط زر النظارة لتعود إلى الاتجاه الأول.',
-      fr: 'Placez le téléphone dans le casque, écran à l’horizontale. Fixez un point pour l’ouvrir ; le bouton du casque recentre la vue.',
-      en: 'Place the phone in the headset, screen horizontal. Look at a point to open it; the headset button re-centres the view.',
+      ar: 'ضع الهاتف في النظارة والشاشة أفقية. ثبّت نظرك على نقطة لتفتحها، أو على سهم لتنتقل إلى مشهد آخر. زر النظارة يعيدك إلى الاتجاه الأول.',
+      fr: 'Placez le téléphone dans le casque, écran à l’horizontale. Fixez un point pour l’ouvrir, ou une flèche pour changer de scène. Le bouton du casque recentre la vue.',
+      en: 'Place the phone in the headset, screen horizontal. Look at a point to open it, or at an arrow to move to another scene. The headset button re-centres the view.',
     },
     hintPhone: { ar: 'حرّك الهاتف حولك لترى المكان، والمس النقاط لتقرأ عنها.', fr: 'Bougez le téléphone autour de vous et touchez les points pour en savoir plus.', en: 'Move the phone around you and tap the points to learn more.' },
     guide: { ar: 'المرشد يشير هنا', fr: 'Le guide montre ici', en: 'The guide is showing here' },
