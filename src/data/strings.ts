@@ -156,6 +156,7 @@ export const S = {
     unesco: { ar: 'تراث اليونسكو', fr: 'Patrimoine UNESCO', en: 'UNESCO heritage' },
     passport: { ar: 'جواز التاسيلي', fr: 'Passeport du Tassili', en: 'Tassili passport' },
     passportHint: { ar: 'افتح جولة أي موقع لتحصل على ختمه.', fr: 'Ouvrez la visite d’un site pour obtenir son tampon.', en: 'Open a site’s tour to get its stamp.' },
+    share: { ar: 'شارك جوازك', fr: 'Partager mon passeport', en: 'Share my passport' },
     visited: { ar: 'تمت الزيارة', fr: 'Visité', en: 'Visited' },
   },
   visit: {

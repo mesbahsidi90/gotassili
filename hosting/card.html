@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جواز التاسيلي · Go Tassili</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16100D">
+<link rel="icon" href="/favicon.png">
+<style>
+@font-face{font-family:Kufi;font-weight:700;src:url(/site/fonts/ReemKufi_700Bold.ttf)}
+@font-face{font-family:Plex;font-weight:600;src:url(/site/fonts/IBMPlexSansArabic_600SemiBold.ttf)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:14px;background:#16100D;color:#FFF4DF;font:600 15px/1.6 Plex,"Segoe UI",sans-serif;text-align:center}
+main{width:min(100%,calc((100vh - 190px)*.5625),440px);min-width:min(100%,264px)}
+#card{width:100%;aspect-ratio:9/16;display:block;border-radius:14px;background:#231914}
+button,.a{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:10px;padding:8px 14px;border:0;border-radius:10px;font:inherit;text-decoration:none;cursor:pointer;background:#E9CDA8;color:#16100D}
+button:disabled{opacity:.5;cursor:default}
+.b{background:none;border:1.5px solid #E9CDA8;color:#E9CDA8}
+button:focus-visible,a:focus-visible{outline:3px solid #E08A57;outline-offset:2px}
+p{margin:10px 0 0;color:#C9B59C;font-size:14px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img id="card" alt="">
+<button id="share" disabled></button>
+<a id="save" class="a b" download="go-tassili.jpg" hidden></a>
+<p id="note" role="status"></p>
+</main>
+<script>
+/* The Tassili passport as a picture to share. The app opens card.html#l=ar&got=sefar,vache&all=sefar,jabbaren,…
+   What follows # stays in the browser: nothing about the visitor is sent or kept. */
+const Q=new URLSearchParams(location.hash.slice(1)),LG=['ar','fr','en'].includes(Q.get('l'))?Q.get('l'):'ar',AR=LG==='ar';
+const SITES={
+sefar:[['سفار','Sefar','Sefar'],'IssamBarhoumi (CC BY-SA 4.0)'],
+jabbaren:[['جبارين','Jabbaren','Jabbaren'],'Patrick Gruban (CC BY-SA 2.0)'],
+tin:[['تين تازاريفت','Tin Tazarift','Tin Tazarift'],'Patrick Gruban (CC BY-SA 2.0)'],
+vache:[['البقرة الباكية','La Vache qui pleure','The Weeping Cow'],'zobeidi mohammed khemisti (CC BY-SA 3.0)'],
+iherir:[['قلتة إهرير','Guelta d’Iherir','Guelta of Iherir'],'Yacine james (CC BY-SA 4.0)'],
+admer:[['عرق أدمر','Erg Admer','Erg Admer'],'Akli salah (CC BY-SA 4.0)']};
+const T={
+ar:{pass:'جواز التاسيلي',head:['بدأتُ أكتشف|التاسيلي','أتوغّل في|التاسيلي','جمعتُ أختام|التاسيلي كلها'],of:'{n} من {m}',how:'مواقع زرتها بجولات ⁦360°⁩',you:'وأنت، من أين تبدأ؟',photos:'الصور',share:'شارك الصورة',save:'احفظ الصورة',discover:'اكتشف التاسيلي',msg:'اكتشفت التاسيلي بجولات ⁦360°⁩ على Go Tassili. وأنت، من أين تبدأ؟',wait:'نجهّز صورتك…',fail:'تعذّر إعداد الصورة. تأكد من الإنترنت وأعد فتح الصفحة.',only:'هذا المتصفح لا يشارك الصور. احفظها، ثم أضفها من معرض الصور.',alt:'جواز التاسيلي: {n} من {m} أختام'},
+fr:{pass:'Passeport du Tassili',head:['Je découvre|le Tassili','Je m’enfonce|dans le Tassili','Passeport du Tassili|complet !'],of:'{n} sur {m}',how:'sites explorés en visite 360°',you:'Et vous, par où commencer ?',photos:'Photos',share:'Partager l’image',save:'Enregistrer l’image',discover:'Découvrir le Tassili',msg:'J’explore le Tassili en 360° avec Go Tassili. Et vous, par où commencer ?',wait:'Votre image se prépare…',fail:'Impossible de préparer l’image. Vérifiez internet et rouvrez la page.',only:'Ce navigateur ne partage pas les images. Enregistrez-la, puis ajoutez-la depuis votre galerie.',alt:'Passeport du Tassili : {n} tampons sur {m}'},
+en:{pass:'Tassili passport',head:['I’m discovering|the Tassili','I’m going deeper|into the Tassili','I have every|Tassili stamp'],of:'{n} of {m}',how:'sites explored in 360° tours',you:'Where would you start?',photos:'Photos',share:'Share the picture',save:'Save the picture',discover:'Discover the Tassili',msg:'I’m exploring the Tassili in 360° with Go Tassili. Where would you start?',wait:'Preparing your picture…',fail:'Could not prepare the picture. Check the internet and open the page again.',only:'This browser cannot share pictures. Save it, then add it from your gallery.',alt:'Tassili passport: {n} stamps of {m}'}}[LG];
+const list=k=>[...new Set((Q.get(k)||'').split(','))].filter(i=>Object.hasOwn(SITES,i));
+const got=list('got'),all=list('all').length?list('all'):Object.keys(SITES);for(const g of got)if(!all.includes(g))all.push(g);
+const say=(s)=>s.replace('{n}',got.length).replace('{m}',all.length);
+const $=i=>document.getElementById(i);document.documentElement.lang=LG;document.documentElement.dir=AR?'rtl':'ltr';document.title=T.pass+' · Go Tassili';
+$('share').textContent=T.share;$('save').textContent=T.save;$('note').textContent=T.wait;
+
+const W=1080,H=1920,load=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(s));i.src=s});
+async function draw(){
+  const [logo,...pics]=await Promise.all([load('/site/img/logo-on-dark.png'),...got.map(g=>load(`/site/img/${g}.webp`)),...['700 40px Kufi','600 40px Plex'].map(f=>document.fonts.load(f,'سé'))]);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),PI=Math.PI;c.direction=AR?'rtl':'ltr';
+  const cover=(i,x,y,w,h)=>{const s=Math.max(w/i.width,h/i.height);c.drawImage(i,x+(w-i.width*s)/2,y+(h-i.height*s)/2,i.width*s,i.height*s)};
+  const text=(s,x,y,size,col,font='Plex',max=940,align='center')=>{let z=size;const w=font==='Kufi'?700:600;if(font==='Kufi'&&!AR)c.wordSpacing=Math.round(size*.14)+'px';do c.font=`${w} ${z}px ${font}`;while(c.measureText(s).width>max&&--z>12);c.textAlign=align;c.fillStyle=col;c.fillText(s,x,y);c.wordSpacing='0px'};
+  // the latest site above, fading into the night of the rock
+  c.fillStyle='#16100D';c.fillRect(0,0,W,H);cover(pics[0],0,0,W,900);
+  let g=c.createLinearGradient(0,0,0,900);g.addColorStop(0,'rgba(22,16,13,.62)');g.addColorStop(.35,'rgba(22,16,13,.42)');g.addColorStop(.72,'rgba(22,16,13,.82)');g.addColorStop(1,'#16100D');c.fillStyle=g;c.fillRect(0,0,W,901);
+  // grains of sand
+  let r=7;for(let i=0;i<1500;i++){r=r*16807%2147483647;const x=r%W;r=r*16807%2147483647;const y=760+r%1160;c.fillStyle=i%2?'rgba(233,205,168,.05)':'rgba(224,138,87,.06)';c.fillRect(x,y,3,3)}
+  c.shadowColor='rgba(10,6,4,.8)';c.shadowBlur=24;
+  const lw=380;c.drawImage(logo,(W-lw)/2,200,lw,lw*logo.height/logo.width);
+  const n=got.length,head=T.head[n>=all.length?2:n>2?1:0].split('|');head.forEach((s,i)=>text(s,W/2,478+i*128,112,'#FFF4DF','Kufi',960));
+  text(say(T.of)+(AR?' ':' ')+T.how,W/2,706,46,'#F0B27E');c.shadowBlur=0;
+  // the stamps: the ones earned first, then the empty places
+  const order=[...got,...all.filter(a=>!got.includes(a))],cols=3,R=128,gap=(W-120)/cols,rows=Math.ceil(order.length/cols),y0=930-(rows>2?40:0);
+  order.forEach((id,i)=>{
+    const row=Math.floor(i/cols),inRow=Math.min(cols,order.length-row*cols),k=i%cols,at=(k-(inRow-1)/2)*(AR?-1:1),x=W/2+at*gap,y=y0+row*362,on=i<got.length;
+    c.save();c.translate(x,y);
+    if(on){
+      c.rotate([-.1,.07,-.05,.09,-.08,.05][i%6]);
+      c.save();c.beginPath();c.arc(0,0,R-14,0,2*PI);c.clip();cover(pics[i],-R,-R,2*R,2*R);c.fillStyle='rgba(120,48,20,.18)';c.fillRect(-R,-R,2*R,2*R);c.restore();
+      c.strokeStyle='#E08A57';c.lineWidth=5;c.beginPath();c.arc(0,0,R-10,0,2*PI);c.stroke();
+      // perforated edge, like a postage stamp
+      c.fillStyle='#E08A57';for(let j=0;j<40;j++){const a=j*PI/20;c.beginPath();c.arc(Math.cos(a)*(R+4),Math.sin(a)*(R+4),4.6,0,2*PI);c.fill()}
+      c.fillStyle='#E08A57';c.beginPath();c.arc(R*.7,-R*.7,30,0,2*PI);c.fill();c.strokeStyle='#16100D';c.lineWidth=7;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(R*.7-13,-R*.7+1);c.lineTo(R*.7-3,-R*.7+11);c.lineTo(R*.7+14,-R*.7-10);c.stroke();
+    }else{c.strokeStyle='#6B5646';c.lineWidth=4;c.setLineDash([14,12]);c.beginPath();c.arc(0,0,R-10,0,2*PI);c.stroke();c.setLineDash([]);text('?',0,28,80,'#8A7462','Kufi')}
+    c.restore();text(SITES[id][0][AR?0:LG==='fr'?1:2],x,y+R+58,36,on?'#FFF4DF':'#A08A76','Plex',gap-14);
+  });
+  const y=y0+rows*362-60;
+  text(T.you,W/2,y+52,50,'#FFF4DF','Kufi');
+  c.fillStyle='#E9CDA8';c.beginPath();c.roundRect(W/2-250,y+88,500,88,44);c.fill();c.direction='ltr';text('gotassili.com',W/2,y+147,46,'#16100D');
+  // credits, two lines at most
+  const by=[...new Set(got.map(i=>SITES[i][1]))],half=by.length>3?Math.ceil(by.length/2):by.length;
+  text(T.photos+' · '+by.slice(0,half).join(' · '),W/2,1850,22,'#A08A76','Plex',1010);if(by.length>half)text(by.slice(half).join(' · '),W/2,1882,22,'#A08A76','Plex',1010);
+  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',.92));
+}
+if(!got.length)location.replace('/');
+else draw().then(b=>{
+  const f=new File([b],'go-tassili.jpg',{type:'image/jpeg'}),url=URL.createObjectURL(b),can=!!navigator.canShare&&navigator.canShare({files:[f]});
+  $('card').src=url;$('card').alt=say(T.alt);$('save').href=url;$('save').hidden=false;$('note').textContent=can?'':T.only;
+  if(!can)return $('share').hidden=true,$('save').classList.remove('b');
+  $('share').disabled=false;$('share').onclick=()=>navigator.share({files:[f],text:T.msg+' https://gotassili.com'}).catch(()=>{});
+}).catch(()=>{$('note').textContent=T.fail});
+</script>
+</body>
+</html>

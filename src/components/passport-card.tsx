@@ -1,18 +1,28 @@
-import { View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform, View } from 'react-native';
 
-import { Row, Txt } from '@/components/kit';
+import { Button, Row, Txt } from '@/components/kit';
 import { useContent } from '@/content';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { usePassport } from '@/passport';
 import { colors, fonts } from '@/theme';
 
+/** Makes a picture of the stamps to share (hosting/card.html). A web page, as the app itself has no module to share pictures. */
+const CARD = 'https://gotassili.com/card.html';
+
 /** The Tassili passport: one stamp for each site whose tour was opened. */
 export function PassportCard() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { stamps } = usePassport();
   const { sites } = useContent();
-  const count = sites.filter((s) => stamps[s.id]).length;
+  const got = sites.filter((s) => stamps[s.id]).sort((a, b) => stamps[b.id].localeCompare(stamps[a.id])); // the latest first
+  const count = got.length;
+  const share = () => {
+    const url = `${CARD}#l=${lang}&got=${got.map((s) => s.id).join(',')}&all=${sites.map((s) => s.id).join(',')}`;
+    if (Platform.OS === 'web') window.open(url, '_blank');
+    else WebBrowser.openBrowserAsync(url).catch(() => {});
+  };
   return (
     <View style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 18, gap: 12 }}>
       <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
@@ -41,6 +51,7 @@ export function PassportCard() {
           );
         })}
       </Row>
+      {count > 0 ? <Button label={t(S.experiences.share)} icon="share" kind="outline" onPress={share} style={{ marginTop: 6 }} /> : null}
     </View>
   );
 }
