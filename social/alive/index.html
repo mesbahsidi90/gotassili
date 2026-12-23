@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>البقرة الباكية تستيقظ</title>
+<meta name="claude:search" content="An interactive scene in Arabic, French and English, with a narrator, in which a real rock engraving of weeping cows wakes up: its lines light up, colour and water return, the spring dries, a tear falls and it turns back to stone. Play, scrub, or hold to compare with the real rock. Dark page with a tall phone-shaped picture. Also: animated rock art, الرسم يحيا.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@600&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#1B100C;color:#F6E9D0;font:600 15px/1.6 "IBM Plex Sans Arabic","Segoe UI",sans-serif;display:grid;place-items:center;padding:12px 16px}
+main{width:min(100%,calc((100dvh - 206px)*.5625),460px);min-width:min(100%,250px)}
+canvas{width:100%;aspect-ratio:9/16;display:block;border-radius:14px;cursor:pointer;touch-action:manipulation}
+.bar{display:flex;gap:10px;align-items:center;margin-top:10px}input{flex:1;min-width:0;height:44px;accent-color:#E08A4F}
+button{font:inherit;min-height:44px;padding:6px 14px;border:0;border-radius:8px;background:#8A2F1A;color:#FBEFD8;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #E9B07A}
+#play{min-width:84px;touch-action:manipulation}.lang{display:flex;gap:8px;margin-bottom:10px}.lang button{flex:1;background:#3B241C}.lang button[aria-pressed=true]{background:#F0C492;color:#1B100C}#rock{width:100%;margin-top:8px;background:#3B241C}
+</style></head><body><main>
+<div class="lang" role="group" aria-label="اللغة · Langue · Language"><button data-l="ar" lang="ar">العربية</button><button data-l="fr" lang="fr">Français</button><button data-l="en" lang="en">English</button></div>
+<canvas id="c" role="img" aria-label="نقش أبقار على الصخر يستيقظ: تضيء خطوطه، ويعود إليه اللون والماء، ثم يجف النبع وتسقط دمعة، ويعود صخرًا"></canvas>
+<div class="bar"><button id="play">تشغيل</button><input id="seek" type="range" min="0" max="31" step="0.05" value="0" aria-label="موضع المشهد"></div>
+<button id="rock">اضغط مطوّلًا لترى الصخر الحقيقي</button></main>
+<script>
+/* A real engraving wakes up. All shapes are traced in the pixels of vache.jpg (960 x 720). Recorded by make-social.mjs alive.
+   Also shown in the app (scripts/bundle-alive.mjs, src/viewer/alive-view.tsx), which sets window.ALIVE: { lang, photo, logo, voice[] }. */
+{
+const APP=window.ALIVE,W=1080,H=APP?1600:1920,END=31,Q=new URLSearchParams(location.search),REC=Q.has('job'); // the app needs no room below for the buttons of TikTok
+const el=document.getElementById('c');el.width=REC?W:720;el.height=Math.round(el.width*H/W);
+const c=el.getContext('2d',{alpha:false}),K=el.width/W,{sin,cos,PI,min,max,floor}=Math;
+const clamp=(v,a=0,b=1)=>max(a,min(b,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,k)=>a+(b-a)*k,rng=s=>()=>((s=s*16807%2147483647)/2147483647);
+const mk=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e.getContext('2d')};
+const load=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(s));i.src=s});
+
+/* ---------- the engraving, traced ---------- */
+const HORN_AL=[[304,424],[250,418],[205,396],[176,350],[158,308],[143,272]],HORN_AR=[[362,420],[418,414],[458,392],[478,345],[486,290],[500,232],[548,188]];
+const HEAD_A=[[306,408],[330,399],[354,402],[366,440],[386,474],[383,530],[382,590],[402,618],[398,642],[374,656],[352,640],[340,602],[316,562],[290,522],[281,488],[290,462],[302,436]];
+const BLAZE_A=[[306,410],[330,400],[353,403],[360,450],[362,492],[348,516],[336,480],[320,448]],EAR_AL=[[298,438],[270,446],[250,480],[274,470],[296,452]],EAR_AR=[[372,450],[400,440],[436,470],[404,474],[382,466]];
+const HORN_BL=[[482,294],[448,270],[431,236],[429,190],[438,140],[445,78]],HORN_BR=[[538,294],[580,320],[626,302],[655,256],[672,184],[682,130],[706,92]];
+const HEAD_B=[[490,284],[510,277],[530,282],[546,316],[556,344],[550,378],[528,414],[506,444],[491,458],[478,448],[474,400],[473,346],[480,312]],BLAZE_B=[[492,284],[511,278],[529,284],[524,320],[527,360],[504,360],[496,322]];
+const EAR_BL=[[474,304],[454,318],[443,342],[462,334],[474,320]],EAR_BR=[[548,306],[566,320],[582,358],[562,342],[550,326]];
+const RING=[[196,124],[150,120],[108,142],[88,185],[104,226],[160,250],[222,230],[258,206]],HORN_C=[[250,110],[310,120],[352,102],[378,62],[385,4]],FACE_C=[[198,114],[238,113],[256,180],[284,246]];
+const TEAR_A=[[318,522],[330,520],[333,506],[324,488]],TEAR_B=[[486,362],[496,384],[500,370],[492,356]],ring=(x,y,r)=>[...Array(9)].map((_,i)=>[x+cos(i*PI/4)*r,y+sin(i*PI/4)*r]);
+const LINES=[TEAR_A,ring(302,483,14),ring(373,480,9),HEAD_A.concat([HEAD_A[0]]),BLAZE_A,HORN_AR,HORN_AL,EAR_AL,ring(366,637,8),TEAR_B,ring(488,345,9),HEAD_B.concat([HEAD_B[0]]),BLAZE_B,HORN_BL,HORN_BR,EAR_BL,FACE_C,ring(212,175,9),RING,HORN_C];
+
+function path(g,p,closed){ // a soft curve through the points
+  const n=p.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];g.beginPath();
+  if(closed){g.moveTo(...m(p[n-1],p[0]));for(let i=0;i<n;i++)g.quadraticCurveTo(...p[i],...m(p[i],p[(i+1)%n]));g.closePath()}
+  else{g.moveTo(...p[0]);for(let i=1;i<n-1;i++)g.quadraticCurveTo(...p[i],...(i===n-2?p[n-1]:m(p[i],p[i+1])))}
+}
+const fill=(g,p,col)=>{path(g,p,true);g.fillStyle=col;g.fill()};
+const len=p=>p.slice(1).reduce((s,q,i)=>s+Math.hypot(q[0]-p[i][0],q[1]-p[i][1]),0);
+function along(p,k){let d=len(p)*k;for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d<=l||i===p.length-1){const f=min(1,d/l);return[mix(p[i-1][0],p[i][0],f),mix(p[i-1][1],p[i][1],f)]}d-=l}}
+const smooth=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[max(0,i-1)],b=p[i],d=p[i+1],e=p[min(p.length-1,i+2)];for(let k=0;k<10;k++){const t=k/10,f=j=>.5*(2*b[j]+(d[j]-a[j])*t+(2*a[j]-5*b[j]+4*d[j]-e[j])*t*t+(3*b[j]-a[j]-3*d[j]+e[j])*t*t*t);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o};
+const HORNS=new Map();
+function horn(g,p,w,col,tip){ // tapered, with a light upper side
+  if(!HORNS.has(p)){const q=smooth(p),n=q.length-1,side=(a,b)=>q.map(([x,y],i)=>{const u=q[max(0,i-1)],v=q[min(n,i+1)],l=Math.hypot(v[0]-u[0],v[1]-u[1])||1,h=w/2*(1-.86*i/n);return[x-(v[1]-u[1])/l*h*a,y+(v[0]-u[0])/l*h*a,b]}),pt=(a,b)=>{const z=new Path2D();side(a).concat(side(b).reverse()).forEach((k,i)=>z[i?'lineTo':'moveTo'](k[0],k[1]));z.closePath();return z};HORNS.set(p,[pt(1,-1),pt(.1,-.75)])}
+  const[a,b]=HORNS.get(p);g.lineJoin='round';g.strokeStyle='#4A2A1C';g.lineWidth=2.2;g.stroke(a);g.fillStyle=col;g.fill(a);g.fillStyle=tip;g.fill(b);
+}
+const el2=(g,x,y,a,b,col,r=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill()};
+
+/* ---------- the green Sahara and the dry one, painted once ---------- */
+const GIR=[[10,62],[16,52],[42,40],[58,12],[57,4],[60,2],[62,6],[64,2],[67,4],[66,8],[74,8],[79,13],[70,16],[60,46],[59,96],[55,96],[53,62],[51,62],[50,96],[46,96],[45,62],[32,63],[31,96],[27,96],[26,64],[24,64],[23,96],[19,96],[18,62],[14,60]];
+function world(dry){
+  const e=mk(1536,2080),g=e,r=rng(7);g.scale(1.6,1.6);g.translate(0,240);
+  const grad=(y0,y1,...s)=>{const v=g.createLinearGradient(0,y0,0,y1);s.forEach((x,i)=>v.addColorStop(i/(s.length-1),x));return v};
+  g.fillStyle=dry?grad(-240,300,'#B4481F','#E78B43','#F7C98B'):grad(-240,300,'#5E9C9E','#A9C9B4','#F5E2B4');g.fillRect(0,-240,960,560);
+  if(dry){for(let i=5;i;i--)el2(g,600,20,46+i*20,46+i*20,'rgba(255,236,190,.13)');el2(g,600,20,46,46,'#FFF3D2')}else el2(g,610,30,30,30,'#FFF6DA');
+  if(!dry)for(let i=0;i<9;i++)el2(g,80+r()*820,-150+r()*150,50+r()*60,7+r()*8,'rgba(255,255,255,.35)');
+  const towers=(base,sc,col,sh,gap)=>{for(let x=-20;x<980;x+=gap*(.7+r()*.6)){const h=(70+r()*90)*sc,w=(34+r()*34)*sc,p=[[-.6,0],[-.45,-.5],[-.55,-.62],[-.42,-.8],[-.6,-.88],[-.45,-1],[.4,-1],[.6,-.86],[.42,-.76],[.5,-.5],[.62,0]].map(([a,b])=>[x+a*w,base+b*h]);g.fillStyle=col;g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.fill();g.save();g.clip();g.fillStyle=sh;g.fillRect(x-w,base-h,w*.85,h);g.restore()}};
+  towers(290,1,dry?'#CF7A43':'#D2B183',dry?'rgba(120,45,20,.25)':'rgba(110,80,60,.2)',95);towers(312,1.25,dry?'#A9512B':'#B98A5E',dry?'rgba(80,25,10,.3)':'rgba(80,50,35,.25)',150);
+  g.fillStyle=dry?grad(290,1000,'#E9AE6C','#C67F45','#9C5530'):grad(290,1000,'#B9BC6E','#83994A','#4F7038');g.beginPath();g.moveTo(0,305);for(let x=0;x<=960;x+=40)g.lineTo(x,303+sin(x*.02)*7);g.lineTo(960,1100);g.lineTo(0,1100);g.fill();
+  for(const[x,y,s]of[[175,335,1],[690,350,1.25],[905,330,.9],[40,345,.8]]){g.strokeStyle='#4A2C1E';g.lineCap='round';for(const[a,b,w]of[[0,-70,8],[-34,-92,4],[30,-96,4],[-12,-100,3],[14,-104,3]]){g.lineWidth=w*s;g.beginPath();g.moveTo(x,y-(a?52*s:0));g.lineTo(x+a*s,y+b*s);g.stroke()}
+    if(!dry)for(let i=0;i<9;i++)el2(g,x+(r()-.5)*110*s,y-(92+r()*22)*s,(24+r()*18)*s,(7+r()*5)*s,['#56733A','#6D8A45','#44602F'][i%3])}
+  if(!dry)for(const[x,y,s,f]of[[640,312,.62,1],[740,318,.5,-1]]){g.save();g.translate(x,y);g.scale(s*f,s);g.translate(0,-96);g.fillStyle='#8A4A2C';g.beginPath();GIR.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.fill();g.restore()}
+  // the spring
+  const pool=[[-60,700],[90,664],[260,650],[430,656],[600,648],[790,668],[1020,700],[1020,1100],[-60,1100]];
+  fill(g,pool.map(([x,y])=>[x,y-8]),dry?'#B4703F':'#5E7A3C');fill(g,pool,dry?grad(640,1000,'#A5643A','#6E3A22'):grad(640,1000,'#7FB9B2','#3F7F86','#1F4F5C'));
+  if(dry){g.strokeStyle='#5A2C1A';g.lineWidth=2.4;for(let y=672;y<960;y+=34)for(let x=-10+(y%3)*14;x<960;x+=52+r()*22){const a=x+r()*20,b=y+r()*16;g.beginPath();g.moveTo(a,b);g.lineTo(a+22+r()*16,b+6-r()*14);g.lineTo(a+48+r()*12,b+4+r()*10);g.moveTo(a+22,b);g.lineTo(a+14+r()*18,b+26+r()*8);g.stroke()}}
+  for(let i=0;i<(dry?260:1300);i++){const y=325+r()*r()*330+r()*60,x=r()*960,h=(5+r()*15)*(y/480);if(y>646&&r()<.8)continue;g.strokeStyle=dry?['#D8A35A','#B07A3C'][i%2]:['#9CAF52','#5F7F38','#C2C46E'][i%3];g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+2,y-h*.6,x+(r()-.4)*h*.7,y-h);g.stroke()}
+  if(!dry)for(let i=0;i<46;i++){const x=i<26?r()*250:470+r()*480,y=655+r()*22;g.strokeStyle='#3F5A2C';g.lineWidth=2.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*9,y-34-r()*34);g.stroke()}
+  return e.canvas;
+}
+
+/* ---------- the animals ---------- */
+const COAT={A:{b:'#7C3219',s:'#57200F',w:'#F6E6C6',h:'#DDC79C',f:'#B9552E',d:'#93401F'},B:{b:'#D3B584',s:'#A98455',w:'#9A4426',h:'#DDC79C',f:'#F1DFBA',d:'#D2B383'}};
+function body(g,k,t,m){
+  const o=COAT[k],A=k==='A',b=sin(t*1.7+(A?0:1.4))*2.2*m,P=A?[[238,470],[246,390],[290,346],[345,338],[404,350],[442,400],[448,480],[434,570],[400,606],[290,606],[250,560]]:[[452,372],[466,312],[508,268],[570,262],[626,292],[648,350],[644,440],[620,490],[500,496],[462,450]];
+  const leg=(x,y0,y1,w)=>{g.fillStyle=o.s;g.beginPath();g.moveTo(x-w,y0);g.lineTo(x+w,y0);g.lineTo(x+w*.62,y1);g.lineTo(x-w*.62,y1);g.fill();el2(g,x,y1,w*.85,5,'#2B1A14')};
+  el2(g,A?345:555,A?684:566,A?130:115,12,'rgba(30,20,10,.28)');
+  for(const[x,w]of A?[[276,19],[412,19]]:[[486,15],[622,15]])leg(x,A?540:440,A?682:562,w);
+  const q=P.map(([x,y])=>[x,y-(y<420?b:0)]);fill(g,q,o.b);g.save();path(g,q,true);g.clip();
+  el2(g,A?430:640,A?500:400,A?70:58,190,o.s,.12);if(!A){el2(g,600,300,40,30,o.w,.3);el2(g,480,440,30,44,o.w,-.2)}
+  g.restore();
+}
+function head(g,k,t,m,blink){
+  const o=COAT[k],A=k==='A',flick=max(0,sin(t*2.3+(A?0:2))-.86)*4*m,piv=A?[332,410]:[512,288];
+  g.save();g.translate(...piv);g.rotate(sin(t*1.05+(A?0:1.8))*.022*m);g.translate(-piv[0],-piv[1]+sin(t*1.4+(A?0:1))*2*m);
+  horn(g,A?HORN_AL:HORN_BL,A?21:17,o.h,'#FFF6DC');horn(g,A?HORN_AR:HORN_BR,A?21:17,o.h,'#FFF6DC');
+  for(const[p,q,f]of A?[[EAR_AL,[298,444],1],[EAR_AR,[374,456],-1]]:[[EAR_BL,[474,312],1],[EAR_BR,[550,314],-1]]){g.save();g.translate(...q);g.rotate(flick*f);g.translate(-q[0],-q[1]);fill(g,p,o.s);g.restore()}
+  const H1=A?HEAD_A:HEAD_B;path(g,H1,true);g.strokeStyle='rgba(43,18,12,.75)';g.lineWidth=5;g.stroke();fill(g,H1,o.f);g.save();path(g,H1,true);g.clip();el2(g,A?394:556,A?540:380,A?24:22,130,o.d,A?.05:.3);fill(g,A?BLAZE_A:BLAZE_B,o.w);el2(g,A?376:490,A?642:454,A?48:28,A?36:20,A?'#D9A98A':'#C98F78');g.restore();
+  for(const[x,y,r]of A?[[366,637,6],[389,631,5]]:[[484,452,3.4],[496,447,3]])el2(g,x,y,r,r*.8,'#3A1A12');
+  for(const[x,y,r]of A?[[302,483,14],[373,480,9]]:[[488,345,9],[545,343,7]]){const s=max(.08,1-blink);el2(g,x,y,r*1.25,r*1.1*s+1,'#2B120C');el2(g,x,y,r,r*.84*s,'#4A2012');if(s>.4){el2(g,x,y,r*.55,r*.6*s,'#0E0605');el2(g,x-r*.3,y-r*.32,r*.24,r*.24,'#fff')}g.strokeStyle='#2B120C';g.lineWidth=r*.2;g.beginPath();g.ellipse(x,y-r*.1,r*1.35,r*1.2,0,PI*1.05,PI*1.95);g.stroke()}
+  g.restore();
+}
+function herder(g,x,y,s,t,walk){const k=walk?sin(t*5):.2,l=(p,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.stroke()};g.save();g.translate(x,y);g.scale(s,s);el2(g,0,0,24,4,'rgba(30,15,8,.3)');
+  l([[-3,-42],[-3-k*11,-2]],6,'#4A1F12');l([[3,-42],[3+k*11,-2]],6,'#4A1F12');fill(g,[[-11,-78],[11,-78],[12,-52],[13,-34],[-13,-34],[-11,-54]],'#EAD9B4');l([[9,-72],[19,-56],[25,-62]],5,'#4A1F12');l([[26,-102],[24,0]],3,'#7A4A2A');el2(g,1,-90,8.5,9.5,'#4A1F12');g.restore()}
+
+/* ---------- time ---------- */
+const CAM=[[0,3.15,338,512,900],[1.2,3.15,338,512,900],[4,1.8,425,370,775],[13.5,1.8,425,370,775],[19,1.95,400,392,800],[20.6,3.1,345,545,860],[24.4,3.1,345,545,860],[27,1.8,425,370,775],[END,1.72,425,370,775]];
+function camera(t){let i=0;while(i<CAM.length-2&&CAM[i+1][0]<t)i++;const a=CAM[i],b=CAM[i+1],k=ease((t-a[0])/(b[0]-a[0]));return a.slice(1).map((v,j)=>mix(v,b[j+1],k))}
+const T9N={
+ar:{dir:'rtl',doc:'البقرة الباكية تستيقظ',title:'هذه البقرة تبكي|منذ آلاف السنين',real:'نقش حقيقي في الصخر، قرب جانت',caps:['يدٌ مجهولة حفرتها في الصخر، خطًّا بعد خط','كانت الصحراء خضراء، وكان هنا ماء','يُحكى أن راعيًا ساق أبقاره إلى النبع،|فوجده جافًّا','فبكت الأبقار، ونقش الراعي دموعها','جفّ الماء، وبقيت الدموع'],rock:'الصخر الحقيقي، قرب جانت',end:'الرسم يحيا',go:'اكتشف نقوش التاسيلي على|gotassili.com',note:'تخيّل فني لحكاية متداولة، لا تفسير علمي|صوت الراوي مولّد بالذكاء الاصطناعي',by:'الصورة',ui:['تشغيل','إيقاف','إعادة','اضغط مطوّلًا لترى الصخر الحقيقي','موضع المشهد'],
+  say:[[.1,4.52],[.02,5.9],[.04,4.48],[.04,6.14],[.02,4.7],[.02,3.02]]},
+fr:{dir:'ltr',doc:'La vache qui pleure s’éveille',title:'Cette vache pleure|depuis des milliers d’années',real:'Une vraie gravure, près de Djanet',caps:['Une main inconnue l’a gravée|dans la roche, trait après trait','Le Sahara était vert.|Ici, il y avait de l’eau','On raconte qu’un berger mena ses vaches|à la source, et la trouva à sec','Les vaches pleurèrent,|et le berger grava leurs larmes','L’eau a disparu. Les larmes sont restées'],rock:'La vraie roche, près de Djanet',end:'La roche s’éveille',go:'Découvrez les gravures du Tassili sur|gotassili.com',note:'Vision artistique d’un récit populaire, pas une explication scientifique|Voix du narrateur générée par IA',by:'Photo',ui:['Lecture','Pause','Revoir','Maintenez pour voir la vraie roche','Position dans la scène'],
+  say:[[.04,3.5],[.08,4.14],[.08,4.38],[.04,4.86],[.06,4.3],[.02,3.98]]},
+en:{dir:'ltr',doc:'The Crying Cow wakes up',title:'This cow has been crying|for thousands of years',real:'A real rock engraving, near Djanet',caps:['An unknown hand carved her|into the rock, line by line','The Sahara was green.|There was water here','They say a herder led his cattle|to the spring, and found it dry','The cows wept,|and the herder carved their tears','The water is gone. The tears remain'],rock:'The real rock, near Djanet',end:'The rock wakes up',go:'Discover the engravings of Tassili at|gotassili.com',note:'An artist’s view of a tale people tell, not a scientific explanation|Narrator’s voice generated by AI',by:'Photo',ui:['Play','Pause','Replay','Hold to see the real rock','Position in the scene'],
+  say:[[.08,3.88],[.1,5.1],[.08,3.5],[.04,4.18],[.06,3.56],[.06,3.08]]}};
+/* The scene is written on one clock (0 to 31). Each language stretches its parts so that every line has time to be said: O holds where each part starts. */
+const SC=[0,4,8.4,13.8,19.4,24.6,27.9,END];let LG='ar',L,O,LEN;
+function speak(l){LG=T9N[l]?l:'ar';L=T9N[LG];O=[0];L.say.forEach(([a,b],i)=>O.push(O[i]+max(SC[i+1]-SC[i],b-a+.85)));O.push(O[6]+4.2);LEN=O[7]}
+const swap=(t,A,B)=>{let i=0;while(i<A.length-2&&A[i+1]<=t)i++;return B[i]+(t-A[i])/(A[i+1]-A[i])*(B[i+1]-B[i])},scene=T=>swap(T,O,SC),U=t=>swap(t,SC,O),VOICE=i=>O[i]+.4;
+if(APP)for(const k in T9N)T9N[k].go='';speak(APP?APP.lang:Q.get('lang'));
+const DROP=[[303,497],[309,524],[324,556],[342,592],[352,628],[358,652]];
+let photo,logo,LUSH,DRY,GRAIN;
+const TEXTS={};
+function tx(s,y,size,col,a=1,f='"IBM Plex Sans Arabic","Segoe UI",sans-serif',wt=600){
+  if(a<=0)return;const lines=s.split('|');
+  const e=TEXTS[LG+s]??=(()=>{const g=mk(Math.ceil(W*K),Math.ceil(size*(1.5*lines.length+.9)*K));g.scale(K,K);g.direction=L.dir;g.textAlign='center';g.fillStyle=col;if(LG!=='ar'&&wt===700)g.wordSpacing=Math.round(size*.14)+'px';let z=size;do g.font=`${wt} ${z}px ${f}`;while(lines.some(l=>g.measureText(l).width>940)&&z--);g.shadowColor='rgba(20,8,4,.9)';g.shadowBlur=16*K;lines.forEach((l,i)=>g.fillText(l,W/2,size*(1.3+i*1.4)));return g.canvas})();
+  c.globalAlpha=clamp(a);c.drawImage(e,0,y-size*1.3,W,e.height/K);c.globalAlpha=1;
+}
+const KUFI='"Reem Kufi","Segoe UI",sans-serif';
+function render(T,rock=false,cover=false){
+  const t=clamp(scene(clamp(T,0,LEN)),0,END-.01);const[s,cx,cy,sy]=camera(t);
+  c.setTransform(K,0,0,K,0,0);c.globalAlpha=1;c.fillStyle='#1B100C';c.fillRect(0,0,W,H);
+  c.save();c.translate(W/2,sy);c.scale(s,s);c.translate(-cx,-cy);c.drawImage(photo,0,0);
+  if(!rock){
+    // lines light up one after the other
+    const fade=t<14?1-ease((t-9)/1.6):ease((t-25)/1)*(1-ease((t-26.6)/1.4));
+    if(fade>0&&t>3.8){c.save();c.lineCap=c.lineJoin='round';LINES.forEach((p,i)=>{const k=t>14?1:ease((t-3.9-i*.17)/1.3);if(k<=0)return;const L=len(p)*1.02;c.setLineDash([L*k,L*2]);path(c,p);c.globalAlpha=fade*.35;c.strokeStyle='#FFB45E';c.lineWidth=13;c.stroke();c.globalAlpha=fade;c.strokeStyle='#FFE9BC';c.lineWidth=3.2;c.stroke();if(k<1){c.setLineDash([]);const[x,y]=along(p,k);el2(c,x,y,7,7,'rgba(255,240,205,.9)')}});c.restore()}
+    // the living picture opens from the eye, and closes back into it
+    const R=t<16?900*Math.pow(clamp((t-8.2)/3),1.7):900*Math.pow(1-clamp((t-24.4)/2.3),1.5);
+    if(R>2){
+      const m=ease((t-10)/1.5)*(1-ease((t-23.6)/.8)),q=ease((t-13.8)/3.6);
+      c.save();const edge=new Path2D();for(let i=0;i<=72;i++){const a=i*PI/36,rr=R*(1+.05*sin(a*5+1)+.035*sin(a*11+t));edge[i?'lineTo':'moveTo'](312+cos(a)*rr,488+sin(a)*rr)}
+      c.save();c.clip(edge);if(q<1)c.drawImage(LUSH,0,-240,960,1300);if(q>0){c.globalAlpha=q;c.drawImage(DRY,0,-240,960,1300);c.globalAlpha=1}
+      for(let i=0;i<4&&q<1;i++){const u=(t*.32+i/4)%1;c.globalAlpha=(1-u)*.5*(1-q)*m;c.strokeStyle='#EAF6EE';c.lineWidth=2;c.beginPath();c.ellipse(378,664,18+u*150,(18+u*150)*.2,0,0,7);c.stroke()}c.globalAlpha=1;
+      if(t>13.8)herder(c,150+34*ease((t-13.8)/3),t<16.9?486:486,1.35,t,t<16.6);
+      for(let i=0;i<5&&q<.6;i++){const x=120+((t*26+i*140)%720),y=80+i*17+sin(t+i)*8,w=sin(t*7+i)*5;c.strokeStyle='#3B2A22';c.lineWidth=2;c.globalAlpha=(1-q/.6)*m;c.beginPath();c.moveTo(x-10,y-w);c.quadraticCurveTo(x-4,y-3,x,y);c.quadraticCurveTo(x+4,y-3,x+10,y-w);c.stroke()}c.globalAlpha=1;
+      const bl=(o)=>max(0,1-Math.abs(((t+o)%3.7)-1.8)/.13)*m,sad=.35*ease((t-19)/1.5);
+      body(c,'B',t,m);head(c,'B',t,m,max(bl(1.1),sad));body(c,'A',t,m);head(c,'A',t,m*(1-.7*ease((t-19)/1)),max(bl(0),sad));
+      for(const[t0,big]of[[20.9,1],[22.7,.8]]){const k=clamp((t-t0)/1.9);if(k<=0)continue;const[x,y]=along(DROP,ease(k)*.999),n=floor(k*20);c.strokeStyle='rgba(226,244,248,.55)';c.lineWidth=5*big;c.lineCap='round';c.beginPath();for(let i=0;i<=n;i++)c[i?'lineTo':'moveTo'](...along(DROP,ease(i/20)*.999));c.stroke();if(k<1){el2(c,x,y,6.5*big,8.5*big,'#DDF1F6');el2(c,x-2,y-2.5,2,2.4,'#fff')}else{const u=clamp((t-t0-1.9)/.9);c.globalAlpha=1-u;c.strokeStyle='#EAF6F8';c.lineWidth=2;c.beginPath();c.ellipse(362,672,6+u*46,2+u*10,0,0,7);c.stroke();c.globalAlpha=1}}
+      c.globalAlpha=.34;c.globalCompositeOperation='soft-light';c.drawImage(GRAIN,140,250,520,440,140,250,520,440);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.restore();
+      if(R<880){c.strokeStyle='rgba(255,220,150,.85)';c.lineWidth=5;c.stroke(edge);c.strokeStyle='rgba(255,170,80,.3)';c.lineWidth=20;c.stroke(edge)}c.restore();
+    }
+    const gl=t>26.4?(.55+.45*sin(t*4))*ease((t-26.4)/.6):0;if(gl>0){const v=c.createRadialGradient(325,510,0,325,510,34);v.addColorStop(0,`rgba(235,248,255,${gl})`);v.addColorStop(1,'rgba(235,248,255,0)');c.fillStyle=v;c.fillRect(290,475,70,70)}
+  }
+  c.restore();
+  let v=c.createLinearGradient(0,1130,0,1560);v.addColorStop(0,'rgba(27,16,12,0)');v.addColorStop(1,'rgba(27,16,12,.92)');c.fillStyle=v;c.fillRect(0,1130,W,790);
+  if(rock){tx(L.rock,1390,54,'#F6E9D0')}
+  else{
+    const a=cover?1:1-ease((t-3.3)/.6);if(a>0){v=c.createLinearGradient(0,0,0,620);v.addColorStop(0,`rgba(27,16,12,${.9*a})`);v.addColorStop(1,'rgba(27,16,12,0)');c.fillStyle=v;c.fillRect(0,0,W,620);tx(L.title,290,100,'#FBEFD8',a,KUFI,700);if(cover)c.drawImage(logo,330,1300,420,420*logo.height/logo.width);else tx(L.real,1390,50,'#F6E9D0',a)}
+    if(!cover)L.caps.forEach((s1,i)=>tx(s1,1370,54,'#FBEFD8',min((T-O[i+1]-.2)/.4,(O[i+2]-T)/.3)));
+    const e=ease((t-27.9)/.7);if(e>0){c.fillStyle=`rgba(27,16,12,${.72*e})`;c.fillRect(0,0,W,H);c.globalAlpha=e;c.drawImage(logo,210,420,660,660*logo.height/logo.width);c.globalAlpha=1;tx(L.end,860,110,'#FBEFD8',e,KUFI,700);tx(L.go,985,50,'#F0C492',(t-28.4)/.5);tx(L.note,1300,34,'#E3C9A4',(t-28.7)/.5)}
+  }
+  if(!cover&&(rock||t<9||t>26))tx(L.by+': zobeidi mohammed khemisti · CC BY-SA 3.0',1510,26,'#CDB08C',.95);
+}
+
+/* ---------- sound, made from scratch ---------- */
+async function sound(part=''){ // part: only the 'voice' or only the 'bed', to compare them
+  const sr=44100,o=new OfflineAudioContext(2,Math.ceil(sr*LEN),sr),r=rng(99),out=o.createGain();out.gain.setValueAtTime(0,0);out.gain.linearRampToValueAtTime(.9,1.2);out.gain.setValueAtTime(.9,LEN-2.5);out.gain.linearRampToValueAtTime(0,LEN-.05);const lim=o.createDynamicsCompressor(),duck=o.createGain(),master=o.createGain();if(part!=='voice')out.connect(lim).connect(duck).connect(master);master.connect(o.destination);
+  const said=await Promise.all(L.say.map(async(_,i)=>{try{const f=await fetch(APP?APP.voice[i]:`voice/${LG}-${i}.mp3`);if(!f.ok)throw new Error('voice '+i);return await o.decodeAudioData(await f.arrayBuffer())}catch(e){if(REC)throw e;return null}}));
+  said.forEach((b,i)=>{if(!b)return;const[a,z]=L.say[i],at=VOICE(i);duck.gain.setTargetAtTime(.34,max(0,at-.25),.09);duck.gain.setTargetAtTime(1,at+z-a+.1,.25);if(part==='bed')return;const s=o.createBufferSource(),g=o.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g).connect(master);s.start(at,max(0,a-.02),z-a+.1)});
+  const nb=o.createBuffer(1,sr*5,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=r()*2-1;
+  const noise=(f,q,keys)=>{const s=o.createBufferSource(),b=o.createBiquadFilter(),a=o.createGain();s.buffer=nb;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(0,0);for(const[t,v]of keys)a.gain.linearRampToValueAtTime(v,U(t));s.connect(b).connect(a).connect(out);s.start();return b};
+  const w=noise(320,1.2,[[1,.14],[8,.1],[11,.03],[14,.05],[18,.2],[27,.16],[31,.1]]);for(let t=0;t<LEN;t+=3)w.frequency.linearRampToValueAtTime(240+r()*330,t+.01);noise(1500,.8,[[8.4,0],[11,.035],[13.8,.035],[16.5,0]]);
+  const tone=(t,f,d,v,type='sine',f2)=>{t=U(t);const s=o.createOscillator(),a=o.createGain();s.type=type;s.frequency.setValueAtTime(f,t);if(f2)s.frequency.exponentialRampToValueAtTime(f2,t+d*.3);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+min(.02,d/4));a.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(a).connect(out);s.start(t);s.stop(t+d+.05)};
+  for(const[f,v]of[[73.42,.1],[110,.05]]){const s=o.createOscillator(),a=o.createGain();s.type='triangle';s.frequency.value=f;a.gain.value=v;s.connect(a).connect(out);s.start()}
+  const pluck=(t,f,v)=>{t=U(t);const n=floor(sr*2.4),b=o.createBuffer(1,n,sr),x=b.getChannelData(0),p=Math.round(sr/f);for(let i=0;i<p;i++)x[i]=r()*2-1;for(let i=p;i<n;i++)x[i]=.4978*(x[i-p]+x[max(0,i-p-1)]);const s=o.createBufferSource(),a=o.createGain();s.buffer=b;a.gain.value=v;s.connect(a).connect(out);s.start(t)};
+  const S=[146.83,174.61,196,220,261.63,293.66,349.23];for(const[t,n]of[[.4,0],[1.6,2],[2.6,3]])pluck(t,S[n],.3);
+  for(let i=0;i<14;i++)pluck(4+i*.32,S[[0,2,3,4,3,5,4,6,5,4,5,6,5,6][i]],.16+i*.008);
+  for(let i=0;i<13;i++){pluck(8.6+i*.42,S[[5,4,6,5,3,4,5,6,4,3,5,4,3][i]],.3);if(i%2===0)tone(8.6+i*.42,105,.4,.4,'sine',52)}
+  for(let i=0;i<40;i++)tone(9.4+r()*5,700+r()*900,.07,.035,'sine',1500+r()*900); // the spring
+  for(const[t,n]of[[14.4,3],[15.8,2],[17.3,0],[18.8,1],[20.4,0],[24.8,2],[25.8,1],[26.8,0],[28,0],[28.35,3],[28.7,5]])pluck(t,S[n],.27);
+  for(const t of[22.8,24.6]){tone(t,1250,.5,.22,'sine',620);tone(t+.09,1900,.35,.07)} // the tears land
+  const b=await o.startRendering();if(!part){let p=0;for(let k=0;k<2;k++)for(const v of b.getChannelData(k))p=max(p,Math.abs(v));for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<d.length;i++)d[i]*=.89/p}}return b;
+}
+
+/* ---------- play, record ---------- */
+const $=i=>document.getElementById(i),tell=type=>{const m=JSON.stringify({source:'alive',type});window.ReactNativeWebView?window.ReactNativeWebView.postMessage(m):parent.postMessage(m,'*')};
+(async()=>{
+  await Promise.all([document.fonts.load('600 40px "IBM Plex Sans Arabic"','نقش'),document.fonts.load('700 40px "Reem Kufi"','نقش'),document.fonts.load('600 40px "IBM Plex Sans Arabic"','é’'),document.fonts.load('700 40px "Reem Kufi"','é’')]).catch(()=>{});
+  const raw=await load(APP?APP.photo:'vache.jpg');logo=await load(APP?APP.logo:'logo.png');
+  const p=mk(960,720);p.drawImage(raw,0,0);p.globalCompositeOperation='destination-in';let v=p.createLinearGradient(0,0,0,720);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.1,'#000');v.addColorStop(.84,'#000');v.addColorStop(1,'rgba(0,0,0,0)');p.fillStyle=v;p.fillRect(0,0,960,720);photo=p.canvas;
+  const g=mk(960,1300);g.filter='grayscale(1) contrast(1.5)';g.save();g.translate(0,1300);g.scale(1,-1);g.drawImage(raw,0,0,960,650);g.restore();g.drawImage(raw,0,0,960,650);GRAIN=g.canvas; // the grain of the rock, laid over the living picture
+  const rocky=g=>{g.globalAlpha=.34;g.globalCompositeOperation='soft-light';g.drawImage(GRAIN,0,0,1536,2080);return g.canvas},big=d=>{const g=mk(1536,2080);g.drawImage(world(d),0,0);return rocky(g)};LUSH=big(false);DRY=big(true);
+  if(REC){
+    const post=(n,b)=>fetch('/save/'+n,{method:'POST',body:b}),jpg=k=>new Promise(ok=>k.toBlob(ok,'image/jpeg',.92));
+    try{
+      if(Q.has('look')){const T=[2,6.5,9.6,12.5,17,21.6,25.8,30.5].map(U),s=mk(360*5,1280);[...T,0,0].forEach((t,i)=>{i===8?render(U(12.4),false,true):i===9?render(U(12),true):render(t);s.drawImage(el,i%5*360,floor(i/5)*640,360,640)});await post(`check/alive-${LG}.jpg`,await jpg(s.canvas));const vo=(await sound('voice')).getChannelData(0),bd=(await sound('bed')).getChannelData(0),lev=L.say.map(([a,z],i)=>{const e=d=>{let v=0,n=0;for(let k=floor(VOICE(i)*44100);k<(VOICE(i)+z-a)*44100;k++,n++)v+=d[k]**2;return Math.sqrt(v/n)};return Math.round(20*Math.log10(e(vo)/e(bd)))});const t0=performance.now();for(let i=0;i<20;i++)render(12+i/10);c.getImageData(0,0,1,1);return post('done',JSON.stringify({ms:(performance.now()-t0)/20,LEN,voiceOverBedDb:lev}))}
+      // every picture is drawn beforehand: drawing at full size is slower than 25 a second
+      const N=floor(LEN*25),shots=[],ready=new Map();for(let i=0;i<N;i++){render(i/25);shots.push(await new Promise(ok=>el.toBlob(ok,'image/jpeg',.96)))}
+      let next=0,want=0,over=false;const worker=async()=>{while(!over&&next<N){if(next>want+40){await new Promise(ok=>setTimeout(ok,8));continue}next=max(next,want);const k=next++;if(k<N)ready.set(k,await createImageBitmap(shots[k]))}};for(let i=0;i<5;i++)worker();while(ready.size<36)await new Promise(ok=>setTimeout(ok,20));c.setTransform(1,0,0,1,0,0);let shown=-1,count=0;
+      const show=T=>{want=min(N-1,floor(T*25));const i=max(-1,...[...ready.keys()].filter(k=>k<=want));if(i<=shown)return;c.drawImage(ready.get(i),0,0);for(const k of ready.keys())if(k<i){ready.get(k).close();ready.delete(k)}shown=i;count++};
+      const ac=new AudioContext(),src=ac.createBufferSource(),dst=ac.createMediaStreamDestination();src.buffer=await sound();src.connect(dst);await ac.resume();
+      const st=new MediaStream([...el.captureStream(25).getVideoTracks(),...dst.stream.getAudioTracks()]),op={mimeType:'video/mp4;codecs=avc1.640028,mp4a.40.2',videoBitsPerSecond:(+new URLSearchParams(location.search).get('kbps')||4000)*1000,audioBitsPerSecond:128000};
+      const warm=new MediaRecorder(st,op),beat=setInterval(()=>c.drawImage(ready.get(0),0,0),40);let n=0;await new Promise(ok=>{warm.ondataavailable=()=>{if(++n===6)ok()};warm.start(500)});const stop=new Promise(ok=>warm.onstop=ok);warm.stop();await stop;clearInterval(beat);
+      const rec=new MediaRecorder(st,op),parts=[];rec.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>rec.onstop=ok);rec.start();const t0=ac.currentTime;src.start();
+      await new Promise(ok=>{const k=setInterval(()=>{const T=ac.currentTime-t0;show(T);if(T>=LEN){clearInterval(k);ok()}},10)});over=true;rec.stop();await done;await post(`alive-vache-${LG}.mp4`,new Blob(parts));render(U(12.4),false,true);await post(`alive-vache-${LG}-cover.jpg`,await jpg(el));await post('done',JSON.stringify({shown:count,of:N,LEN}));
+    }catch(e){await post('error',String(e.stack||e))}
+    return;
+  }
+  let T=0,on=false,rock=false,ac=null,src=null,t0=0;const SOUND={};let run=0;const B=$('play'),S=$('seek'),draw=()=>{render(T,rock);S.value=T};
+  const halt=()=>{on=false;run++;try{src?.stop()}catch{}src=null;B.textContent=L.ui[T>=LEN-.05?2:0]};
+  const go=async()=>{if(on)return;if(T>=LEN-.05)T=0;on=true;const l=LG,me=++run;B.textContent=L.ui[1];let buf;try{ac??=new AudioContext();await ac.resume();buf=await(SOUND[l]??=sound())}catch{}if(me!==run)return;if(buf){src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start(0,T)}t0=performance.now()-T*1000;requestAnimationFrame(()=>tick(me))};
+  const tick=me=>{if(me!==run)return;T=min(LEN,(performance.now()-t0)/1000);if(T>=LEN)halt();draw();if(on)requestAnimationFrame(()=>tick(me))};
+  B.onclick=el.onclick=()=>on?halt():go();S.oninput=()=>{const x=+S.value;halt();T=x;draw();B.textContent=L.ui[0]};
+  const lang=l=>{if(on)halt();speak(l);T=0;const h=document.documentElement;h.lang=LG;h.dir=L.dir;document.title=L.doc;S.max=LEN;S.setAttribute('aria-label',L.ui[4]);$('rock').textContent=L.ui[3];B.textContent=L.ui[0];el.setAttribute('aria-label',L.title.replace('|',' ')+'. '+L.caps.join('. ').replaceAll('|',' '));document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LG));draw()};document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lang(b.dataset.l));
+  const R=$('rock'),hold=v=>()=>{rock=v;if(!on)draw()};R.onpointerdown=hold(true);for(const e of['pointerup','pointerleave','pointercancel','blur'])R.addEventListener(e,hold(false));R.oncontextmenu=e=>e.preventDefault();R.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold(true)()}};R.onkeyup=hold(false);
+  document.addEventListener('visibilitychange',()=>document.hidden&&halt());lang(LG);
+  if(APP){ // the sound is prepared first, then it starts by itself; where the browser wants a tap for sound, the play button waits
+    window.aliveHalt=halt;tell('ready');try{await(SOUND[LG]=sound())}catch{SOUND[LG]=null}
+    if(!on&&T===0&&!document.hidden){try{ac??=new AudioContext();await Promise.race([ac.resume(),new Promise(ok=>setTimeout(ok,600))])}catch{}if(!ac||ac.state==='running')go()}
+  }
+})().catch(e=>{if(!APP)throw e;tell('error')});
+}
+</script></body></html>

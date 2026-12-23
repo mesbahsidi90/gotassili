@@ -17,6 +17,7 @@ import { useFavorites } from '@/favorites';
 import { usePassport } from '@/passport';
 import { track } from '@/stats';
 import { colors, fonts } from '@/theme';
+import { isAlive } from '@/viewer/alive-page';
 
 export default function SiteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -138,6 +139,8 @@ export default function SiteScreen() {
             </Pressable>
           ) : null}
         </View>
+
+        {isAlive(site.id) ? <NextCard icon="cow" kind="sand" title={t(S.alive.open)} hint={t(S.alive.hint)} to={`/alive/${site.id}`} /> : null}
 
         <Button label={t(S.site.enterTour)} icon="globe" onPress={enter} />
 

@@ -457,6 +457,12 @@ export const S = {
     title: { ar: 'اختر لغتك', fr: 'Choisissez votre langue', en: 'Choose your language' },
     soon: { ar: 'قريبًا', fr: 'Bientôt', en: 'Coming soon' },
   },
+  alive: {
+    open: { ar: 'شاهد النقش يستيقظ', fr: 'Voir la gravure s’éveiller', en: 'See the engraving wake up' },
+    hint: { ar: 'حكاية البقرة الباكية بصوت راوٍ، نصف دقيقة', fr: 'Le récit de la vache qui pleure, raconté en une demi-minute', en: 'The tale of the weeping cow, told in half a minute' },
+    close: { ar: 'إغلاق', fr: 'Fermer', en: 'Close' },
+    failed: { ar: 'تعذّر عرض المشهد على هذا الجهاز.', fr: 'Impossible d’afficher la scène sur cet appareil.', en: 'Cannot show the scene on this device.' },
+  },
   site: {
     back: { ar: 'رجوع', fr: 'Retour', en: 'Back' },
     notFound: { ar: 'الموقع غير موجود', fr: 'Site introuvable', en: 'Site not found' },

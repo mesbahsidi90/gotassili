@@ -4,7 +4,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
  * Tab bar pictograms in the style of the logo: filled figures from the Tassili rock art,
  * drawn in a 100×100 box. The giraffe and the archer are the logo's own figures.
  */
-export type TabIconName = 'giraffe' | 'archer' | 'camel' | 'tent' | 'traveler' | 'pin' | 'sunwheel' | 'tifinagh';
+export type TabIconName = 'giraffe' | 'archer' | 'camel' | 'tent' | 'traveler' | 'pin' | 'sunwheel' | 'tifinagh' | 'cow';
 
 const GIRAFFE =
   'M10.0 62.0 L15.7 51.8 L42.0 40.0 L57.7 12.3 L57.1 3.9 L59.8 2.2 L62.1 5.7 L64.0 1.8 L67.1 3.7 L66.0 8.0 L73.7 7.6 L79.4 13.4 L69.7 16.0 L60.4 45.8 L58.9 96.0 L53.1 95.8 L51.7 62.4 L51.0 61.8 L50.0 95.9 L44.7 96.2 L44.9 61.9 L31.7 63.3 L31.8 96.3 L26.0 95.8 L26.1 63.9 L24.2 64.1 L23.7 95.8 L18.0 95.7 L17.6 61.9 L14.1 60.1 Z ' +
@@ -35,6 +35,10 @@ const SUN_DOTS: [number, number][] = Array.from({ length: 8 }, (_, i) => {
 const BUBBLE = 'M14 12 H86 a6 6 0 0 1 6 6 V68 a6 6 0 0 1 -6 6 H44 L24 92 V74 H14 a6 6 0 0 1 -6 -6 V18 a6 6 0 0 1 6 -6 Z';
 const YAZ = 'M50 22 V64 M35 24 C46 33 46 53 35 62 M65 24 C54 33 54 53 65 62';
 
+/** The Weeping Cow, after the engraving: horns, long head, a tear. */
+const COW = 'M39 42 L61 42 L64 56 L57 76 C60 84 56 93 50 93 C44 93 40 84 43 76 L36 56 Z M43.5 55 a3.6 3.6 0 1 0 0.1 0 Z M56.5 55 a3.6 3.6 0 1 0 0.1 0 Z M35 46 L20 52 L34 57 Z M65 46 L80 52 L66 57 Z';
+const COW_HORNS = 'M42 41 C22 40 14 26 17 7 M58 41 C78 40 86 26 83 7';
+
 export function TabIcon({ name, size = 30, color }: { name: TabIconName; size?: number; color: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
@@ -44,6 +48,13 @@ export function TabIcon({ name, size = 30, color }: { name: TabIconName; size?: 
         <>
           <Path d={CAMEL} fill={color} />
           <Path d="M19 52 L13 66" stroke={color} strokeWidth={4} strokeLinecap="round" />
+        </>
+      ) : null}
+      {name === 'cow' ? (
+        <>
+          <Path d={COW} fill={color} fillRule="evenodd" />
+          <Path d={COW_HORNS} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" />
+          <Path d="M29 66 C25 72 24 75 24 77 a5 5 0 0 0 10 0 C34 75 33 72 29 66 Z" fill={color} />
         </>
       ) : null}
       {name === 'tent' ? (

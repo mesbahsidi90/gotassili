@@ -52,6 +52,7 @@ export default function RootLayout() {
               <Stack.Screen name="planner" />
               <Stack.Screen name="tour/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
               <Stack.Screen name="vr/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+              <Stack.Screen name="alive/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
               <Stack.Screen name="live/index" />
               <Stack.Screen name="live/[code]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
               <Stack.Screen name="guide" />
