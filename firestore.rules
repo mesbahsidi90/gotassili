@@ -9,7 +9,8 @@ rules_version = '2';
 //   dashboard and manage only their agency: profile text, offers (published at once when the
 //   agency is verified, otherwise waiting for an admin), booking requests and monthly stats.
 // - agencyApplications/{email}: an agency's sign-up request; an admin approves it by creating the agency.
-// - requests/{id}: booking requests sent from the app (anonymous sign-in), read by that agency.
+// - requests/{id}: booking requests sent from the app (anonymous sign-in), read by that agency
+//   and by the visitor who sent it (uid), to follow its status.
 // - agencyStats/{agencyId}: monthly counters per agency (v_ views, c_ contacts, r_ requests).
 // - quotes, sharedQuotes, aiUsage: an agency's quotes, the customer's copy at /q/<id>, and the
 //   writing assistant's monthly counters (written by the assistant Cloud Function, functions/).
@@ -148,7 +149,9 @@ service cloud.firestore {
 
     match /requests/{id} {
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['agencyId', 'offerId', 'offerTitle', 'departureId', 'name', 'contact', 'people', 'date', 'message', 'lang', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['agencyId', 'offerId', 'offerTitle', 'departureId', 'name', 'contact', 'people', 'date', 'message', 'lang', 'status', 'createdAt', 'uid'])
+        // app versions before "My requests" do not send it
+        && request.resource.data.get('uid', request.auth.uid) == request.auth.uid
         && request.resource.data.keys().hasAll(['agencyId', 'name', 'contact', 'people', 'status', 'createdAt'])
         && exists(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId))
         && agency(request.resource.data.agencyId).active == true
@@ -163,7 +166,9 @@ service cloud.firestore {
         && request.resource.data.get('lang', 'ar') in ['ar', 'fr', 'en']
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time;
-      allow read, delete: if isAdmin() || managesAgency(resource.data.agencyId);
+      allow read: if (request.auth != null && resource.data.uid == request.auth.uid)
+        || isAdmin() || managesAgency(resource.data.agencyId);
+      allow delete: if isAdmin() || managesAgency(resource.data.agencyId);
       allow update: if (isAdmin() || managesAgency(resource.data.agencyId))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['new', 'contacted', 'done', 'cancelled'];

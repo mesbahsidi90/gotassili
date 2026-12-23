@@ -88,6 +88,8 @@ export type RequestDoc = {
   date?: string;
   message?: string;
   lang?: 'ar' | 'fr' | 'en';
+  /** the visitor's sign-in id, so the app shows them the status (absent on older requests) */
+  uid?: string;
   status: RequestStatus;
   createdAt?: Timestamp;
 };

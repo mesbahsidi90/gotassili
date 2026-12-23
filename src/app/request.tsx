@@ -12,6 +12,7 @@ import { createSigned } from '@/data/firestore';
 import { S } from '@/data/strings';
 import { useI18n } from '@/i18n';
 import { liveAuth } from '@/live/auth';
+import { rememberRequest } from '@/my-requests';
 import { CONTACT_KEY as KEY } from '@/contact';
 import { trackAgency } from '@/stats';
 import { colors, fonts } from '@/theme';
@@ -19,7 +20,7 @@ import { colors, fonts } from '@/theme';
 
 /**
  * Booking request to one agency, optionally for one of its trips. Sent to Firestore
- * (requests/{id}) with the phone's anonymous sign-in; only that agency and the admins read it.
+ * (requests/{id}) with the phone's anonymous sign-in; that agency, the admins and the sender read it.
  */
 export default function Request() {
   const { agencyId, offerId, departureId } = useLocalSearchParams<{ agencyId: string; offerId?: string; departureId?: string }>();
@@ -65,8 +66,9 @@ export default function Request() {
     if (!ok || state === 'sending') return;
     setState('sending');
     try {
-      const { idToken } = await liveAuth();
+      const { uid, idToken } = await liveAuth();
       const data: Record<string, string | number> = {
+        uid,
         agencyId: agency.id,
         offerTitle: tripTitle.slice(0, 120),
         name: name.trim().slice(0, 80),
@@ -81,7 +83,19 @@ export default function Request() {
         data.date = departureDates(departure, 'fr').slice(0, 60);
       } else if (date.trim()) data.date = date.trim().slice(0, 60);
       if (message.trim()) data.message = message.trim().slice(0, 1000);
-      await createSigned('requests', data, idToken);
+      const id = await createSigned('requests', data, idToken);
+      await rememberRequest({
+        id,
+        uid,
+        agencyId: agency.id,
+        offerId: offer?.id,
+        offerTitle: tripTitle,
+        departureId: departure?.id,
+        date: typeof data.date === 'string' ? data.date : undefined,
+        people,
+        status: 'new',
+        createdAt: new Date().toISOString(),
+      });
       trackAgency(agency.id, 'r');
       AsyncStorage.setItem(KEY, JSON.stringify({ name: name.trim(), contact: contact.trim() })).catch(() => {});
       setState('sent');
@@ -116,6 +130,7 @@ export default function Request() {
               }}
             />
           ) : null}
+          <Button label={t(S.myRequests.follow)} kind="outline" onPress={() => router.replace('/requests')} />
           <Button label={t(S.request.done)} kind="outline" onPress={() => (router.canGoBack() ? router.back() : router.replace('/trips'))} />
         </View>
       </SafeAreaView>

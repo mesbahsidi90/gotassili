@@ -60,6 +60,7 @@ export default function RootLayout() {
               <Stack.Screen name="map" />
               <Stack.Screen name="essentials/[id]" />
               <Stack.Screen name="request" />
+              <Stack.Screen name="requests" />
               <Stack.Screen name="story/[id]" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
             </Stack>
           </WhenReady>

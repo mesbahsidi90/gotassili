@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { getSigned, setSigned } from '@/data/firestore';
 import { useFavorites } from '@/favorites';
 import { liveAuth, signInWithGoogle, signOut as endSession, type Profile } from '@/live/auth';
+import { forgetRequests } from '@/my-requests';
 import { usePassport } from '@/passport';
 
 /**
@@ -92,11 +93,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    if (user) await forgetRequests(user.uid);
     await endSession();
     await AsyncStorage.removeItem(KEY).catch(() => {});
     setUser(null);
     setPulled(null);
-  }, []);
+  }, [user]);
 
   const value = useMemo(() => ({ user, busy, error, signIn, signOut }), [user, busy, error, signIn, signOut]);
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

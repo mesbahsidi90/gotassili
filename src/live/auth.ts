@@ -49,6 +49,11 @@ export function liveAuth(): Promise<Saved> {
   return pending;
 }
 
+/** Whether this phone already signed in, anonymously or with Google. */
+export async function hasSession() {
+  return current !== null || (await AsyncStorage.getItem(KEY).catch(() => null)) !== null;
+}
+
 /** The visitor's Google account, once signed in. */
 export type Profile = { uid: string; email: string; name: string; photo: string };
 

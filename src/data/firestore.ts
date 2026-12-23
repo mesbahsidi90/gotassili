@@ -64,6 +64,20 @@ export async function listWhereTrue<T>(collection: string, field: string): Promi
     .map((r) => ({ id: r.document!.name.split('/').pop()!, ...(decodeFields(r.document!.fields ?? {}) as T) }));
 }
 
+/** The signed-in visitor's own documents of a collection (their `uid` is on them), with their ids. */
+export async function listMine<T>(collection: string, uid: string, idToken: string): Promise<(T & { id: string })[]> {
+  const query = {
+    structuredQuery: {
+      from: [{ collectionId: collection }],
+      where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: uid } } },
+    },
+  };
+  const rows: { document?: { name: string; fields?: Record<string, Value> } }[] = await call('runQuery', query, 10000, idToken);
+  return rows
+    .filter((r) => r.document)
+    .map((r) => ({ ...(decodeFields(r.document!.fields ?? {}) as T), id: r.document!.name.split('/').pop()! }));
+}
+
 type Plain = string | number | boolean | Plain[] | { [k: string]: Plain };
 
 function encode(v: Plain): Value {

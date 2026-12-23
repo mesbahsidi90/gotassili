@@ -130,6 +130,7 @@ export default function Account() {
         <PassportCard />
 
         <View style={{ gap: 10 }}>
+          <LinkRow icon="calendar" title={t(S.myRequests.title)} hint={t(S.myRequests.hint)} onPress={() => router.push('/requests')} />
           <LinkRow icon="route" title={t(S.hub.account.planner)} hint={t(S.hub.account.plannerHint)} onPress={() => router.push('/planner')} />
           <LinkRow icon="info" title={t(S.hub.account.settings)} hint={t(S.hub.account.settingsHint)} onPress={() => router.push('/settings')} />
           <LinkRow icon="replay" title={t(S.hub.account.tour)} hint={t(S.hub.account.tourHint)} onPress={() => router.push({ pathname: '/welcome', params: { start: 'howto' } })} />
