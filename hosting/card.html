@@ -6,7 +6,7 @@
 <title>جواز التاسيلي · Go Tassili</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#16100D">
-<link rel="icon" href="/favicon.png">
+<link rel="icon" href="/favicon.png?v=3">
 <style>
 @font-face{font-family:Kufi;font-weight:700;src:url(/site/fonts/ReemKufi_700Bold.ttf)}
 @font-face{font-family:Plex;font-weight:600;src:url(/site/fonts/IBMPlexSansArabic_600SemiBold.ttf)}
@@ -52,7 +52,7 @@ $('share').textContent=T.share;$('save').textContent=T.save;$('note').textConten
 
 const W=1080,H=1920,load=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(s));i.src=s});
 async function draw(){
-  const [logo,...pics]=await Promise.all([load('/site/img/logo-on-dark.png'),...got.map(g=>load(`/site/img/${g}.webp`)),...['700 40px Kufi','600 40px Plex'].map(f=>document.fonts.load(f,'سé'))]);
+  const [logo,...pics]=await Promise.all([load('/site/img/logo-on-dark.png?v=3'),...got.map(g=>load(`/site/img/${g}.webp`)),...['700 40px Kufi','600 40px Plex'].map(f=>document.fonts.load(f,'سé'))]);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),PI=Math.PI;c.direction=AR?'rtl':'ltr';
   const cover=(i,x,y,w,h)=>{const s=Math.max(w/i.width,h/i.height);c.drawImage(i,x+(w-i.width*s)/2,y+(h-i.height*s)/2,i.width*s,i.height*s)};
   const text=(s,x,y,size,col,font='Plex',max=940,align='center')=>{let z=size;const w=font==='Kufi'?700:600;if(font==='Kufi'&&!AR)c.wordSpacing=Math.round(size*.14)+'px';do c.font=`${w} ${z}px ${font}`;while(c.measureText(s).width>max&&--z>12);c.textAlign=align;c.fillStyle=col;c.fillText(s,x,y);c.wordSpacing='0px'};

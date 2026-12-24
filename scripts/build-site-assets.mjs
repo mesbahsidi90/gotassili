@@ -18,8 +18,6 @@ for (const m of src.matchAll(/^  (\w+): \{\s*src: require\('@\/assets\/photos\/(
   await sharp(join(root, 'assets/photos', `${file}.jpg`)).resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toFile(join(root, 'hosting/site/img', `${key}.webp`));
   credits[key] = { author, license, page };
 }
-for (const [name, w] of [['logo-on-dark', 520], ['icon', 192]]) {
-  await sharp(join(root, 'assets/images', `${name}.png`)).resize({ width: w }).png().toFile(join(root, 'hosting/site/img', `${name}.png`));
-}
+// The logo and icon of the site are written by scripts/make-brand.mjs
 writeFileSync(join(root, 'hosting/site/credits.json'), JSON.stringify(credits, null, 2));
 console.log(Object.keys(credits).length, 'photos');

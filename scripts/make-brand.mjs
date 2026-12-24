@@ -1,5 +1,6 @@
 /**
- * The Go Tassili brand: a plane drawn like a Tassili rock painting (ochre pigment on sandstone),
+ * The Go Tassili brand: a plane whose wings and tail are the long tapering horns of the cattle
+ * painted at Jabbaren (red ochre on sandstone),
  * and every file made from it — the logo, the app icons, the splash, favicons and store images.
  *
  *   node scripts/make-brand.mjs
@@ -16,57 +17,66 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const at = (...p) => join(root, ...p);
 const NAME = JSON.parse(fs.readFileSync(at('assets/brand/name-path.json'), 'utf8'));
 
-const C = { pigment: '#8A2F1A', ochre: '#E08A57', sand: '#E9CDAB', stone: '#E9D0A6', night: '#16100D' };
+const C = { pigment: '#8F2F1B', ochre: '#E08A57', sand: '#E9CDAB', stone: '#E3B87E', night: '#16100D' };
 
 const FILTERS = `
-<filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="n"/>
+<filter id="edge" x="-10%" y="-10%" width="120%" height="120%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="paint" x="-10%" y="-10%" width="120%" height="120%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="5" result="n"/>
   <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
-  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="grain"/>
-  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.95" result="holes"/>
-  <feComposite in="d" in2="holes" operator="in"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.06 0.08" numOctaves="5" seed="21" result="w"/>
+  <feColorMatrix in="w" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.8" result="worn"/>
+  <feComposite in="d" in2="worn" operator="in"/>
 </filter>
 <filter id="stone" x="0" y="0" width="100%" height="100%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="4" seed="11" result="t"/>
-  <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.68  0 0 0 0 0.48  0 0 0 0.55 0" result="tint"/>
-  <feComposite in="tint" in2="SourceGraphic" operator="in" result="tex"/>
-  <feBlend in="tex" in2="SourceGraphic" mode="multiply"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.009 0.013" numOctaves="6" seed="11" result="t"/>
+  <feDiffuseLighting in="t" surfaceScale="8" lighting-color="#FFEBD0" result="l"><feDistantLight azimuth="235" elevation="60"/></feDiffuseLighting>
+  <feBlend in="l" in2="SourceGraphic" mode="multiply" result="lit"/>
+  <feComposite in="lit" in2="SourceGraphic" operator="in"/>
 </filter>`;
 
 // The rock slab of the full logo (600 x 600 grid)
 const SLAB = 'M70 92 C150 48 300 40 420 52 C500 60 548 96 556 170 C566 270 560 380 546 450 C534 520 470 556 380 560 C270 566 160 562 96 540 C46 522 36 470 40 390 C44 290 30 190 70 92 Z';
 
-// The plane, nose up, centred on 0 0
-const PLANE = `M0 -128 C13 -116 16 -86 16 -46 L16 -22 L118 26 C124 29 124 40 118 42 L16 22
-  L15 74 L58 98 C62 101 61 110 56 110 L12 100 C8 112 4 118 0 122
-  C-4 118 -8 112 -12 100 L-56 110 C-61 110 -62 101 -58 98 L-15 74 L-16 22
-  L-118 42 C-124 40 -124 29 -118 26 L-16 -22 L-16 -46 C-16 -86 -13 -116 0 -128 Z`;
+/** A brush stroke that swells and tapers, as the painters' did: a spine of [x, y, width] points. */
+function brush(spine) {
+  const q = [];
+  for (let i = 0; i < spine.length - 1; i++) {
+    const a = spine[Math.max(0, i - 1)], b = spine[i], c = spine[i + 1], d = spine[Math.min(spine.length - 1, i + 2)];
+    for (let t = 0; t < 1; t += 1 / 14)
+      q.push(b.map((_, j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3)));
+  }
+  q.push(spine.at(-1));
+  const left = [], right = [];
+  q.forEach(([x, y, w], i) => {
+    const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const nx = -(b[1] - a[1]) / l * w / 2, ny = (b[0] - a[0]) / l * w / 2;
+    left.push([x + nx, y + ny]); right.unshift([x - nx, y - ny]);
+  });
+  return left.concat(right);
+}
+const both = (spine) => [brush(spine), brush(spine.map(([x, y, w]) => [-x, y, w]))];
 
-/** The mark on the 600 grid: dotted flight path, plane, sun; with `scene`, the ground and two people. */
-const mark = (ink, { scene = false } = {}) => `
-<g fill="${ink}" stroke="${ink}">
-  <g stroke="none">
-    <circle cx="118" cy="372" r="7"/><circle cx="146" cy="352" r="7.5"/>
-    <circle cx="176" cy="336" r="8"/><circle cx="208" cy="322" r="8.5"/>
-  </g>
-  <g transform="translate(330 238) rotate(48)">
-    <path stroke="none" d="${PLANE}"/>
-    <path stroke-width="9" stroke-linecap="round" fill="none" d="M52 6 L52 30 M-52 6 L-52 30"/>
-  </g>
-  <circle cx="470" cy="128" r="17" stroke="none"/>
-  <path fill="none" stroke-width="6" stroke-linecap="round"
-        d="M470 92 L470 82 M470 164 L470 174 M434 128 L424 128 M506 128 L516 128 M445 103 L438 96 M495 153 L502 160 M495 103 L502 96 M445 153 L438 160"/>
-  ${scene ? `
-  <path fill="none" stroke-width="5" stroke-linecap="round" d="M92 420 C200 410 400 412 508 422"/>
-  <g fill="none" stroke-width="6" stroke-linecap="round">
-    <circle cx="430" cy="352" r="8" fill="${ink}" stroke="none"/>
-    <path d="M430 362 L428 392 M428 392 L418 414 M428 392 L440 414 M430 372 L414 360 M430 372 L448 354"/>
-    <circle cx="470" cy="358" r="7" fill="${ink}" stroke="none"/>
-    <path d="M470 367 L469 394 M469 394 L460 414 M469 394 L479 414 M470 376 L456 386 M470 376 L486 364"/>
-  </g>` : ''}
-</g>`;
-// Bounds of mark() without the scene, on the 600 grid
-const MB = { x: 105, y: 78, w: 415, h: 304 };
+// The plane, nose up, then turned to climb to the right
+const TURN = Math.PI / 4;
+const STROKES = [
+  brush([[0, -236, 16], [0, -214, 40], [0, -140, 56], [0, 0, 54], [0, 110, 34], [0, 196, 12]]), // body
+  ...both([[2, -30, 100], [66, -20, 68], [138, 14, 42], [200, 60, 23], [238, 116, 4]]), // wings: horns
+  ...both([[2, 132, 44], [40, 144, 30], [76, 172, 16], [96, 208, 3]]), // tail: smaller horns
+  ...both([[86, -86, 13], [87, -60, 22], [90, -10, 20]]), // engines
+].map((p) => p.map(([x, y]) => [x * Math.cos(TURN) - y * Math.sin(TURN), x * Math.sin(TURN) + y * Math.cos(TURN)]));
+const PLANE = STROKES.map((p) => 'M' + p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z').join('');
+const xs = STROKES.flat().map((p) => p[0]), ys = STROKES.flat().map((p) => p[1]);
+const MB = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+
+/** The plane centred on cx, cy, `size` wide. */
+const mark = (ink, cx, cy, size) => {
+  const k = size / MB.w;
+  return `<path fill="${ink}" transform="translate(${(cx - (MB.x + MB.w / 2) * k).toFixed(1)} ${(cy - (MB.y + MB.h / 2) * k).toFixed(1)}) scale(${k.toFixed(4)})" d="${PLANE}"/>`;
+};
 
 const name = (ink, x, baseline, size) =>
   `<g fill="${ink}" stroke="none" transform="translate(${x} ${baseline}) scale(${size / 100})">${NAME.svg}</g>`;
@@ -78,35 +88,34 @@ const doc = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 ${body}
 </svg>`;
 
-// 1. The full logo: the scene on a rock slab, the name below
-const BADGE_NAME = 84;
+// 1. The full logo: the plane painted on a rock slab, the name below
+const BADGE_NAME = 88;
 const badge = doc(600, 600, `
 <path filter="url(#stone)" fill="${C.stone}" d="${SLAB}"/>
-<g filter="url(#rough)">
-  ${mark(C.pigment, { scene: true })}
-  ${name(C.pigment, (600 - nameWidth(BADGE_NAME)) / 2, 512, BADGE_NAME)}
-</g>`);
+<g filter="url(#paint)">${mark(C.pigment, 303, 256, 316)}</g>
+<g filter="url(#edge)">${name(C.pigment, (600 - nameWidth(BADGE_NAME)) / 2, 510, BADGE_NAME)}</g>`);
 
 // 2. The wide logo: mark on the left, name on the right, no slab (for headers)
-const LOCK_NAME = 150, LH = 380, gap = 34;
-const LW = Math.round(20 + MB.w + gap + nameWidth(LOCK_NAME) + 24);
-const lockup = (markInk, nameInk) => doc(LW, LH, `
-<g filter="url(#rough)">
-  <g transform="translate(${20 - MB.x} ${(LH - MB.h) / 2 - MB.y})">${mark(markInk)}</g>
-  ${name(nameInk, 20 + MB.w + gap, LH / 2 + 54, LOCK_NAME)}
-</g>`);
+const LOCK_NAME = 170, LH = 380, LOCK_MARK = 340, gap = 30;
+const LW = Math.round(20 + LOCK_MARK + gap + nameWidth(LOCK_NAME) + 24);
+const lockupBody = (markInk, nameInk) => `<g filter="url(#edge)">
+  ${mark(markInk, 20 + LOCK_MARK / 2, LH / 2, LOCK_MARK)}
+  ${name(nameInk, 20 + LOCK_MARK + gap, LH / 2 + 60, LOCK_NAME)}
+</g>`;
+const lockup = (markInk, nameInk) => doc(LW, LH, lockupBody(markInk, nameInk));
 
 // 3. Icons, on a 1024 grid: the mark alone (the name is unreadable at icon size)
-const markAt = (scale, ink) =>
-  `<g filter="url(#rough)" transform="translate(${512 - (MB.x + MB.w / 2) * scale} ${512 - (MB.y + MB.h / 2) * scale}) scale(${scale})">${mark(ink)}</g>`;
+const markAt = (size, ink) => `<g filter="url(#edge)">${mark(ink, 512, 512, size)}</g>`;
 const stoneSquare = `<rect width="1024" height="1024" fill="${C.stone}" filter="url(#stone)"/>`;
-const icon = doc(1024, 1024, stoneSquare + markAt(1.75, C.pigment));
+const icon = doc(1024, 1024, stoneSquare + markAt(740, C.pigment));
+// Tiny icons: flat colour, a larger plane
+const tiny = doc(1024, 1024, `<rect width="1024" height="1024" rx="200" fill="#EBC892"/>${mark(C.pigment, 512, 512, 880)}`);
 // Android adaptive icon: the mark inside the 66% safe circle
 const adaptiveBg = doc(1024, 1024, stoneSquare);
-const adaptiveFg = doc(1024, 1024, markAt(1.15, C.pigment));
-const mono = doc(1024, 1024, markAt(1.15, '#FFFFFF'));
+const adaptiveFg = doc(1024, 1024, markAt(500, C.pigment));
+const mono = doc(1024, 1024, markAt(500, '#FFFFFF'));
 
-const png = (svg, size, file) => sharp(Buffer.from(svg), { density: 300 }).resize(size).png().toFile(file);
+const png = (svg, size, file) => sharp(Buffer.from(svg), { density: 144 }).resize(size).png().toFile(file);
 
 fs.mkdirSync(at('assets/brand'), { recursive: true });
 const write = (f, s) => fs.writeFileSync(at(f), s);
@@ -125,22 +134,19 @@ await png(adaptiveBg, 1024, at('assets/images/android-icon-background.png'));
 await png(adaptiveFg, 1024, at('assets/images/android-icon-foreground.png'));
 await png(mono, 1024, at('assets/images/android-icon-monochrome.png'));
 await png(badge, 512, at('assets/images/splash-icon.png'));
-await png(icon, 48, at('assets/images/favicon.png'));
+await png(tiny, 48, at('assets/images/favicon.png'));
 await png(badge, 600, at('assets/images/logo-badge.png'));
 
 // Website, dashboard, store
 await png(icon, 1024, at('hosting/icon.png'));
-await png(icon, 64, at('hosting/favicon.png'));
+await png(tiny, 64, at('hosting/favicon.png'));
 await png(icon, 192, at('hosting/site/img/icon.png'));
 await png(lockup(C.ochre, C.sand), 520, at('hosting/site/img/logo-on-dark.png'));
-await png(icon, 64, at('admin/public/favicon.png'));
+await png(tiny, 64, at('admin/public/favicon.png'));
 await png(icon, 512, at('store/icon-512.png'));
 const feature = doc(1024, 500, `<rect width="1024" height="500" fill="${C.stone}" filter="url(#stone)"/>
 <g transform="translate(${(1024 - LW * 0.78) / 2} ${(500 - LH * 0.78) / 2}) scale(0.78)">
-  <g filter="url(#rough)">
-    <g transform="translate(${20 - MB.x} ${(LH - MB.h) / 2 - MB.y})">${mark(C.pigment)}</g>
-    ${name(C.pigment, 20 + MB.w + gap, LH / 2 + 54, LOCK_NAME)}
-  </g>
+  ${lockupBody(C.pigment, C.pigment)}
 </g>`);
 await png(feature, 1024, at('store/feature-graphic.png'));
 
